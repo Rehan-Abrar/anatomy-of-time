@@ -1,0 +1,21 @@
+{
+  "perf": {
+    "frames": 181,
+    "avgFrameMs": 16.665555555555553,
+    "maxFrameGapMs": 17.399999999999636,
+    "longTasks": [],
+    "beatsAfter": "17",
+    "domNodes": 531
+  },
+  "contrast": {
+    "ink on paper": "13.00",
+    "ink-soft on paper": "7.10",
+    "ink-mute on card": "5.25",
+    "cream on dark": "13.52",
+    "energy-bright button text": "6.17",
+    "motion button text": "5.75",
+    "impulse button text": "5.39",
+    "focus ring on paper": "5.91"
+  },
+  "contrast_note": "Computed sRGB contrast ratios from the design tokens; WCAG AA normal-text target 4.5:1. Focus ring is a non-text UI indicator."
+}
