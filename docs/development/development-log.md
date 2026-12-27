@@ -62,3 +62,20 @@
 - 28 browser tests pass, no console errors, no overflow at 1920/1440/1280/768/390.
 - Measured ~60 fps, zero long tasks while running. No participants in W03 — expert walkthrough
   and evaluation protocol recorded; real user testing remains.
+
+## W04 — Mechanical illustration, asset production and visual craftsmanship
+
+- Branch `phase/w04-mechanical-assets` from `phase/w03-mechanical-engine` (`27c1707`).
+- Built reusable procedural SVG geometry, component and scene library under `src/illustrations/`.
+- Replaced the opening graphic with an interactive watch: wind the crown, open the case, inspect
+  the barrel and movement.
+- Rebuilt winding (barrel, ratchet, click, deforming spring), release wheel, escapement with
+  5-step sequence, breathing balance/hairspring and connected movement.
+- Added inspection controls to the complete movement and focused mobile views.
+- Added continuous-pull release lever with threshold, cancellation and keyboard alternative.
+- Added bounded 2.5D layered SVG spatial prototype at `/prototypes/spatial/`; retained as a
+  prototype pending user testing, not promoted into the flagship route.
+- Corrected terminology (oscillation vs beat, 2.50 osc/s, 12° average step) and updated
+  visitor-facing status copy.
+- Two screenshot-driven refinement cycles recorded in `docs/verification/w04/asset-review.md`.
+- Verification and completion evidence in `docs/verification/w04/`; W05 not started.

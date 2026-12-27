@@ -116,3 +116,22 @@ that changes the apparent mechanical state without a simulation event behind it.
 - Motion serves explanation; pause, reduced-motion and step inspection exist where the mechanism
   moves.
 - Winding, dragging and circular gestures always have button/keyboard alternatives.
+
+## W04 production asset library (adopted)
+
+- Reusable procedural SVG components live in `src/illustrations/geometry/`, `components/` and
+  `scenes/`. They share tooth geometry, spokes, screws, jewels and arbor conventions so the same
+  part reads consistently in every scene.
+- Three representation levels are now established: conceptual single-idea scenes (release wheel,
+  catch), detailed component illustrations (barrel, escapement, balance, connected movement), and
+  a separate bounded 2.5D spatial inspection prototype at `/prototypes/spatial/`.
+- The opening is an interactive watch: crown winding and open-the-case reveal are immediate,
+  using the same functional colours as the movement views.
+- Functional mechanical colour roles remain unchanged: energy in amber, motion in teal, impulse
+  in red, structure in grey. Dark stages keep the same roles with lightened variants for contrast.
+- Component labels are never smaller than 14 px desktop / 17 px mobile inside illustrations.
+- The timing vocabulary is fixed: one oscillation equals two beats, the reference rate is 2.50
+  oscillations per second, and the escape wheel advances 12° per beat on average (half a tooth's
+  spacing).
+- The spatial prototype is retained as a prototype only; it is not part of the production
+  flagship route.

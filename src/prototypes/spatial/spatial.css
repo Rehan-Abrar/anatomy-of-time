@@ -1,0 +1,225 @@
+body.spatial-page {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  line-height: 1.55;
+}
+
+.spatial-header {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 40px 20px 8px;
+}
+
+.spatial-header h1 {
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  margin: 6px 0 12px;
+}
+
+.spatial-lede {
+  font-family: var(--body);
+  color: var(--ink-soft);
+  max-width: 62ch;
+  margin: 0;
+}
+
+.spatial-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.7fr);
+  gap: 32px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 20px 64px;
+  align-items: start;
+}
+
+.spatial-stage-wrap {
+  display: grid;
+  gap: 16px;
+}
+
+.spatial-stage {
+  position: relative;
+  height: 520px;
+  background: radial-gradient(circle at 50% 45%, #24352f 0%, #17231f 72%);
+  border: 1px solid rgba(242, 234, 216, 0.22);
+  border-radius: 14px;
+  overflow: hidden;
+  perspective: 1100px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.spatial-stage:active {
+  cursor: grabbing;
+}
+
+.spatial-stage:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.spatial-rig {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.08s linear;
+}
+
+.spatial-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(78%, 400px);
+  aspect-ratio: 1;
+  margin-left: calc(min(78%, 400px) / -2);
+  margin-top: calc(min(78%, 400px) / -2);
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
+
+.spatial-layer svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.spatial-layer[data-layer='mainplate'] svg {
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
+}
+
+.spatial-layer[data-layer='bridges'] {
+  pointer-events: none;
+}
+
+.spatial-layer[data-layer='dial'] svg {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+}
+
+.spatial-layer[data-layer='glass'] svg {
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.1));
+}
+
+.spatial-layer.is-hidden {
+  display: none;
+}
+
+.spatial-drag-hint {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(242, 234, 216, 0.65);
+  pointer-events: none;
+}
+
+.spatial-controls {
+  display: grid;
+  gap: 10px;
+}
+
+.spatial-range {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.spatial-controls input[type='range'] {
+  width: 100%;
+  accent-color: var(--energy);
+  min-height: 32px;
+}
+
+.spatial-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-family: var(--body);
+  font-size: 0.9rem;
+}
+
+.spatial-toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+}
+
+.spatial-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.spatial-buttons .btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spatial-panel {
+  background: var(--paper-card);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 22px;
+}
+
+.spatial-panel h2 {
+  font-size: 1.35rem;
+  margin: 0 0 10px;
+}
+
+.spatial-panel ul {
+  margin: 0;
+  padding-left: 20px;
+  font-family: var(--body);
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  display: grid;
+  gap: 8px;
+}
+
+.spatial-note {
+  margin-top: 14px;
+  font-family: var(--body);
+  font-size: 0.82rem;
+  color: var(--ink-mute);
+}
+
+.spatial-note a {
+  color: var(--motion);
+}
+
+@media (max-width: 800px) {
+  .spatial-layout {
+    grid-template-columns: 1fr;
+  }
+  .spatial-stage {
+    height: 400px;
+  }
+  .spatial-layer {
+    width: min(86%, 320px);
+    margin-left: calc(min(86%, 320px) / -2);
+    margin-top: calc(min(86%, 320px) / -2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spatial-rig,
+  .spatial-layer {
+    transition: none;
+  }
+}
