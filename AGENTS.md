@@ -55,7 +55,8 @@ or a second animation runtime. A material change needs a decision record in
 1. `AGENTS.md` (this file)
 2. `PRODUCT.md` — experiential concept, chapters, engagement target
 3. `ARCHITECTURE.md` — stack, module boundaries, simulation/renderer separation
-4. `DESIGN.md` — provisional art direction and discovery requirements (final identity is chosen in W02)
+4. `DESIGN.md` — provisional art direction and discovery requirements (final identity chosen after W02)
+   and `docs/product/editorial-voice.md` for visitor-facing voice
 5. `docs/skills/routing-matrix.md` — who leads which task
 6. `docs/work-packages/<current>.md` — scope and acceptance criteria
 7. `docs/provenance/quality-requirements.md` — quality bar and evaluation framework
@@ -98,6 +99,11 @@ Project-specific domain skills (in-repository, active):
 - `.agents/skills/explorable-pedagogy/SKILL.md` — 13–18 audience rules and copy principles
 - `.agents/skills/simulation-engineering/SKILL.md` — authoritative state, determinism, invariants
 - `.agents/skills/mechanical-illustration/SKILL.md` — coaxial geometry, layers, colour semantics
+
+- `D:/Projects/Geekistan/skills/humanizer/SKILL.md` — **primary editorial refinement** for every
+  visitor-facing text change (added W02, revision `772ddef05eac`, MIT). It runs after
+  `explorable-pedagogy` has fixed what the copy must say and protects claims, numbers, quotations
+  and attributions. Never let it drop a required scientific qualifier.
 
 The router resolves the external library path, picks one lead skill and at most two supporting
 skills, and points to the exact `SKILL.md` files. Project domain rules outrank external skills on

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Anatomy of Time — W02 prototype index</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        background: #e9e9e6;
+        color: #1c1f21;
+        line-height: 1.5;
+      }
+      main {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 4rem;
+      }
+      .tag {
+        font-size: 0.8rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #62696e;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        margin: 0.4rem 0 0.8rem;
+        letter-spacing: -0.02em;
+      }
+      p {
+        max-width: 62ch;
+      }
+      ul {
+        list-style: none;
+        margin: 2.2rem 0 0;
+        padding: 0;
+        display: grid;
+        gap: 1rem;
+      }
+      a.card {
+        display: block;
+        padding: 1.4rem 1.5rem;
+        background: #fbfbf9;
+        border: 1px solid #c8cac5;
+        color: inherit;
+        text-decoration: none;
+      }
+      a.card:hover,
+      a.card:focus-visible {
+        border-color: #1c1f21;
+        outline: none;
+      }
+      a.card:focus-visible {
+        box-shadow: 0 0 0 2px #1c1f21;
+      }
+      .card h2 {
+        margin: 0 0 0.3rem;
+        font-size: 1.3rem;
+      }
+      .card p {
+        margin: 0;
+        color: #4b5358;
+        font-size: 0.95rem;
+      }
+      .card span {
+        display: inline-block;
+        margin-top: 0.7rem;
+        font-size: 0.85rem;
+        color: #394247;
+      }
+      footer {
+        margin-top: 2.5rem;
+        font-size: 0.85rem;
+        color: #5d6469;
+      }
+      code {
+        font-family: Consolas, monospace;
+        font-size: 0.9em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="tag">W02 · design direction prototypes · not production</p>
+      <h1>The Anatomy of Time — prototype index</h1>
+      <p>
+        Three working design directions for the same educational content: a stopped watch, a winding
+        experiment, a gear pair and a ticking escapement. Open them side by side to compare how each
+        one feels. Every direction uses the same shared prototype mechanics.
+      </p>
+      <ul>
+        <li>
+          <a class="card" href="./notebook/">
+            <h2>A · The Watchmaker’s Notebook</h2>
+            <p>
+              Warm paper, fine-line technical drawings, marginal notes and quiet serif typography.
+              Made to feel like an illustrated book you can play with.
+            </p>
+            <span>Open /prototypes/notebook/</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="./museum/">
+            <h2>B · The Museum of a Second</h2>
+            <p>
+              Spacious gallery composition, large flat-colour objects and cool modern type. An
+              exhibit label turned into an interactive room.
+            </p>
+            <span>Open /prototypes/museum/</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="./playground/">
+            <h2>C · Mechanical Playground</h2>
+            <p>
+              Bold shapes, chunky outlines, vivid colour and direct, chatty prompts. Built for
+              poking, winding and finding out what happens.
+            </p>
+            <span>Open /prototypes/playground/</span>
+          </a>
+        </li>
+      </ul>
+      <footer>
+        Run <code>npm run dev</code> and open <code>http://localhost:5180/prototypes/</code>. Sound
+        is off; every experiment has keyboard and button alternatives. The later chapters are not
+        built in W02.
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta
+      name="description"
+      content="Prototype C of The Anatomy of Time: a playful, hands-on look at how a mechanical watch keeps time."
+    />
+    <title>The Anatomy of Time — Playground prototype</title>
+  </head>
+  <body>
+    <nav class="proto-bar" aria-label="Prototype navigation">
+      <span class="proto-bar__tag">Prototype C: Mechanical Playground</span>
+      <span class="proto-bar__links">
+        <a href="../">All directions</a>
+        <a href="../notebook/">Notebook</a>
+        <a href="../museum/">Museum</a>
+      </span>
+    </nav>
+
+    <header class="top">
+      <div class="top__blob" aria-hidden="true"></div>
+      <p class="top__stamp">Take a watch apart without a screwdriver</p>
+      <h1>Why doesn’t the watch just <span>go?</span></h1>
+      <p class="top__intro">
+        There’s a spring inside. It’s wound up. So why does a mechanical watch tick slowly instead
+        of spinning itself empty in one second? Poke around and find out.
+      </p>
+      <a class="jump" href="#wind">Start winding ↓</a>
+    </header>
+
+    <main>
+      <!-- 01 -->
+      <section class="scene scene--cream" id="stopped" aria-labelledby="stopped-title">
+        <div class="scene__text">
+          <p class="scene__num">01</p>
+          <h2 id="stopped-title">This watch has stopped.</h2>
+          <p>
+            No battery. No chip. Just metal, a spring and a set of gears. Open it up and see what’s
+            hiding behind the dial.
+          </p>
+          <div class="controls">
+            <button
+              class="big-btn big-btn--blue"
+              type="button"
+              id="reveal-toggle"
+              data-testid="reveal-toggle"
+              aria-pressed="false"
+            >
+              Show me inside
+            </button>
+            <p class="say" id="reveal-status" data-testid="reveal-status" aria-live="polite">
+              The watch is closed for now.
+            </p>
+          </div>
+        </div>
+        <div class="scene__stage">
+          <div
+            id="watch-figure"
+            class="art"
+            role="img"
+            aria-label="A stopped watch with the dial showing 10:08 and a small seconds dial."
+          ></div>
+          <div class="sticker sticker--tilt">wound up · going nowhere</div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="scene scene--blue" id="wind" aria-labelledby="wind-title">
+        <div class="scene__stage scene__stage--first">
+          <div
+            id="barrel-figure"
+            class="art art--frame"
+            role="img"
+            aria-label="A cutaway barrel with a spring inside and a crown you can turn."
+          ></div>
+        </div>
+        <div class="scene__text">
+          <p class="scene__num scene__num--light">02</p>
+          <h2 id="wind-title">Wind it up.</h2>
+          <p>
+            The crown is the knob on the side. Turn it and a long steel spring curls tighter inside
+            the barrel. You’re packing energy in, like winding a toy.
+          </p>
+          <div class="controls wind">
+            <div
+              class="crown"
+              id="wind-crown"
+              data-testid="wind-crown"
+              role="slider"
+              tabindex="0"
+              aria-label="Winding crown. Drag in a circle or use the arrow keys to wind."
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <circle cx="32" cy="32" r="27" class="crown__ring" />
+                <g class="crown__knob">
+                  <circle cx="32" cy="32" r="18" />
+                  <path d="M32 14v36M14 32h36M20 20l24 24M44 20L20 44" />
+                </g>
+              </svg>
+              <span>Drag it round</span>
+            </div>
+            <div class="button-row">
+              <button
+                class="big-btn big-btn--ink"
+                type="button"
+                id="wind-button"
+                data-testid="wind-button"
+              >
+                Wind!
+              </button>
+              <button
+                class="big-btn big-btn--ghost"
+                type="button"
+                id="wind-reset"
+                data-testid="wind-reset"
+              >
+                Drop it
+              </button>
+            </div>
+            <div class="energy">
+              <span class="energy__label">Energy</span>
+              <div class="energy__bar" aria-hidden="true">
+                <div id="wind-meter" class="energy__fill"></div>
+              </div>
+              <strong data-testid="wind-energy">0%</strong>
+            </div>
+            <p class="say" id="wind-status" data-testid="wind-status" aria-live="polite">
+              The spring is loose and floppy.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="scene scene--cream" id="gears" aria-labelledby="gears-title">
+        <div class="scene__text">
+          <p class="scene__num">03</p>
+          <h2 id="gears-title">Gears make a small turn go a long way.</h2>
+          <p>
+            Turn the driver once. The gear it pushes spins the other way, and how far it turns
+            depends on how many teeth it has. Pick a size and have a go.
+          </p>
+          <div class="controls">
+            <div class="chips" role="group" aria-label="Driven gear size">
+              <button class="chip" type="button" data-teeth="10" data-testid="gear-opt-10">
+                10 teeth
+              </button>
+              <button class="chip" type="button" data-teeth="20" data-testid="gear-opt-20">
+                20 teeth
+              </button>
+              <button
+                class="chip is-active"
+                type="button"
+                data-teeth="40"
+                data-testid="gear-opt-40"
+              >
+                40 teeth
+              </button>
+            </div>
+            <div class="button-row">
+              <button
+                class="big-btn big-btn--red"
+                type="button"
+                id="gear-turn"
+                data-testid="gear-turn"
+              >
+                Turn it once
+              </button>
+              <button
+                class="big-btn big-btn--ghost"
+                type="button"
+                id="gear-reset"
+                data-testid="gear-reset"
+              >
+                Reset
+              </button>
+            </div>
+            <div class="counters">
+              <div class="counter counter--yellow">
+                <span>Driver turns</span>
+                <strong data-testid="gear-driver-turns">0.0</strong>
+              </div>
+              <div class="counter counter--teal">
+                <span>Driven turns</span>
+                <strong data-testid="gear-driven-turns">0.0</strong>
+              </div>
+            </div>
+            <p class="say say--dark"><span data-testid="gear-direction">Not moving</span></p>
+            <p class="say" id="gear-status" data-testid="gear-status" aria-live="polite">
+              Turn the driver and watch the second gear.
+            </p>
+          </div>
+        </div>
+        <div class="scene__stage">
+          <div
+            id="gear-figure"
+            class="art art--frame"
+            role="img"
+            aria-label="Two gears in mesh. One dot on each gear makes turns easy to count."
+          ></div>
+          <div class="sticker sticker--blue">20 teeth in, 40 teeth out</div>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="scene scene--red" id="tick" aria-labelledby="tick-title">
+        <div class="scene__stage scene__stage--first">
+          <div
+            id="escapement-figure"
+            class="art art--frame art--cream"
+            role="img"
+            aria-label="An escape wheel held by a catch, with a balance wheel swinging beside it."
+          ></div>
+        </div>
+        <div class="scene__text">
+          <p class="scene__num scene__num--light">04</p>
+          <h2 id="tick-title">The catch that says “not yet”.</h2>
+          <p>
+            A wound-up spring would happily dump everything at once. A tiny catch holds the escape
+            wheel back and lets it move one tooth at a time. Each slip gives the swinging balance
+            wheel a little push.
+          </p>
+          <div class="controls">
+            <div class="button-row">
+              <button
+                class="big-btn big-btn--ink"
+                type="button"
+                id="esc-toggle"
+                data-testid="esc-toggle"
+              >
+                Run the tick
+              </button>
+              <button
+                class="big-btn big-btn--ghost"
+                type="button"
+                id="esc-step"
+                data-testid="esc-step"
+              >
+                One beat
+              </button>
+              <button
+                class="big-btn big-btn--ghost"
+                type="button"
+                id="esc-reset"
+                data-testid="esc-reset"
+              >
+                Reset
+              </button>
+            </div>
+            <div class="toggles">
+              <label class="toggle">
+                <input type="checkbox" id="esc-impulse" data-testid="esc-impulse" checked />
+                <span>Push the balance</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="esc-catch" data-testid="esc-catch" checked />
+                <span>Keep the catch</span>
+              </label>
+            </div>
+            <div class="counters">
+              <div class="counter counter--cream">
+                <span>Beats</span>
+                <strong data-testid="esc-ticks">0</strong>
+              </div>
+              <div class="counter counter--cream">
+                <span>Wheel angle</span>
+                <strong data-testid="esc-angle">0°</strong>
+              </div>
+              <div class="counter counter--cream">
+                <span>Energy</span>
+                <strong data-testid="esc-energy">50%</strong>
+              </div>
+            </div>
+            <p class="say say--dark" id="esc-state" data-testid="esc-state" aria-live="polite">
+              Stopped. Hit “Run the tick” and watch the balance swing.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="scene scene--cream scene--last" id="next" aria-labelledby="next-title">
+        <div class="next">
+          <p class="scene__num">05</p>
+          <h2 id="next-title">That’s not the whole watch.</h2>
+          <p class="next__lead">
+            This prototype stops after four experiments. Here’s what the finished thing would let
+            you do next:
+          </p>
+          <div class="cards">
+            <div class="card card--teal">
+              <h3>Keep it swinging</h3>
+              <p>
+                Switch off the push on each beat and watch the swing fade. Switch it back on and the
+                balance recovers.
+              </p>
+            </div>
+            <div class="card card--yellow">
+              <h3>Fix the broken watch</h3>
+              <p>Work out whether it stopped from a lack of energy or a rhythm that went wrong.</p>
+            </div>
+            <div class="card card--blue">
+              <h3>Watch it all tick</h3>
+              <p>Follow power from the spring to the hands, and slow a single tick right down.</p>
+            </div>
+          </div>
+          <p class="proto-end">Prototype ends here. Those chapters are planned, not built yet.</p>
+          <a class="jump jump--inline" href="../">Compare the three directions</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>The Anatomy of Time · Prototype C, Mechanical Playground · W02</p>
+      <p>
+        Educational model inspired by the ETA/Unitas 6498-1. Simplified drawings, not factory CAD.
+      </p>
+    </footer>
+
+    <script type="module" src="/src/prototypes/playground/main.ts"></script>
+  </body>
+</html>

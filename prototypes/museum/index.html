@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta
+      name="description"
+      content="Prototype B of The Anatomy of Time: a museum exhibit about how a mechanical watch keeps time."
+    />
+    <title>The Anatomy of Time — Museum prototype</title>
+  </head>
+  <body>
+    <nav class="proto-bar" aria-label="Prototype navigation">
+      <span class="proto-bar__tag">Prototype B: The Museum of a Second</span>
+      <span class="proto-bar__links">
+        <a href="../">All directions</a>
+        <a href="../notebook/">Notebook</a>
+        <a href="../playground/">Playground</a>
+      </span>
+    </nav>
+
+    <header class="hero">
+      <div class="hero__text">
+        <p class="hero__room">Room 01</p>
+        <h1>The Anatomy of Time</h1>
+        <p class="hero__intro">
+          A mechanical watch turns one wound spring into a steady count of seconds. Four rooms show
+          how the parts agree with each other. Start with a watch that has stopped.
+        </p>
+      </div>
+      <figure class="hero__object">
+        <div
+          id="watch-figure"
+          class="stage"
+          role="img"
+          aria-label="A stopped mechanical watch with the dial facing forward."
+        ></div>
+        <figcaption class="hero__caption" id="watch-caption">
+          Stopped at 10:08. No battery inside.
+        </figcaption>
+      </figure>
+    </header>
+
+    <main>
+      <section class="room" id="room-01" aria-labelledby="room01-title">
+        <div class="room__head">
+          <p class="room__no">01 · The stopped watch</p>
+          <h2 id="room01-title">No battery. So what is it waiting for?</h2>
+        </div>
+        <div class="room__grid">
+          <div class="room__copy">
+            <p>
+              Open the case. There’s no circuit or battery inside — just a coiled spring, a set of
+              gears and a small wheel that swings.
+            </p>
+            <p>
+              A stopped watch like this one still has a wound spring. The energy is already sitting
+              there. What it lacks is a way to release it one tick at a time.
+            </p>
+            <div class="controls">
+              <button
+                class="btn btn--solid"
+                type="button"
+                id="reveal-toggle"
+                data-testid="reveal-toggle"
+                aria-pressed="false"
+              >
+                Open the case
+              </button>
+            </div>
+            <p class="status" id="reveal-status" data-testid="reveal-status" aria-live="polite">
+              The case is closed.
+            </p>
+            <ul class="key" aria-label="Colour key for the exhibits">
+              <li><span class="key__dot key__dot--energy"></span>Energy</li>
+              <li><span class="key__dot key__dot--motion"></span>Transmission</li>
+              <li><span class="key__dot key__dot--oscillator"></span>Oscillator</li>
+              <li><span class="key__dot key__dot--impulse"></span>Escapement</li>
+              <li><span class="key__dot key__dot--structure"></span>Structure</li>
+            </ul>
+          </div>
+          <div class="room__object">
+            <div
+              id="movement-figure"
+              class="stage stage--small"
+              role="img"
+              aria-label="Schematic movement showing barrel, gear train, escapement and balance wheel."
+            ></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="room room--tint" id="room-02" aria-labelledby="room02-title">
+        <div class="room__head">
+          <p class="room__no">02 · Stored energy</p>
+          <h2 id="room02-title">Turn the crown and the spring takes the strain.</h2>
+        </div>
+        <div class="room__grid room__grid--reverse">
+          <div class="room__object">
+            <div
+              id="barrel-figure"
+              class="stage"
+              role="img"
+              aria-label="Cutaway of the barrel with the mainspring inside and the winding crown to the right."
+            ></div>
+          </div>
+          <div class="room__copy">
+            <p>
+              A flat strip of steel winds tighter inside the barrel. The crown turns the arbor at
+              the centre; the outer end of the spring is held by the drum.
+            </p>
+            <p>
+              More turning stores more energy. A small one-way catch, the click, stops the arbor
+              from unwinding.
+            </p>
+            <div class="controls controls--stack">
+              <div
+                class="crown"
+                id="wind-crown"
+                data-testid="wind-crown"
+                role="slider"
+                tabindex="0"
+                aria-label="Winding crown. Drag in a circle or use the arrow keys to wind."
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                  <circle cx="32" cy="32" r="29" class="crown__ring" />
+                  <g class="crown__body">
+                    <circle cx="32" cy="32" r="19" />
+                    <path d="M32 13v38M13 32h38M19 19l26 26M45 19L19 45" />
+                  </g>
+                </svg>
+                <span class="crown__hint">Drag the crown</span>
+              </div>
+              <div class="button-row">
+                <button
+                  class="btn btn--solid"
+                  type="button"
+                  id="wind-button"
+                  data-testid="wind-button"
+                >
+                  Wind one turn
+                </button>
+                <button class="btn" type="button" id="wind-reset" data-testid="wind-reset">
+                  Release
+                </button>
+              </div>
+              <div class="meter" aria-hidden="true">
+                <div class="meter__fill" id="wind-meter"></div>
+              </div>
+              <p class="readout">
+                Energy stored <strong id="wind-energy" data-testid="wind-energy">0%</strong>
+              </p>
+              <p
+                class="status"
+                id="wind-status"
+                data-testid="wind-status"
+                role="status"
+                aria-live="polite"
+              >
+                The spring is relaxed.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="room" id="room-03" aria-labelledby="room03-title">
+        <div class="room__head">
+          <p class="room__no">03 · Transmission</p>
+          <h2 id="room03-title">Change the gear, change the speed.</h2>
+        </div>
+        <div class="room__grid">
+          <div class="room__copy">
+            <p>
+              When two gears touch, they turn in opposite directions. The smaller one turns further
+              for every turn of the larger one. Choose the driven gear and turn the driver once.
+            </p>
+            <div class="controls controls--stack">
+              <div class="segmented" role="group" aria-label="Driven gear size">
+                <button
+                  class="segmented__btn"
+                  type="button"
+                  data-teeth="10"
+                  data-testid="gear-opt-10"
+                >
+                  10 teeth
+                </button>
+                <button
+                  class="segmented__btn is-active"
+                  type="button"
+                  data-teeth="20"
+                  data-testid="gear-opt-20"
+                >
+                  20 teeth
+                </button>
+                <button
+                  class="segmented__btn"
+                  type="button"
+                  data-teeth="40"
+                  data-testid="gear-opt-40"
+                >
+                  40 teeth
+                </button>
+              </div>
+              <div class="button-row">
+                <button class="btn btn--solid" type="button" id="gear-turn" data-testid="gear-turn">
+                  Turn the driver once
+                </button>
+                <button class="btn" type="button" id="gear-reset" data-testid="gear-reset">
+                  Reset
+                </button>
+              </div>
+              <dl class="stat-row">
+                <div>
+                  <dt>Driver</dt>
+                  <dd><span data-testid="gear-driver-turns">0.0</span> turns</dd>
+                </div>
+                <div>
+                  <dt>Driven</dt>
+                  <dd><span data-testid="gear-driven-turns">0.0</span> turns</dd>
+                </div>
+                <div>
+                  <dt>Direction</dt>
+                  <dd data-testid="gear-direction">Not moving</dd>
+                </div>
+              </dl>
+              <p
+                class="status"
+                id="gear-status"
+                data-testid="gear-status"
+                role="status"
+                aria-live="polite"
+              >
+                Turn the driver to see the second gear move.
+              </p>
+            </div>
+          </div>
+          <div class="room__object">
+            <div
+              id="gear-figure"
+              class="stage"
+              role="img"
+              aria-label="Two meshed gears, each marked with a dot to count turns."
+            ></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="room room--dark" id="room-04" aria-labelledby="room04-title">
+        <div class="room__head">
+          <p class="room__no">04 · The escapement</p>
+          <h2 id="room04-title">A catch that releases the gears one step at a time.</h2>
+        </div>
+        <div class="room__grid room__grid--reverse">
+          <div class="room__object">
+            <div
+              id="escapement-figure"
+              class="stage stage--dark"
+              role="img"
+              aria-label="Schematic of an escape wheel held by a pallet fork and a swinging balance wheel."
+            ></div>
+          </div>
+          <div class="room__copy">
+            <p>
+              The escape wheel wants to turn, but a pallet stone holds it still. Each time the
+              balance swings past, it lets the fork move. One tooth slips through, gives the balance
+              a small push, and the wheel is caught on the other side.
+            </p>
+            <div class="controls controls--stack">
+              <div class="button-row">
+                <button
+                  class="btn btn--solid"
+                  type="button"
+                  id="esc-toggle"
+                  data-testid="esc-toggle"
+                >
+                  Run the tick
+                </button>
+                <button class="btn" type="button" id="esc-step" data-testid="esc-step">
+                  Step one beat
+                </button>
+                <button class="btn" type="button" id="esc-reset" data-testid="esc-reset">
+                  Reset
+                </button>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="esc-impulse" data-testid="esc-impulse" checked />
+                <span>Push the balance on each beat</span>
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="esc-catch" data-testid="esc-catch" checked />
+                <span>Keep the catch in place</span>
+              </label>
+              <dl class="stat-row">
+                <div>
+                  <dt>Beats</dt>
+                  <dd><span data-testid="esc-ticks">0</span></dd>
+                </div>
+                <div>
+                  <dt>Escape wheel</dt>
+                  <dd><span data-testid="esc-angle">0°</span></dd>
+                </div>
+                <div>
+                  <dt>Energy left</dt>
+                  <dd><span data-testid="esc-energy">50%</span></dd>
+                </div>
+              </dl>
+              <p
+                class="status"
+                id="esc-state"
+                data-testid="esc-state"
+                role="status"
+                aria-live="polite"
+              >
+                Stopped. Press “Run the tick” to let the balance swing.
+              </p>
+            </div>
+            <p class="room__note">
+              The balance swings 2.5 times a second. Each beat moves the escape wheel 12°, so five
+              beats every second step the seconds hand forward little by little.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="room" id="room-05" aria-labelledby="room05-title">
+        <div class="room__head">
+          <p class="room__no">05 · Beyond this prototype</p>
+          <h2 id="room05-title">The exhibit continues when the watch runs again.</h2>
+        </div>
+        <div class="room__copy room__copy--wide">
+          <p>
+            These four rooms cover the core ideas. The finished exhibit adds a repair workshop,
+            where a watch stops for a reason you can find and fix, and a final room where the whole
+            movement runs and you can follow the energy from spring to hands.
+          </p>
+          <ul class="next-list">
+            <li>Connect the balance to the catch and watch them hold each other steady.</li>
+            <li>Diagnose a watch with no energy, then one with the wrong rhythm.</li>
+            <li>Slow a single tick and trace where the power goes.</li>
+          </ul>
+          <p class="prototype-end">
+            End of prototype B. The later rooms are specified but not built yet.
+          </p>
+          <p><a class="text-link" href="../">Compare the three directions</a></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>The Anatomy of Time · Prototype B, The Museum of a Second · W02</p>
+      <p>
+        Educational model inspired by the ETA/Unitas 6498-1. Schematic drawings, not manufacturing
+        CAD.
+      </p>
+    </footer>
+
+    <script type="module" src="/src/prototypes/museum/main.ts"></script>
+  </body>
+</html>
