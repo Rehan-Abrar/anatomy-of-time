@@ -8,8 +8,8 @@ Live document. Update after every substantial milestone.
 |---|---|
 | Branch | `phase/w05-editorial-website` |
 | Base | `phase/w04-mechanical-assets` @ `d84fa71` |
-| Active task | Delivery (commit, push, draft PR) |
-| Status | Implementation and verification complete; delivery in progress |
+| Active task | W05 delivered; awaiting review |
+| Status | Complete — PASS |
 
 ## Completed requirements
 
@@ -30,7 +30,7 @@ Live document. Update after every substantial milestone.
 
 ## Pending requirements
 
-- Commit, push branch `phase/w05-editorial-website`, update or create draft PR.
+None for W05. W06 has not been started.
 
 ## Recently modified files
 
@@ -68,7 +68,11 @@ Live document. Update after every substantial milestone.
 - None open. Beat-6 E2E test was flaky under parallel load once; re-ran green in isolation and
   in the full run.
 
+## Delivery
+
+- Commits: `60548c6` (implementation), `b8e1af2` (evidence) and this checkpoint update.
+- Draft PR: https://github.com/Rehan-Abrar/anatomy-of-time/pull/6 (base `phase/w04-mechanical-assets`).
+
 ## Next concrete action
 
-Commit the W05 work, push the branch and open a stacked draft PR against
-`phase/w04-mechanical-assets`.
+Await owner review of W05. Do not begin W06 automatically.
