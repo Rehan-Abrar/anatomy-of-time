@@ -21,6 +21,7 @@ export default defineConfig(({ command }) => ({
     rollupOptions: {
       input: {
         main: page('./index.html'),
+        experience: page('./experience/index.html'),
         prototypes: page('./prototypes/index.html'),
         notebook: page('./prototypes/notebook/index.html'),
         museum: page('./prototypes/museum/index.html'),

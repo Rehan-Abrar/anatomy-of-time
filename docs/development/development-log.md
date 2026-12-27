@@ -50,3 +50,15 @@
 - Two documented refinement cycles per direction with real screenshots; 19 e2e tests and 20 unit
   tests pass; no horizontal overflow at 1920/1440/1280/768/390 px.
 - `DESIGN.md` left provisional pending the owner's direction choice. W03 not started.
+
+## W03 — Production mechanical engine and flagship experience
+
+- Branch `phase/w03-mechanical-engine` from `phase/w02-art-direction` (`479f54b`).
+- Replaced prototype-only simulation with `src/simulation/` engine; 34 engine tests (54 unit
+  tests total) mapped to the W01 scientific test plan.
+- Built flagship experience at `/experience/` with six connected beats, procedural SVG
+  illustrations, direct manipulation, optional Web Audio ticks and GSAP editorial reveals only.
+- Adopted refined Notebook direction in `DESIGN.md`; archived rejected directions.
+- 28 browser tests pass, no console errors, no overflow at 1920/1440/1280/768/390.
+- Measured ~60 fps, zero long tasks while running. No participants in W03 — expert walkthrough
+  and evaluation protocol recorded; real user testing remains.

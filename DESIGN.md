@@ -1,90 +1,118 @@
-# DESIGN.md — Anatomy of Time (provisional)
+# DESIGN.md — Anatomy of Time
 
-**Status: provisional.** W00 establishes direction constraints only. The final visual identity is
-chosen in W02 through actual browser-rendered prototypes. Do not treat the palette or typefaces
-below as immutable design tokens yet.
+**Status: adopted in W03.** The Watchmaker's Notebook (Direction A from W02) is the production
+direction, refined with explicit role colours, object-focused compositions and a dark escapement
+section from the Museum direction, and with the directness and large touch targets of the
+Playground direction. Archived rejected directions are documented in
+`docs/archive/w02-rejected-directions.md`; their prototypes and evidence remain in Git as
+development references only and are not linked from the production experience.
 
-## Direction (previously proposed cinematic black-and-gold luxury treatment: rejected)
+## The direction in one line
 
-We are pursuing a combination of:
+A working watchmaker's notebook that someone left open on a bench: warm paper, fine technical
+rules, numbered beats, large annotated drawings, and controls built into the mechanism rather
+than parked beside it.
 
-- A watchmaker's technical notebook.
-- A contemporary interactive science museum.
-- A carefully crafted editorial publication.
-- An approachable mechanical playground.
+## Established decisions (treat as stable)
 
-## Visual principles
+### Colour and meaning
 
-Generous whitespace · large precise mechanical illustrations · strong editorial typography ·
-warm neutral backgrounds · functional component colours · fine technical annotations · deliberate
-composition · meaningful spatial transitions · direct manipulation · readable explanations ·
-restrained interface chrome · controlled visual rhythm.
+Colour is functional and always paired with a label or shape. Never use colour alone.
 
-The mechanical illustrations and simulations carry the experience; the interface supports them.
+| Role | Token | Value | Used for |
+|---|---|---|---|
+| Paper | `--paper` | `#f3eee2` | Page field |
+| Paper deep | `--paper-deep` | `#e9e1cf` | Stages, secondary fills |
+| Card | `--paper-card` | `#faf6ec` | Drawing stages, panels |
+| Ink | `--ink` | `#1d2924` | Text, structural lines |
+| Ink soft | `--ink-soft` | `#44524b` | Body copy |
+| Hairline | `--hairline` | `#c9bda4` | Rules and borders |
+| Energy | `--energy` / `--energy-bright` | `#a16d1c` / `#c08c2f` | Mainspring, stored energy, winding |
+| Motion | `--motion` | `#24626e` | Balance wheel, hairspring, transmission |
+| Impulse | `--impulse` | `#b64a32` | Escape wheel, pallet stones, key actions |
+| Structure | `--structure` | `#7b8882` | Arbors, bridges, fixed parts |
+| Dark stage | `--dark` / `--dark-soft` | `#17231f` / `#20302b` | Release and connected-watch sections |
+| Focus | `--focus` | `#1f5f8b` | Keyboard focus ring |
 
-## Avoid
+Section pacing is part of the system: paper for winding, dark for unregulated release, paper-deep
+for the catch, paper for the rhythm, dark for the assembled watch, paper for the experiment.
 
-Generic dashboard grids · excessive cards · glassmorphism · neon gradients · decorative metallic
-effects · fake technical measurements · excessive uppercase labels · unnecessary rounded
-containers · gratuitous parallax · animations with no explanatory value · generic hero sections ·
-excessive navigation · stock-image-style compositions · inconsistent illustration styles · fake
-or non-functional controls · arbitrary floating elements · excessive particles · luxury-brand
-advertising aesthetics · repetitive chapter templates.
+### Typography
 
-## Initial palette candidates (provisional)
+- Headings and body: Georgia / Iowan Old Style / Times New Roman serif stack. No webfont
+  requests. Editorial character, offline-safe, fast.
+- Labels, controls, readouts, annotations: Consolas / Courier New monospace, uppercase with
+  letter-spacing for controls and eyebrow labels.
+- Long-form support copy: Segoe UI / system UI sans for body passages where screen readability
+  matters (intro paragraphs, status lines).
+- Figure labels scale up below 560 px (15 px) instead of shrinking.
 
-| Role | Candidate |
-|---|---|
-| Paper | `#F5F4EF` |
-| Ink | `#202923` |
-| Energy | `#D1A947` |
-| Motion | `#286B83` |
-| Impulse | `#C6513C` |
+### Illustration language
 
-Colours may communicate function: energy storage, rotational motion, escapement impulses,
-structural components, interaction states.
+- Schematics built procedurally in SVG (`src/experience/illustrations.ts`), never raster or
+  photographic. Clarity over photorealism.
+- Consistent stroke system: 1.4–2 px for outlines, 5–11 px for rims and energy bands, 1 px
+  dashed leaders and annotation lines; structural parts are muted grey-green and cream, moving
+  energy parts use the role colours, the impulse parts use vermilion.
+- Components are recognisable: toothed wheels and pinions, barrel drum with a coiled mainspring,
+  ratchet and click, knurled crown, two-stone pallet fork, escape wheel with pointed teeth,
+  balance wheel with rim screws, spokes and hairspring spiral.
+- Mechanical state is drawn from simulation snapshots (wheel angles, spring tightness, oscillator
+  displacement) rather than from decorative timers.
+- Every drawing has a `<title>` and `<desc>`; labels are in-drawing text for visual clarity and
+  are not the only accessible name.
 
-## Typography candidates (to verify in W02)
+### Interaction
 
-IBM Plex Sans · Source Serif 4 · IBM Plex Mono. Investigate alternatives for a more distinctive
-identity; verify licence, readability and suitability.
+- Direct manipulation comes first: drag the crown around its circle, pull the release lever, drag
+  the catch, twist the balance wheel. Every gesture has a button and a keyboard equivalent, with
+  a visible focus ring.
+- Controls sit inside the explanatory composition: the energy readout beside the winding drawing,
+  the catch lever in the escapement drawing, the watch console directly below the dial.
+- Buttons are custom-styled (hard offset shadow, mono uppercase labels, 44–46 px minimum height)
+  while keeping native button/input semantics and ARIA only where needed (sliders, switches,
+  meters, live regions).
+- Audio is opt-in behind a persistent sound toggle and follows committed simulation beats only.
 
-## W02 art-direction comparison (at least three meaningfully different directions)
+### Motion
 
-- **A — The Watchmaker's Notebook**: precision technical illustrations, tactile editorial
-  composition, warm paper, careful annotations.
-- **B — The Museum of a Second**: contemporary science museum, isolated mechanical objects,
-  spacious layouts, precise explanations.
-- **C — Mechanical Playground**: more playful geometric forms, expressive functional colours,
-  approachable experimentation.
+- Mechanical motion is owned by the simulation (snapshot → transform). Interface transitions are
+  short (≤ 0.12 s) and never imply mechanical state changes.
+- GSAP is used only for the once-per-section editorial reveal; it never advances mechanics.
+- `prefers-reduced-motion` disables decorative loops, reveal animations and transitions while
+  leaving the mechanical simulation fully functional.
 
-Compare directions with the same content and interaction, using browser-rendered prototypes.
-Oil UI coordinates comparison; Taste and UI References research and supply references. Neither
-may silently replace an approved direction. Record the chosen direction and its tokens here after
-W02 approval.
+### Composition
 
-## Educational constraints on design (W01)
+- Varied chapter anatomy: split stage/panel (wind), dark centred stage with aside (release),
+  wide stage with side counter (catch), reversed split (rhythm), full-width dark theatre with
+  console (watch), lab bench with sliders (experiment), closing numbered recap.
+- Purposeful whitespace, no ornament that does not carry meaning; no repeated heading-paragraph-
+  image-control template.
 
-These are requirements, not style preferences:
+## Details that may evolve through production refinement
 
-- Functional colour semantics from the research pack must be honoured and never used alone:
-  energy (warm) · transmission/motion (neutral/brass) · oscillator (blue) · escapement
-  contact/impulse (red) · structure (grey). Always pair colour with name or shape.
-- Visitor copy is short (30–70 words around an experiment), large-type readable for teens, with
-  one new term at a time; Level A engineering detail (equations, part numbers, modules, torque
-  curves) never appears in the default path.
-- Every diagram/canvas needs a readable text alternative and must not rely on hover-only labels.
-- Motion must serve explanation: no decorative loops, no forced scroll-jacking. Pause and
-  reduced-motion behaviours are required for all moving illustrations.
-- Winding, dragging and circular gestures always have button/keyboard equivalents with visible
-  focus.
-- Schematic mechanical contact must be visibly labelled as schematic where exact geometry is
-  unknown; do not present simplified artwork as dimensioned CAD.
-- Avoid repetitive chapter templates ("seven identical slider cards"); each chapter should be
-  visually shaped by its mechanism.
+- Exact spacing scale, section paddings and font-size clamps.
+- Annotation text positions inside drawings.
+- Which mechanical sub-parts are shown schematically versus simplified further.
+- Fine details of the catch lever and release lever.
+- Whether later chapters reuse the `--dark` stage or introduce a third surface.
+- Slider ranges in the oscillator experiment (`0.9–1.1` now chosen so effects stay comprehensible).
+- Copy edits within the Humanizer rules in `docs/product/editorial-voice.md`.
 
-## Accessibility in design
+## Explicitly avoided
 
-Contrast, focus visibility, reduced-motion, readable type scale and clear interactive
-affordance are design requirements, not afterthoughts. Accessibility takes precedence over
-decorative effects.
+Generic dashboard cards, glassmorphism, neon or gold-luxury gradients, photographic hero
+imagery, fake measurements, decorative particles, scroll-jacking, controls detached from their
+mechanism without a reason, forced uppercase everywhere, tiny faint captions, and any animation
+that changes the apparent mechanical state without a simulation event behind it.
+
+## Educational constraints on design (from W01)
+
+- Functional colour semantics are honoured and never used alone.
+- Visitor copy is short and readable for teenagers; Level A engineering detail never appears in
+  the default path.
+- Every drawing has a readable text alternative and no hover-only labels.
+- Motion serves explanation; pause, reduced-motion and step inspection exist where the mechanism
+  moves.
+- Winding, dragging and circular gestures always have button/keyboard alternatives.
