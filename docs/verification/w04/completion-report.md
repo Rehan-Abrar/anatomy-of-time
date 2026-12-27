@@ -16,8 +16,8 @@ not claimed.
 - Branch: `phase/w04-mechanical-assets` (based on W03 commit `27c1707`).
 - Working tree: W04 changes committed below; pre-existing untracked
   `docs/verification/w02.zip` and `docs/verification/w03.zip` preserved.
-- Draft PR: opened as a stacked draft against `phase/w03-mechanical-engine`; recorded in the
-  handoff message.
+- Draft PR: https://github.com/Rehan-Abrar/anatomy-of-time/pull/5 (stacked against
+  `phase/w03-mechanical-engine`).
 - W05 was not started.
 
 ## Mechanical assets
