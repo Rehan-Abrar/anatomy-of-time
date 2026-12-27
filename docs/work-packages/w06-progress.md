@@ -10,6 +10,7 @@ Live document. Updated after every substantial milestone.
 | Base | `phase/w05-editorial-website` @ `71d04a6` |
 | Active task | W06 delivered; awaiting review |
 | Status | Complete — PASS |
+| Pull request | https://github.com/Rehan-Abrar/anatomy-of-time/pull/7 (draft, stacked on W05) |
 
 ## Completed requirements
 

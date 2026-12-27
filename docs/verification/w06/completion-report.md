@@ -13,7 +13,7 @@ after the last code change.
 | Branch | `phase/w06-interactive-experiments` |
 | Branch point | `71d04a6` on `phase/w05-editorial-website` |
 | Commits | `940e78f` feature · `9db38bc` tests and tooling · `cab3cf6` docs · plus the checkpoint commit |
-| Pull request | Stacked draft against `phase/w05-editorial-website` |
+| Pull request | https://github.com/Rehan-Abrar/anatomy-of-time/pull/7 (draft, stacked on `phase/w05-editorial-website`) |
 
 ## What changed
 
