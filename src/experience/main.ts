@@ -19,10 +19,27 @@ import {
   GEAR_DRIVER_CENTRE,
   compoundSceneMarkup,
   gearPlaygroundMarkup,
-  repairSceneMarkup,
   shaftSideViewMarkup,
   trainSceneMarkup,
 } from '../illustrations/scenes/gears';
+import {
+  WORKSHOP_LAYOUT,
+  WORKSHOP_WEIGHT_RADIUS,
+  finaleSceneMarkup,
+  workshopSceneMarkup,
+} from '../illustrations/scenes/w07';
+import {
+  SCENARIO_ORDER,
+  WIND_DEGREES_FULL,
+  WIND_TURN_FRACTION,
+  WORKSHOP_INERTIA,
+  WorkshopSession,
+  balanceMoving,
+  describeDrift,
+  relativeFrequencyError,
+  RHYTHM_TOLERANCE,
+  type ScenarioId,
+} from '../simulation/workshop';
 import {
   referenceBalanceMarkup,
   regulatedMiniMarkup,
@@ -57,7 +74,6 @@ let balanceDragAngle = 0;
 let balanceDragLast = 0;
 
 let lastBeatSerial = 0;
-let lastRepairBeatSerial = 0;
 
 // ------------------------------------------------------------------ hero interaction state
 let heroOpen = false;
@@ -85,7 +101,8 @@ q('#gear-art').innerHTML = gearPlaygroundMarkup(10, 0);
 q('#gear-compound-art').innerHTML = compoundSceneMarkup();
 q('#compound-shaft-art').innerHTML = shaftSideViewMarkup();
 q('#train-art').innerHTML = trainSceneMarkup();
-q('#repair-art').innerHTML = repairSceneMarkup();
+q('#workshop-art').innerHTML = workshopSceneMarkup();
+q('#finale-art').innerHTML = finaleSceneMarkup();
 q('#cmp-regulated-art').innerHTML = regulatedMiniMarkup();
 q('#rhythm-ref-art').innerHTML = referenceBalanceMarkup();
 q('#springpair-art').innerHTML = springPairMarkup();
@@ -1621,132 +1638,812 @@ gearEls.trainReset.addEventListener('click', () => {
   renderTrain();
 });
 
-// ------------------------------------------------------------------ chapter 8: repair challenge
+// ------------------------------------------------------------------ chapter 8: the workshop
 
-const repairEls = {
-  rotor: q<SVGGElement>('#repair-rotor'),
-  escape: q<SVGGElement>('#repair-escape'),
-  spring: q<SVGPathElement>('#repair-spring'),
-  beats: q<HTMLParagraphElement>('#repair-beats'),
-  energy: q<HTMLParagraphElement>('#repair-energy'),
-  amplitude: q<HTMLParagraphElement>('#repair-amplitude'),
-  wind: q<HTMLButtonElement>('#repair-wind'),
-  start: q<HTMLButtonElement>('#repair-start'),
-  impulse: q<HTMLButtonElement>('#repair-impulse'),
-  reset: q<HTMLButtonElement>('#repair-reset'),
-  status: q<HTMLParagraphElement>('#repair-status'),
-  repairSection: q<HTMLElement>('#repair'),
-  checkEnergy: q<HTMLLIElement>('#repair-check-energy'),
-  checkBalance: q<HTMLLIElement>('#repair-check-balance'),
-  checkImpulse: q<HTMLLIElement>('#repair-check-impulse'),
-};
-
-const repairEngine = new WatchEngine();
-let repairRunning = false;
-let repairSolved = false;
-
-function resetRepair(): void {
-  repairEngine.reset();
-  repairEngine.setFault('missingImpulse', true);
-  repairRunning = false;
-  repairSolved = false;
-  repairEls.repairSection.classList.remove('is-solved');
-  repairEls.status.textContent =
-    'The spring is empty and nothing is pushing the balance. Start with the energy.';
-  repairEls.checkEnergy.classList.remove('is-done');
-  repairEls.checkBalance.classList.remove('is-done');
-  repairEls.checkImpulse.classList.remove('is-done');
-  renderRepair();
+interface ScenarioCopy {
+  label: string;
+  title: string;
+  brief: string;
+  hints: [string, string, string];
+  successTitle: string;
+  successCopy: string;
 }
 
-repairEls.wind.addEventListener('click', () => {
-  if (repairEngine.budget >= 1) return;
-  repairEngine.wind(0.35);
-  audio.wind();
-  repairEls.status.textContent = repairSolved
-    ? 'Still ticking.'
-    : 'Energy is stored. Now start the balance and watch what happens.';
-  renderRepair();
-});
-repairEls.start.addEventListener('click', () => {
-  if (repairEngine.budget <= 0) {
-    repairEls.status.textContent = 'Nothing to push the balance yet. Wind the spring first.';
-    return;
-  }
-  repairEngine.start();
-  repairEngine.resume();
-  repairRunning = true;
-  repairEls.status.textContent = 'The balance is moving. Watch its strength — does it keep going?';
-  renderRepair();
-});
-repairEls.impulse.addEventListener('click', () => {
-  if (repairSolved) {
-    repairEls.status.textContent = 'The push is already restored.';
-    return;
-  }
-  repairEngine.setFault('missingImpulse', false);
-  if (repairEngine.budget > 0) {
-    if (repairEngine.snapshot().oscillator.amplitude < MODEL.engagementThreshold) {
-      repairEngine.start();
+const SCENARIO_COPY: Record<ScenarioId, ScenarioCopy> = {
+  energy: {
+    label: 'Case 01 · Out of energy',
+    title: 'Stopped dead',
+    brief:
+      'The watch is silent. Before you touch anything, look at the part that normally powers it.',
+    hints: [
+      'Start with the part that stores the energy. Is there any left?',
+      'Look inside the barrel: the mainspring is relaxed, with nothing packed in.',
+      'Turn the crown — drag it in a circle — or press “Wind a turn”, then start the balance.',
+    ],
+    successTitle: 'It runs.',
+    successCopy:
+      'The spring was simply empty. Wound, it drives the train, and the balance only needed a start. From then on every swing gets a small push back, so the swing keeps going on its own.',
+  },
+  transmission: {
+    label: 'Case 02 · Broken link',
+    title: 'The drive stops short',
+    brief:
+      'There is plenty of energy in the spring, but nothing is passing it on. Follow the turn from the barrel and find where it stops.',
+    hints: [
+      'The spring is wound. Trace the wheels from the barrel and see how far the movement gets.',
+      'The small coupling between the fourth wheel and the escape wheel is slid out of mesh.',
+      'Slide the coupling back into mesh, then start the balance.',
+    ],
+    successTitle: 'The turn gets through.',
+    successCopy:
+      'Energy was there all along. It just could not reach the escapement. With the coupling seated, the wheels pass the turn along and the balance takes up the beat.',
+  },
+  impulse: {
+    label: 'Case 03 · Missing push',
+    title: 'It swings, then dies',
+    brief:
+      'The spring is wound and the train is connected. Start the balance and watch what happens to the swing.',
+    hints: [
+      'The balance can swing on its own, but only for a moment. What is supposed to keep it going?',
+      'Friction takes a little out of every swing. In a working watch, the escapement gives a small push back.',
+      'The impulse lever is lifted off the escape wheel. Seat it, then start the balance again.',
+    ],
+    successTitle: 'The swing holds.',
+    successCopy:
+      'The balance was losing a little to friction on every swing. With the lever seated, the escapement pushes it back on every beat, so the swing no longer fades.',
+  },
+  rhythm: {
+    label: 'Case 04 · Racing the clock',
+    title: 'It runs, but it will not keep time',
+    brief:
+      'Nothing is broken here: the watch is running. Compare it with the reference, and look at what it would do over a day.',
+    hints: [
+      'Look at the rhythm readout, then at the small reference balance above the escape wheel.',
+      'The balance is turning more slowly than the reference. The rim weights are sitting too far out.',
+      'Move both weights inward — drag them, or use the buttons — until the rhythm reads 2.50. It snaps into place.',
+    ],
+    successTitle: 'In step.',
+    successCopy:
+      'The watch was running at the wrong rhythm. The weights decide how hard the balance is to turn. Set right, the balance beats five times a second and the hands keep pace with the reference.',
+  },
+};
+
+const workshopUI = {
+  root: q<HTMLDivElement>('#workshop'),
+  svg: q<SVGSVGElement>('#ws-svg'),
+  crownOrbit: q<SVGGElement>('#ws-crown-orbit'),
+  crown: q<SVGGElement>('#ws-crown'),
+  barrel: q<SVGGElement>('#ws-barrel'),
+  spring: q<SVGPathElement>('#ws-spring'),
+  centre: q<SVGGElement>('#ws-centre'),
+  third: q<SVGGElement>('#ws-third'),
+  fourth: q<SVGGElement>('#ws-fourth'),
+  coupling: q<SVGGElement>('#ws-coupling'),
+  escape: q<SVGGElement>('#ws-escape'),
+  lever: q<SVGGElement>('#ws-impulse-lever'),
+  balance: q<SVGGElement>('#ws-balance'),
+  hairspring: q<SVGPathElement>('#ws-hairspring'),
+  weightA: q<SVGGElement>('#ws-weight-a'),
+  weightB: q<SVGGElement>('#ws-weight-b'),
+  referenceRotor: q<SVGGElement>('#ws-reference-rotor'),
+  referenceSpring: q<SVGPathElement>('#ws-reference-spring'),
+  handHour: q<SVGGElement>('#ws-hand-hour'),
+  handMinute: q<SVGGElement>('#ws-hand-minute'),
+  energy: q<HTMLParagraphElement>('#ws-energy'),
+  amplitude: q<HTMLParagraphElement>('#ws-amplitude'),
+  beats: q<HTMLParagraphElement>('#ws-beats'),
+  rhythm: q<HTMLParagraphElement>('#ws-rhythm'),
+  caseLabel: q<HTMLParagraphElement>('#ws-case-label'),
+  caseTitle: q<HTMLHeadingElement>('#ws-case-title'),
+  caseBrief: q<HTMLParagraphElement>('#ws-case-brief'),
+  drift: q<HTMLParagraphElement>('#ws-drift'),
+  status: q<HTMLParagraphElement>('#ws-status'),
+  hintNote: q<HTMLParagraphElement>('#ws-hint-note'),
+  hintBtn: q<HTMLButtonElement>('#ws-hint'),
+  hintList: q<HTMLOListElement>('#ws-hint-list'),
+  success: q<HTMLDivElement>('#ws-success'),
+  successTitle: q<HTMLParagraphElement>('#ws-success-title'),
+  successCopy: q<HTMLParagraphElement>('#ws-success-copy'),
+  windTurn: q<HTMLButtonElement>('#ws-wind-turn'),
+  start: q<HTMLButtonElement>('#ws-start'),
+  connect: q<HTMLButtonElement>('#ws-connect'),
+  restoreImpulse: q<HTMLButtonElement>('#ws-restore-impulse'),
+  weightIn: q<HTMLButtonElement>('#ws-weight-in'),
+  weightOut: q<HTMLButtonElement>('#ws-weight-out'),
+  reset: q<HTMLButtonElement>('#ws-reset'),
+  next: q<HTMLButtonElement>('#ws-next'),
+  again: q<HTMLButtonElement>('#ws-again'),
+  tabs: Array.from(document.querySelectorAll<HTMLButtonElement>('.ws-tab')),
+  symptoms: {
+    energy: q<HTMLLIElement>('#ws-sym-energy'),
+    transmission: q<HTMLLIElement>('#ws-sym-transmission'),
+    balance: q<HTMLLIElement>('#ws-sym-balance'),
+    escapement: q<HTMLLIElement>('#ws-sym-escapement'),
+    rhythm: q<HTMLLIElement>('#ws-sym-rhythm'),
+  },
+};
+
+const workshopSessions: Record<ScenarioId, WorkshopSession> = {
+  energy: new WorkshopSession('energy'),
+  transmission: new WorkshopSession('transmission'),
+  impulse: new WorkshopSession('impulse'),
+  rhythm: new WorkshopSession('rhythm'),
+};
+let activeScenario: ScenarioId = 'energy';
+let workshopSession = workshopSessions[activeScenario];
+let workshopHintLevel = 0;
+let workshopInView = false;
+let lastWorkshopBeatSerial = 0;
+let lastWorkshopStatus = '';
+
+function setSymptom(li: HTMLLIElement, ok: boolean, text: string): void {
+  li.dataset.ok = String(ok);
+  setText(li.querySelector('.ws-sym-text') ?? li, text);
+}
+
+function workshopStatusText(snap: ReturnType<WatchEngine['snapshot']>): string {
+  const ticks = snap.tickCount;
+  const moving = balanceMoving(snap);
+  switch (activeScenario) {
+    case 'energy':
+      if (snap.budget <= 0.005) {
+        return 'The spring is empty. Wind it a turn to give the watch something to work with.';
+      }
+      if (!moving && ticks === 0) {
+        return 'Energy is stored. Start the balance and see whether the swing keeps itself going.';
+      }
+      return 'The balance is swinging. Each beat is feeding it a small push.';
+    case 'transmission':
+      if (snap.faults.disconnectedTrain) {
+        return 'The drive stops at the coupling. Something is not in mesh.';
+      }
+      if (!moving && ticks === 0) {
+        return 'The coupling is in mesh now. The balance still needs a start.';
+      }
+      return 'The train is turning and the beats are counting.';
+    case 'impulse':
+      if (snap.faults.missingImpulse) {
+        if (snap.oscillator.amplitude <= 0.01) {
+          return 'Start the balance and watch how long the swing lasts.';
+        }
+        return 'The swing is fading. Nothing is pushing it back.';
+      }
+      if (ticks === 0) {
+        return 'The lever is seated. The balance needs a nudge to get going again.';
+      }
+      return 'Each beat is pushing the balance now. The swing is holding.';
+    case 'rhythm': {
+      const error = relativeFrequencyError(snap.oscillator.frequencyHz);
+      if (Math.abs(error) <= RHYTHM_TOLERANCE) {
+        return 'In step with the reference. The hands now count the same seconds.';
+      }
+      return error > 0
+        ? 'Running too fast. The balance is turning more often than the reference.'
+        : 'Running too slow. The balance is turning less often than the reference.';
     }
-    repairEngine.resume();
-    repairRunning = true;
-    repairEls.status.textContent = 'The escapement is pushing again. Watch the beats start.';
-  } else {
-    repairEls.status.textContent = 'Push restored. The spring is still empty — wind it.';
   }
-  renderRepair();
-});
-repairEls.reset.addEventListener('click', resetRepair);
+}
 
-function renderRepair(): void {
-  const snap = repairEngine.snapshot();
+function renderWorkshop(): void {
+  if (workshopSession.solved) {
+    // The success card and the repaired state carry the message.
+    return;
+  }
+  const snap = workshopSession.snapshot();
+  const status = workshopStatusText(snap);
+  if (status !== lastWorkshopStatus) {
+    lastWorkshopStatus = status;
+    workshopUI.status.textContent = status;
+  }
+  void snap;
+}
+
+/** Update every workshop element from the active session's snapshot. */
+function renderWorkshopFrame(): void {
+  const snap = workshopSession.snapshot();
+  const L = WORKSHOP_LAYOUT;
   const pct = percentStr(snap.budget);
+
+  setText(workshopUI.energy, `${pct}%`);
+  setText(workshopUI.amplitude, `${percentStr(snap.oscillator.amplitude)}%`);
+  setText(workshopUI.beats, String(snap.tickCount));
+  const freq = snap.oscillator.frequencyHz;
+  const freqError = relativeFrequencyError(freq);
+  setText(workshopUI.rhythm, snap.oscillator.amplitude > 0 ? `${freq.toFixed(2)} /s` : '—');
+
+  // Winding: the crown follows the stored energy, the spring tightens in the barrel.
   setTransform(
-    repairEls.rotor,
-    `translate(370 218) rotate(${(snap.oscillator.displacement * 56).toFixed(2)})`,
+    workshopUI.crown,
+    `translate(${L.crown.x} ${L.crown.y}) rotate(${(snap.budget * 720).toFixed(1)})`,
   );
-  setTransform(repairEls.escape, `translate(180 200) rotate(${snap.gears.escapeDeg.toFixed(2)})`);
-  repairEls.spring.setAttribute(
+  updateSpringPath(workshopUI.spring, snap.budget, 50, 14, 9);
+
+  // The going train only turns when the simulation commits beats.
+  setTransform(workshopUI.barrel, `rotate(${snap.gears.barrelDeg.toFixed(2)})`);
+  setTransform(workshopUI.centre, `rotate(${snap.gears.centreDeg.toFixed(2)})`);
+  setTransform(workshopUI.third, `rotate(${snap.gears.thirdDeg.toFixed(2)})`);
+  setTransform(workshopUI.fourth, `rotate(${snap.gears.fourthDeg.toFixed(2)})`);
+  setTransform(workshopUI.escape, `rotate(${snap.gears.escapeDeg.toFixed(2)})`);
+
+  // Coupling: follows the pointer while dragged, otherwise reports the fault state.
+  const connected = !snap.faults.disconnectedTrain;
+  const offset = connected ? 0 : 1;
+  const coupSlide = couplingDragging ? 1 - couplingProgress : offset;
+  setTransform(
+    workshopUI.coupling,
+    `translate(${(L.coupling.x + L.coupling.slide.x * coupSlide).toFixed(2)} ${(L.coupling.y + L.coupling.slide.y * coupSlide).toFixed(2)})`,
+  );
+
+  // Balance, hairspring and the two rim weights.
+  setTransform(workshopUI.balance, `rotate(${(snap.oscillator.displacement * 42).toFixed(2)})`);
+  workshopUI.hairspring.setAttribute(
     'd',
-    spiralPath(0, 0, 5.4, 12, 58, 20, snap.oscillator.displacement * 1.1),
+    spiralPath(0, 0, 5.2, 9, 46, 20, snap.oscillator.displacement * 1.1),
   );
-  setText(repairEls.beats, String(snap.tickCount));
-  setText(repairEls.energy, `${pct}%`);
-  setText(repairEls.amplitude, `${percentStr(snap.oscillator.amplitude)}%`);
-
-  const hasEnergy = snap.budget > 0.01;
-  const moving = snap.oscillator.amplitude > MODEL.engagementThreshold;
-  const pushRestored = !snap.faults.missingImpulse && snap.tickCount > 0;
-  repairEls.checkEnergy.classList.toggle('is-done', hasEnergy);
-  repairEls.checkBalance.classList.toggle('is-done', moving);
-  repairEls.checkImpulse.classList.toggle('is-done', pushRestored);
-
-  if (!hasEnergy) {
-    repairEls.status.textContent =
-      'The spring is empty. Wind it to give the balance something to work with.';
-  } else if (
-    repairRunning &&
-    snap.faults.missingImpulse &&
-    snap.oscillator.amplitude < MODEL.engagementThreshold
-  ) {
-    repairEls.status.textContent =
-      'It swings for a moment, then dies. Something is not keeping it going.';
-  } else if (
-    !repairRunning &&
-    hasEnergy &&
-    snap.faults.missingImpulse &&
-    snap.oscillator.amplitude <= 0.01
-  ) {
-    repairEls.status.textContent = 'Energy is stored. Start the balance and see how it behaves.';
+  const inertia = snap.oscillator.inertiaFactor;
+  const weightRadius = workshopWeightRadius(inertia);
+  setTransform(workshopUI.weightA, `translate(0 ${(-weightRadius).toFixed(1)})`);
+  setTransform(workshopUI.weightB, `translate(0 ${weightRadius.toFixed(1)})`);
+  const weightValue = Math.round(
+    ((inertia - WORKSHOP_INERTIA.min) / (WORKSHOP_INERTIA.max - WORKSHOP_INERTIA.min)) * 100,
+  );
+  for (const weight of [workshopUI.weightA, workshopUI.weightB]) {
+    weight.setAttribute('aria-valuenow', String(weightValue));
+    weight.setAttribute(
+      'aria-valuetext',
+      inertia === 1 ? 'Nominal position' : inertia > 1 ? 'Too far out: slow' : 'Too far in: fast',
+    );
   }
 
-  if (!repairSolved && snap.tickCount >= 3) {
-    repairSolved = true;
-    repairEls.repairSection.classList.add('is-solved');
-    repairEls.status.textContent =
-      'It ticks. You found the missing push and kept the rhythm going.';
+  // Impulse lever: lifted when the push is missing, seated when restored.
+  const impulseOn = !snap.faults.missingImpulse;
+  const leverProgress = impulseOn ? 1 : leverDragging ? leverDragProgress : 0;
+  setTransform(workshopUI.lever, `rotate(${(-19 * (1 - leverProgress)).toFixed(2)})`);
+
+  // The reference oscillator is fixed at the nominal rhythm from simulation time.
+  const refSwing = Math.sin(Math.PI * 2 * 2.5 * snap.simTime) * 0.86;
+  setTransform(workshopUI.referenceRotor, `rotate(${(refSwing * 44).toFixed(2)})`);
+  workshopUI.referenceSpring.setAttribute('d', spiralPath(0, 0, 4.6, 6, 18, 20, refSwing));
+
+  // The dial counts the beats that actually happened.
+  setTransform(workshopUI.handHour, `rotate(${snap.hands.hoursDialDeg.toFixed(2)})`);
+  setTransform(workshopUI.handMinute, `rotate(${snap.hands.minutesDialDeg.toFixed(2)})`);
+
+  // Symptoms: wording first, indicator second — never colour alone.
+  const hasEnergy = snap.budget > 0.005;
+  setSymptom(
+    workshopUI.symptoms.energy,
+    hasEnergy,
+    hasEnergy ? `Spring: ${pct}% stored` : 'Spring: empty',
+  );
+  setSymptom(
+    workshopUI.symptoms.transmission,
+    connected && snap.tickCount > 0,
+    !connected
+      ? 'Drive: stops at the coupling'
+      : snap.tickCount > 0
+        ? 'Drive: reaching the escapement'
+        : 'Drive: connected, wheels still',
+  );
+  setSymptom(
+    workshopUI.symptoms.balance,
+    balanceMoving(snap),
+    balanceMoving(snap) ? 'Balance: swinging' : 'Balance: still',
+  );
+  setSymptom(
+    workshopUI.symptoms.escapement,
+    snap.tickCount > 0,
+    snap.tickCount > 0
+      ? `Escape wheel: stepping (${snap.tickCount})`
+      : 'Escape wheel: not stepping',
+  );
+  const rhythmOk = snap.status === 'running' && Math.abs(freqError) <= RHYTHM_TOLERANCE;
+  const rhythmText =
+    snap.oscillator.amplitude <= 0
+      ? 'Rhythm: nothing to measure'
+      : snap.status !== 'running'
+        ? 'Rhythm: not ticking'
+        : rhythmOk
+          ? `Rhythm: ${freq.toFixed(2)} /s, on the reference`
+          : `Rhythm: ${freq.toFixed(2)} /s, ${freqError > 0 ? 'too fast' : 'too slow'}`;
+  setSymptom(workshopUI.symptoms.rhythm, rhythmOk, rhythmText);
+
+  if (activeScenario === 'rhythm' && snap.oscillator.amplitude > 0) {
+    workshopUI.drift.hidden = false;
+    workshopUI.drift.textContent = describeDrift(freq).text;
+  } else {
+    workshopUI.drift.hidden = true;
   }
+
+  renderWorkshop();
+}
+
+function workshopWeightRadius(inertia: number): number {
+  const t = (inertia - WORKSHOP_INERTIA.min) / (WORKSHOP_INERTIA.max - WORKSHOP_INERTIA.min);
+  const { min, max } = WORKSHOP_WEIGHT_RADIUS;
+  return min + Math.min(1, Math.max(0, t)) * (max - min);
+}
+
+function resetWorkshopHint(): void {
+  workshopHintLevel = 0;
+  workshopUI.hintList.innerHTML = '';
+  workshopUI.hintBtn.disabled = false;
+  workshopUI.hintBtn.setAttribute('aria-expanded', 'false');
+  workshopUI.hintBtn.textContent = 'Give me a hint';
+  workshopUI.hintNote.hidden = false;
+}
+
+/** Narrow screens show a focused view of the part the case is about. */
+const WORKSHOP_MOBILE_VIEWS: Record<ScenarioId, string> = {
+  energy: '0 110 360 270',
+  transmission: '330 120 390 292',
+  impulse: '414 100 346 260',
+  rhythm: '500 30 260 195',
+};
+const WORKSHOP_FULL_VIEW = '0 0 760 470';
+
+function updateWorkshopViewport(): void {
+  const narrow = window.matchMedia('(max-width: 720px)').matches;
+  const view = narrow ? WORKSHOP_MOBILE_VIEWS[activeScenario] : WORKSHOP_FULL_VIEW;
+  workshopUI.svg.setAttribute('viewBox', view);
+  // Keep the labels the same size on screen however far the view is zoomed in.
+  const viewWidth = Number(view.split(' ')[2]) || 760;
+  const shownWidth = workshopUI.svg.clientWidth || 358;
+  const size = Math.min(16, Math.max(6, (11 * viewWidth) / shownWidth));
+  workshopUI.svg.style.setProperty('--ws-label-size', `${size.toFixed(1)}px`);
+}
+window.addEventListener('resize', updateWorkshopViewport);
+
+function applyScenarioChrome(): void {
+  const copy = SCENARIO_COPY[activeScenario];
+  workshopUI.root.dataset.scenario = activeScenario;
+  updateWorkshopViewport();
+  workshopUI.caseLabel.textContent = copy.label;
+  workshopUI.caseTitle.textContent = copy.title;
+  workshopUI.caseBrief.textContent = copy.brief;
+
+  for (const tab of workshopUI.tabs) {
+    const active = tab.dataset.scenario === activeScenario;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-pressed', String(active));
+    const done = workshopSessions[tab.dataset.scenario as ScenarioId].solved;
+    tab.classList.toggle('is-solved', done);
+  }
+
+  const show = (el: HTMLButtonElement, visible: boolean): void => {
+    el.hidden = !visible;
+  };
+  show(workshopUI.windTurn, activeScenario === 'energy');
+  show(workshopUI.start, activeScenario !== 'rhythm');
+  show(workshopUI.connect, activeScenario === 'transmission');
+  show(workshopUI.restoreImpulse, activeScenario === 'impulse');
+  show(workshopUI.weightIn, activeScenario === 'rhythm');
+  show(workshopUI.weightOut, activeScenario === 'rhythm');
+
+  // Rim weights are only interactive in the timing case.
+  const weightsActive = activeScenario === 'rhythm';
+  for (const weight of [workshopUI.weightA, workshopUI.weightB]) {
+    weight.setAttribute('tabindex', weightsActive ? '0' : '-1');
+    weight.setAttribute('aria-hidden', String(!weightsActive));
+  }
+
+  workshopUI.root.classList.toggle('is-solved', workshopSession.solved);
+  workshopUI.success.hidden = !workshopSession.solved;
+  if (workshopSession.solved) {
+    const copy = SCENARIO_COPY[activeScenario];
+    workshopUI.successTitle.textContent = copy.successTitle;
+    workshopUI.successCopy.textContent = copy.successCopy;
+    workshopUI.next.textContent =
+      activeScenario === 'rhythm' ? 'Go to the finished watch' : 'Next case';
+    workshopUI.status.textContent = 'Repaired. The movement is running on its own.';
+    lastWorkshopStatus = '';
+  }
+}
+
+function selectScenario(id: ScenarioId): void {
+  activeScenario = id;
+  workshopSession = workshopSessions[id];
+  lastWorkshopBeatSerial = workshopSession.snapshot().beatSerial;
+  lastWorkshopStatus = '';
+  resetWorkshopHint();
+  applyScenarioChrome();
+  renderWorkshopFrame();
+}
+
+function resetActiveScenario(): void {
+  workshopSession.reset();
+  lastWorkshopBeatSerial = workshopSession.snapshot().beatSerial;
+  lastWorkshopStatus = '';
+  resetWorkshopHint();
+  applyScenarioChrome();
+  renderWorkshopFrame();
+}
+
+function solveScenario(): void {
+  const copy = SCENARIO_COPY[activeScenario];
+  applyScenarioChrome();
+  workshopUI.successTitle.textContent = copy.successTitle;
+  workshopUI.successCopy.textContent = copy.successCopy;
+  workshopUI.status.textContent = 'Repaired. The movement is running on its own.';
+  for (const tab of workshopUI.tabs) {
+    if (tab.dataset.scenario === activeScenario) tab.classList.add('is-solved');
+  }
+}
+
+for (const tab of workshopUI.tabs) {
+  tab.addEventListener('click', () => selectScenario(tab.dataset.scenario as ScenarioId));
+}
+
+workshopUI.windTurn.addEventListener('click', () => {
+  workshopSession.wind(WIND_TURN_FRACTION);
+  audio.wind();
+});
+workshopUI.start.addEventListener('click', () => {
+  workshopSession.nudgeBalance();
+});
+workshopUI.connect.addEventListener('click', () => {
+  workshopSession.setConnected(true);
+});
+workshopUI.restoreImpulse.addEventListener('click', () => {
+  workshopSession.setImpulse(true);
+});
+workshopUI.weightIn.addEventListener('click', () => {
+  workshopSession.adjustInertia(-0.02);
+});
+workshopUI.weightOut.addEventListener('click', () => {
+  workshopSession.adjustInertia(0.02);
+});
+workshopUI.reset.addEventListener('click', resetActiveScenario);
+workshopUI.again.addEventListener('click', resetActiveScenario);
+workshopUI.next.addEventListener('click', () => {
+  if (activeScenario === 'rhythm') {
+    q<HTMLElement>('#finale').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+    return;
+  }
+  const index = SCENARIO_ORDER.indexOf(activeScenario);
+  const next = SCENARIO_ORDER[index + 1];
+  if (next) selectScenario(next);
+});
+
+workshopUI.hintBtn.addEventListener('click', () => {
+  const hints = SCENARIO_COPY[activeScenario].hints;
+  if (workshopHintLevel >= hints.length) return;
+  const hint = hints[workshopHintLevel];
+  if (!hint) return;
+  const li = document.createElement('li');
+  li.textContent = hint;
+  workshopUI.hintList.append(li);
+  workshopHintLevel += 1;
+  workshopUI.hintBtn.setAttribute('aria-expanded', 'true');
+  workshopUI.hintNote.hidden = true;
+  if (workshopHintLevel >= hints.length) {
+    workshopUI.hintBtn.disabled = true;
+    workshopUI.hintBtn.textContent = 'Those are all the hints';
+  } else {
+    workshopUI.hintBtn.textContent = `Another hint (${workshopHintLevel} of ${hints.length} used)`;
+  }
+});
+
+// ------------------------------------------------------------ workshop: direct manipulation
+
+function workshopSvgPoint(evt: PointerEvent): { x: number; y: number } {
+  const pt = workshopUI.svg.createSVGPoint();
+  pt.x = evt.clientX;
+  pt.y = evt.clientY;
+  const ctm = workshopUI.svg.getScreenCTM();
+  if (!ctm) return { x: 0, y: 0 };
+  const p = pt.matrixTransform(ctm.inverse());
+  return { x: p.x, y: p.y };
+}
+
+// Crown: drag around it to wind (all cases — winding is always part of the watch).
+let wsCrownDragging = false;
+let wsCrownAngle = 0;
+
+workshopUI.crownOrbit.addEventListener('pointerdown', (evt) => {
+  wsCrownDragging = true;
+  workshopUI.crownOrbit.setPointerCapture(evt.pointerId);
+  const p = workshopSvgPoint(evt);
+  wsCrownAngle = Math.atan2(p.y - WORKSHOP_LAYOUT.crown.y, p.x - WORKSHOP_LAYOUT.crown.x);
+});
+workshopUI.crownOrbit.addEventListener('pointermove', (evt) => {
+  if (!wsCrownDragging) return;
+  const p = workshopSvgPoint(evt);
+  const next = Math.atan2(p.y - WORKSHOP_LAYOUT.crown.y, p.x - WORKSHOP_LAYOUT.crown.x);
+  let delta = next - wsCrownAngle;
+  while (delta > Math.PI) delta -= Math.PI * 2;
+  while (delta < -Math.PI) delta += Math.PI * 2;
+  wsCrownAngle = next;
+  // Two full turns of the crown fill the spring.
+  const budgetDelta = delta / (Math.PI * (WIND_DEGREES_FULL / 360));
+  if (budgetDelta > 0) {
+    workshopSession.wind(Math.min(budgetDelta, 0.12));
+    audio.wind();
+  }
+});
+const endWorkshopCrownDrag = (evt: PointerEvent): void => {
+  wsCrownDragging = false;
+  try {
+    workshopUI.crownOrbit.releasePointerCapture(evt.pointerId);
+  } catch {
+    /* pointer may already be released */
+  }
+};
+workshopUI.crownOrbit.addEventListener('pointerup', endWorkshopCrownDrag);
+workshopUI.crownOrbit.addEventListener('pointercancel', endWorkshopCrownDrag);
+workshopUI.crownOrbit.addEventListener('keydown', (evt) => {
+  if (evt.key === 'ArrowUp' || evt.key === 'ArrowRight' || evt.key === 'Enter' || evt.key === ' ') {
+    evt.preventDefault();
+    workshopSession.wind(0.06);
+    audio.wind();
+  }
+});
+
+// Coupling: drag it into mesh; an interrupted drag falls back out.
+let couplingDragging = false;
+let couplingProgress = 0;
+let couplingStart: { pointerId: number; x: number; y: number } | null = null;
+
+function couplingProgressFrom(evt: PointerEvent): number {
+  if (!couplingStart) return couplingProgress;
+  const dx = evt.clientX - couplingStart.x;
+  const dy = evt.clientY - couplingStart.y;
+  // The engaged position is up and to the right of the slipped-out one.
+  return Math.min(1, Math.max(0, (dx * 0.78 - dy * 0.62) / 38));
+}
+
+workshopUI.coupling.addEventListener('pointerdown', (evt) => {
+  if (!workshopSession.snapshot().faults.disconnectedTrain) return;
+  couplingDragging = true;
+  couplingProgress = 0;
+  couplingStart = { pointerId: evt.pointerId, x: evt.clientX, y: evt.clientY };
+  workshopUI.coupling.setPointerCapture(evt.pointerId);
+});
+workshopUI.coupling.addEventListener('pointermove', (evt) => {
+  if (!couplingDragging) return;
+  couplingProgress = couplingProgressFrom(evt);
+});
+const endCouplingDrag = (evt: PointerEvent): void => {
+  if (!couplingDragging) return;
+  couplingDragging = false;
+  if (couplingProgress > 0.5) workshopSession.setConnected(true);
+  couplingProgress = 0;
+  couplingStart = null;
+  try {
+    workshopUI.coupling.releasePointerCapture(evt.pointerId);
+  } catch {
+    /* pointer may already be released */
+  }
+};
+workshopUI.coupling.addEventListener('pointerup', endCouplingDrag);
+workshopUI.coupling.addEventListener('pointercancel', endCouplingDrag);
+workshopUI.coupling.addEventListener('keydown', (evt) => {
+  if (evt.key === 'ArrowRight' || evt.key === 'ArrowUp' || evt.key === 'Enter' || evt.key === ' ') {
+    evt.preventDefault();
+    workshopSession.setConnected(true);
+  }
+});
+
+// Impulse lever: drag down to seat it; releasing early lets it spring back.
+let leverDragging = false;
+let leverDragProgress = 0;
+let leverStartY = 0;
+
+workshopUI.lever.addEventListener('pointerdown', (evt) => {
+  if (!workshopSession.snapshot().faults.missingImpulse) return;
+  leverDragging = true;
+  leverDragProgress = 0;
+  leverStartY = evt.clientY;
+  workshopUI.lever.setPointerCapture(evt.pointerId);
+});
+workshopUI.lever.addEventListener('pointermove', (evt) => {
+  if (!leverDragging) return;
+  leverDragProgress = Math.min(1, Math.max(0, (evt.clientY - leverStartY) / 30));
+});
+const endLeverDrag = (evt: PointerEvent): void => {
+  if (!leverDragging) return;
+  leverDragging = false;
+  if (leverDragProgress > 0.5) workshopSession.setImpulse(true);
+  leverDragProgress = 0;
+  try {
+    workshopUI.lever.releasePointerCapture(evt.pointerId);
+  } catch {
+    /* pointer may already be released */
+  }
+};
+workshopUI.lever.addEventListener('pointerup', endLeverDrag);
+workshopUI.lever.addEventListener('pointercancel', endLeverDrag);
+workshopUI.lever.addEventListener('keydown', (evt) => {
+  if (evt.key === 'ArrowDown' || evt.key === 'Enter' || evt.key === ' ') {
+    evt.preventDefault();
+    workshopSession.setImpulse(true);
+  }
+});
+
+// Rim weights: drag radially; keyboard steps in 0.02. Only live in the timing case.
+for (const weight of [workshopUI.weightA, workshopUI.weightB]) {
+  let dragging = false;
+  const onMove = (evt: PointerEvent): void => {
+    if (!dragging) return;
+    const p = workshopSvgPoint(evt);
+    const r = Math.hypot(p.x - WORKSHOP_LAYOUT.balance.x, p.y - WORKSHOP_LAYOUT.balance.y);
+    const t =
+      (r - WORKSHOP_WEIGHT_RADIUS.min) / (WORKSHOP_WEIGHT_RADIUS.max - WORKSHOP_WEIGHT_RADIUS.min);
+    workshopSession.setInertia(
+      WORKSHOP_INERTIA.min + t * (WORKSHOP_INERTIA.max - WORKSHOP_INERTIA.min),
+    );
+  };
+  const onEnd = (evt: PointerEvent): void => {
+    if (!dragging) return;
+    dragging = false;
+    try {
+      weight.releasePointerCapture(evt.pointerId);
+    } catch {
+      /* pointer may already be released */
+    }
+  };
+  weight.addEventListener('pointerdown', (evt) => {
+    if (activeScenario !== 'rhythm') return;
+    dragging = true;
+    weight.setPointerCapture(evt.pointerId);
+    evt.preventDefault();
+  });
+  weight.addEventListener('pointermove', onMove);
+  weight.addEventListener('pointerup', onEnd);
+  weight.addEventListener('pointercancel', onEnd);
+  weight.addEventListener('keydown', (evt) => {
+    if (activeScenario !== 'rhythm') return;
+    if (evt.key === 'ArrowUp' || evt.key === 'ArrowRight') {
+      evt.preventDefault();
+      workshopSession.adjustInertia(0.02);
+    } else if (evt.key === 'ArrowDown' || evt.key === 'ArrowLeft') {
+      evt.preventDefault();
+      workshopSession.adjustInertia(-0.02);
+    }
+  });
+}
+
+// ------------------------------------------------------------ the finale
+
+const finaleUI = {
+  root: q<HTMLDivElement>('#finale'),
+  svg: q<SVGSVGElement>('#finale-svg'),
+  barrel: q<SVGGElement>('#fin-barrel'),
+  spring: q<SVGPathElement>('#fin-spring'),
+  wheel: q<SVGGElement>('#fin-wheel'),
+  escape: q<SVGGElement>('#fin-escape'),
+  balance: q<SVGGElement>('#fin-balance'),
+  hairspring: q<SVGPathElement>('#fin-hairspring'),
+  hour: q<SVGGElement>('#fin-hour'),
+  minute: q<SVGGElement>('#fin-minute'),
+  seconds: q<SVGGElement>('#fin-seconds'),
+  path: q<SVGPathElement>('#finale-path'),
+  note: q<HTMLParagraphElement>('#finale-note'),
+  prompt: q<HTMLParagraphElement>('#finale-prompt'),
+  pause: q<HTMLButtonElement>('#finale-pause'),
+  pathBtn: q<HTMLButtonElement>('#finale-path-btn'),
+  crown: q<HTMLButtonElement>('#finale-crown'),
+  setBack: q<HTMLButtonElement>('#finale-set-back'),
+  setFwd: q<HTMLButtonElement>('#finale-set-fwd'),
+  setNote: q<HTMLParagraphElement>('#finale-set-note'),
+  parts: Array.from(document.querySelectorAll<HTMLButtonElement>('.finale__part')),
+};
+
+const FINALE_NOTES: Record<string, string> = {
+  spring:
+    'The mainspring is a coiled ribbon of steel inside the barrel. Winding packs energy into it, and it pushes back for about two days.',
+  gears:
+    'The wheels and pinions pass the turn along and change its speed at every pair. The barrel turns once in about seven hours, while the escape wheel turns once every six seconds.',
+  escapement:
+    'The escape wheel has 15 teeth. The escapement lets it through half a tooth — 12° — on each beat, then locks it again.',
+  balance:
+    'The balance swings back and forth 2.5 times a second, which makes five beats a second. The hairspring pulls it back toward the middle each time.',
+  hands:
+    'The hands are driven by the slow end of the same train. Five beats make one second, and the hands count those seconds into minutes and hours.',
+};
+
+const finaleEngine = new WatchEngine();
+let finalePaused = false;
+let finaleInView = false;
+let lastFinaleBeatSerial = 0;
+let finaleCrownOut = false;
+
+const FINALE_CROWN_IN_NOTE =
+  'With the crown out you can move the hands. The balance, the train and the small seconds keep running — this movement does not stop the watch while you set it.';
+const FINALE_CROWN_OUT_NOTE =
+  'The crown is out. Move the hour and minute hands and watch the small seconds: it keeps stepping, because setting the time on this movement does not stop the watch.';
+
+/** Crown pushed in: winding mode. Crown out: setting mode, hands only. */
+function setFinaleCrown(out: boolean): void {
+  finaleCrownOut = out;
+  finaleEngine.setCrownMode(out ? 'set' : 'wind');
+  finaleUI.crown.setAttribute('aria-pressed', String(out));
+  finaleUI.crown.textContent = out ? 'Push the crown back in' : 'Pull the crown out';
+  finaleUI.setBack.hidden = !out;
+  finaleUI.setFwd.hidden = !out;
+  finaleUI.setNote.textContent = out ? FINALE_CROWN_OUT_NOTE : FINALE_CROWN_IN_NOTE;
+}
+
+function resetFinale(): void {
+  finaleEngine.reset();
+  finaleEngine.wind(0.92);
+  finaleEngine.start();
+  finalePaused = false;
+  lastFinaleBeatSerial = 0;
+  finaleUI.pause.setAttribute('aria-pressed', 'false');
+  finaleUI.pause.textContent = 'Pause';
+  setFinaleCrown(false);
+}
+
+function selectFinalePart(part: string): void {
+  finaleUI.root.dataset.part = part;
+  for (const btn of finaleUI.parts) {
+    const active = btn.dataset.part === part;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  finaleUI.note.textContent = FINALE_NOTES[part] ?? '';
+}
+
+for (const btn of finaleUI.parts) {
+  btn.addEventListener('click', () => selectFinalePart(btn.dataset.part ?? 'hands'));
+}
+
+finaleUI.pause.addEventListener('click', () => {
+  finalePaused = !finalePaused;
+  if (finalePaused) finaleEngine.pause();
+  else finaleEngine.resume();
+  finaleUI.pause.setAttribute('aria-pressed', String(finalePaused));
+  finaleUI.pause.textContent = finalePaused ? 'Resume' : 'Pause';
+  finaleUI.prompt.textContent = finalePaused
+    ? 'Paused. Every part is exactly where the last beat left it.'
+    : 'Pick a part to see its job.';
+});
+
+function playEnergyPath(): void {
+  const path = finaleUI.path;
+  const length = path.getTotalLength();
+  path.style.strokeDasharray = `${length}`;
+  gsap.killTweensOf(path);
+  if (reducedMotion) {
+    path.style.strokeDashoffset = '0';
+    path.style.opacity = '0.9';
+    return;
+  }
+  gsap.fromTo(
+    path,
+    { strokeDashoffset: length, opacity: 1 },
+    {
+      strokeDashoffset: 0,
+      opacity: 1,
+      duration: 2.2,
+      ease: 'power1.inOut',
+      onComplete: () => {
+        gsap.to(path, { opacity: 0.3, duration: 1.1, delay: 0.5 });
+      },
+    },
+  );
+}
+
+finaleUI.pathBtn.addEventListener('click', playEnergyPath);
+finaleUI.crown.addEventListener('click', () => setFinaleCrown(!finaleCrownOut));
+finaleUI.setBack.addEventListener('click', () => finaleEngine.setHands(-3600));
+finaleUI.setFwd.addEventListener('click', () => finaleEngine.setHands(3600));
+
+function renderFinale(): void {
+  const snap = finaleEngine.snapshot();
+  setTransform(finaleUI.barrel, `rotate(${snap.gears.barrelDeg.toFixed(2)})`);
+  updateSpringPath(finaleUI.spring, snap.budget, 38, 12, 8);
+  setTransform(finaleUI.wheel, `rotate(${snap.gears.fourthDeg.toFixed(2)})`);
+  setTransform(finaleUI.escape, `rotate(${snap.gears.escapeDeg.toFixed(2)})`);
+  setTransform(finaleUI.balance, `rotate(${(snap.oscillator.displacement * 42).toFixed(2)})`);
+  finaleUI.hairspring.setAttribute(
+    'd',
+    spiralPath(0, 0, 5, 10, 42, 20, snap.oscillator.displacement * 1.1),
+  );
+  setTransform(finaleUI.hour, `rotate(${snap.hands.hoursDialDeg.toFixed(2)})`);
+  setTransform(finaleUI.minute, `rotate(${snap.hands.minutesDialDeg.toFixed(2)})`);
+  setTransform(finaleUI.seconds, `rotate(${snap.hands.secondsDialDeg.toFixed(2)})`);
 }
 
 // ------------------------------------------------------------------ watch part inspection
@@ -1900,7 +2597,8 @@ function render(): void {
   // Beat 6
   renderExperiment(snap);
   renderGears();
-  renderRepair();
+  renderWorkshopFrame();
+  renderFinale();
   setText(watchUI.reference, formatClock(snap.referenceTime));
 
   refreshEmptyHints(budget);
@@ -1912,12 +2610,22 @@ function render(): void {
   }
   lastBeatSerial = snap.beatSerial;
 
-  const repairSnap = repairEngine.snapshot();
-  if (repairSnap.beatSerial > lastRepairBeatSerial) {
-    const diff = repairSnap.beatSerial - lastRepairBeatSerial;
-    if (audio.enabled && !repairSnap.faults.missingImpulse && diff <= 3) audio.tick();
+  // Workshop and finale ticks follow committed beats only, and only while in view.
+  if (finaleInView) {
+    const finaleSnap = finaleEngine.snapshot();
+    if (finaleSnap.beatSerial > lastFinaleBeatSerial) {
+      const diff = finaleSnap.beatSerial - lastFinaleBeatSerial;
+      if (audio.enabled && !finalePaused && diff <= 3) audio.tick();
+    }
+    lastFinaleBeatSerial = finaleSnap.beatSerial;
+  } else if (workshopInView) {
+    const wsSnap = workshopSession.snapshot();
+    if (wsSnap.beatSerial > lastWorkshopBeatSerial) {
+      const diff = wsSnap.beatSerial - lastWorkshopBeatSerial;
+      if (audio.enabled && diff <= 3) audio.tick();
+    }
+    lastWorkshopBeatSerial = wsSnap.beatSerial;
   }
-  lastRepairBeatSerial = repairSnap.beatSerial;
 }
 
 // ------------------------------------------------------------------ simulation loop
@@ -1938,8 +2646,14 @@ function frame(now: number): void {
     if (watchActive && !engine.paused) {
       engine.advance(dt * speed);
     }
-    if (repairRunning && !repairEngine.paused) {
-      repairEngine.advance(dt);
+    if (workshopInView) {
+      workshopSession.advance(dt);
+      if (workshopSession.solved && !workshopUI.root.classList.contains('is-solved')) {
+        solveScenario();
+      }
+    }
+    if (finaleInView && !finalePaused) {
+      finaleEngine.advance(dt);
     }
   }
   render();
@@ -1980,6 +2694,26 @@ const navObserver = new IntersectionObserver(
 );
 chapterSections.forEach((section) => navObserver.observe(section));
 
+// Only advance the workshop and the finale while they are on (or near) screen.
+let finaleSeen = false;
+const viewObserver = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      if (entry.target.id === 'repair') workshopInView = entry.isIntersecting;
+      if (entry.target.id === 'finale') {
+        finaleInView = entry.isIntersecting;
+        if (entry.isIntersecting && !finaleSeen) {
+          finaleSeen = true;
+          playEnergyPath();
+        }
+      }
+    }
+  },
+  { rootMargin: '160px 0px' },
+);
+viewObserver.observe(q('#repair'));
+viewObserver.observe(q('#finale'));
+
 const revealObserver = new IntersectionObserver(
   (entries) => {
     for (const entry of entries) {
@@ -2016,7 +2750,9 @@ window.addEventListener(
 // ------------------------------------------------------------------ init
 
 resetSandbox();
-resetRepair();
+resetFinale();
+selectFinalePart('hands');
+selectScenario('energy');
 renderGears();
 renderTrain();
 renderEscStage();
