@@ -1,0 +1,451 @@
+/* W06 — deeper experiments: comparisons, steppers and discovery feedback. */
+
+/* ---------------------------------------------------------- chapter 02 comparison */
+
+.compare {
+  max-width: 1080px;
+  margin: clamp(32px, 5vw, 64px) auto 0;
+  padding-top: clamp(24px, 3vw, 40px);
+  border-top: 1px solid rgba(242, 234, 216, 0.18);
+  display: grid;
+  gap: 18px;
+}
+
+.compare__head h3 {
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  color: var(--cream);
+  margin-bottom: 8px;
+}
+.compare__head p {
+  color: rgba(242, 234, 216, 0.78);
+  max-width: 60ch;
+  font-size: 0.98rem;
+}
+
+.compare__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 24px);
+  align-items: stretch;
+}
+
+.compare__card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: clamp(16px, 2vw, 22px);
+  border-radius: 10px;
+  background: var(--paper-card);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.22);
+}
+
+.compare__art {
+  display: grid;
+  place-items: center;
+  height: clamp(120px, 16vw, 168px);
+}
+
+.compare__value {
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare__note {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-mute);
+  min-height: 2.4em;
+}
+
+.compare__wild-wheel {
+  display: block;
+  width: clamp(88px, 11vw, 118px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px dashed var(--impulse);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(163, 61, 39, 0.22) 0deg 4deg,
+    transparent 4deg 10deg
+  );
+}
+
+.compare .hw--regulated-mini {
+  width: min(100%, 320px);
+  height: auto;
+}
+
+.compare__wild-wheel {
+  transition: transform 0.05s linear;
+}
+
+/* ---------------------------------------------------------- movement inspection */
+
+.inspect-chip--reset {
+  border-style: dashed;
+}
+
+/* ---------------------------------------------------------- chapter 03 prediction */
+
+.predict {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--motion);
+  border-radius: 8px;
+  background: var(--paper-card);
+  margin-bottom: 18px;
+}
+
+.predict__q {
+  font-family: var(--display, inherit);
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.predict .chip {
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 40px;
+}
+.predict .chip + .chip {
+  border-left: 1.5px solid var(--ink);
+}
+.predict .chip.is-active {
+  background: var(--motion);
+  color: var(--paper-card);
+}
+
+.predict .status-line {
+  min-height: 2.4em;
+}
+
+/* ---------------------------------------------------------- chapter 03 side view */
+
+.hw--shaft {
+  width: min(100%, 240px);
+  height: auto;
+  margin: 6px auto 0;
+  display: block;
+}
+.shaft-line {
+  stroke: var(--structure);
+  stroke-width: 2;
+  stroke-dasharray: 10 6;
+  fill: none;
+}
+.shaft-disc {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.shaft-disc--pinion {
+  stroke: var(--energy);
+}
+.shaft-dot {
+  fill: var(--motion);
+}
+.shaft-dot--pinion {
+  fill: var(--energy);
+}
+
+/* ---------------------------------------------------------- chapter 04 stepper */
+
+.esc-stepper {
+  display: grid;
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.esc-stepper .beat-sequence {
+  margin: 0;
+}
+
+.esc-stepper .button-row {
+  margin-top: 4px;
+}
+
+.catch-step-arrow {
+  fill: none;
+  stroke: var(--impulse);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#catch-step-arrow-head {
+  fill: var(--impulse);
+  stroke: none;
+}
+
+.hw--catch[data-stage='2'] .catch-step-arrow,
+.hw--catch[data-stage='3'] .catch-step-arrow {
+  opacity: 0.85;
+}
+
+/* the fork swings, the engaged stone glows, and the push to the balance is marked */
+.pallet-stone .mi-stone {
+  transition: fill 0.18s ease;
+}
+.pallet-stone.is-engaged .mi-stone {
+  fill: var(--impulse);
+  stroke: #5d1f12;
+  stroke-width: 2.4;
+}
+.hw--catch.is-unlocking .pallet-stone .mi-stone {
+  opacity: 0.65;
+}
+
+.mi-fork--tail {
+  transition: fill 0.16s ease;
+}
+.hw--catch.is-impulse .mi-fork--tail {
+  fill: var(--impulse-soft);
+}
+.hw--catch.is-impulse #catch-fork .mi-fork {
+  stroke: var(--impulse);
+  stroke-width: 2.2;
+}
+
+.hw--catch[data-stage='2'] .mi-guide-ring,
+.hw--catch[data-stage='3'] .mi-guide-ring {
+  stroke: var(--ink-mute);
+}
+
+/* ---------------------------------------------------------- chapter 05 reference + weights */
+
+.rhythm-ref {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.rhythm-ref__art svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.rhythm-ref__text p {
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.ref-mark {
+  fill: var(--impulse);
+}
+
+.balance-weight {
+  cursor: grab;
+  touch-action: none;
+}
+.balance-weight:active {
+  cursor: grabbing;
+}
+.hw-hit--weight {
+  fill: transparent;
+  stroke: none;
+}
+.mi-weight-block {
+  fill: var(--energy);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.mi-weight-dot {
+  fill: var(--paper-card);
+}
+
+.hw--springpair {
+  width: min(100%, 640px);
+  height: auto;
+  margin: 14px auto 0;
+  display: block;
+}
+.pair-arrow {
+  fill: none;
+  stroke: var(--energy);
+  stroke-width: 1.6;
+  opacity: 0.7;
+}
+.pair-divider {
+  fill: none;
+  stroke: var(--hairline);
+  stroke-width: 1.4;
+}
+
+.springpair {
+  max-width: 760px;
+  margin: clamp(28px, 4vw, 48px) auto 0;
+  padding-top: clamp(20px, 3vw, 32px);
+  border-top: 1px solid var(--hairline);
+  text-align: center;
+}
+.springpair h3 {
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  margin-bottom: 10px;
+}
+.springpair p {
+  max-width: 58ch;
+  margin: 0 auto;
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+}
+
+/* ---------------------------------------------------------- chapter 06 trace */
+
+.trace-card {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+  display: grid;
+  gap: 8px;
+}
+.trace {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.trace-line {
+  fill: none;
+  stroke: var(--motion);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.trace-threshold {
+  stroke: var(--hairline);
+  stroke-width: 1;
+  stroke-dasharray: 4 5;
+}
+.trace-key {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-mute);
+}
+
+.hw-push {
+  opacity: 0;
+  transition: opacity 0.08s linear;
+  pointer-events: none;
+}
+.hw-push path {
+  fill: none;
+  stroke: var(--impulse);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.hw-push circle {
+  fill: var(--impulse);
+}
+
+/* ---------------------------------------------------------- chapter 07 counting chain */
+
+.beat-chain {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px dashed rgba(242, 234, 216, 0.28);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.beat-chain__row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 132px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.beat-chain__label {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(242, 234, 216, 0.62);
+}
+.beat-chain__pips {
+  display: flex;
+  gap: 6px;
+}
+.beat-chain__pips i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(242, 234, 216, 0.45);
+  background: transparent;
+  transition:
+    background 0.1s linear,
+    border-color 0.1s linear;
+}
+.beat-chain__pips i.is-on {
+  background: var(--energy-bright);
+  border-color: var(--energy-bright);
+}
+.beat-chain__bar {
+  position: relative;
+  display: block;
+  height: 12px;
+  border: 1.5px solid rgba(242, 234, 216, 0.45);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.beat-chain__bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: var(--motion-soft);
+  transition: width 0.12s linear;
+}
+.beat-chain__unit {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: rgba(242, 234, 216, 0.72);
+}
+
+/* ---------------------------------------------------------- responsive */
+
+@media (max-width: 860px) {
+  .compare__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rhythm-ref {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .beat-chain__row {
+    grid-template-columns: 64px minmax(0, 1fr);
+    row-gap: 4px;
+  }
+  .beat-chain__unit {
+    grid-column: 2;
+  }
+  .esc-stepper .button-row {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catch-step-arrow,
+  .pallet-stone .mi-stone,
+  .mi-fork--tail,
+  .beat-chain__bar > span,
+  .beat-chain__pips i,
+  .hw-push {
+    transition: none;
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "measuredAt": "2026-12-27T21:27:23.607Z",
+  "url": "http://localhost:5180/",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "chapter07Running": {
+    "framesPerSecond": 60.1,
+    "samplingSeconds": 3
+  },
+  "pageMetrics": {
+    "domContentLoadedMs": 128,
+    "loadMs": 132,
+    "firstContentfulPaintMs": 168,
+    "resourceCount": 16,
+    "transferKb": 1315,
+    "domNodes": 1979,
+    "svgNodes": 1508
+  },
+  "consoleErrors": [],
+  "buildFromLog": {
+    "entries": 2
+  },
+  "base": "http://localhost:4180/anatomy-of-time/",
+  "productionViewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "status": 200,
+      "horizontalOverflow": 0,
+      "navVisible": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "status": 200,
+      "horizontalOverflow": 0,
+      "navVisible": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "horizontalOverflow": 0,
+      "navVisible": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "status": 200,
+      "horizontalOverflow": 0,
+      "navVisible": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "horizontalOverflow": 0,
+      "navVisible": true
+    }
+  ],
+  "productionPayload": {
+    "note": "decoded byte sizes of the built assets requested by the production root",
+    "assets": [
+      {
+        "url": "main-BXIq8ED8.js",
+        "bytes": 124659
+      },
+      {
+        "url": "scenes-j5R3qrs1.css",
+        "bytes": 37717
+      },
+      {
+        "url": "scenes-DavZne52.js",
+        "bytes": 28174
+      },
+      {
+        "url": "main-WwN00BUU.css",
+        "bytes": 16437
+      },
+      {
+        "url": "modulepreload-polyfill-BnyTyFZV.js",
+        "bytes": 662
+      }
+    ],
+    "totalKb": 203
+  },
+  "measurementLimits": "Frame rate sampled for 3 s on one desktop machine through the headless Chrome channel; not a field measurement."
+}

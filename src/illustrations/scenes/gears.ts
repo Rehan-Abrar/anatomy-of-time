@@ -89,6 +89,22 @@ export function compoundSceneMarkup(): string {
 </svg>`;
 }
 
+/** Side elevation: a wheel and its pinion sitting on one shaft. */
+export function shaftSideViewMarkup(): string {
+  return `
+<svg class="hw hw--shaft" viewBox="0 0 210 146" role="img"
+  aria-label="Side view of one shaft carrying a large wheel and a small pinion">
+  <line x1="14" y1="64" x2="196" y2="64" class="shaft-line" />
+  <ellipse cx="66" cy="64" rx="7" ry="44" class="shaft-disc" />
+  <ellipse cx="140" cy="64" rx="6" ry="15" class="shaft-disc shaft-disc--pinion" />
+  <circle id="shaft-wheel-dot" cx="70" cy="22" r="4.5" class="shaft-dot" />
+  <circle id="shaft-pinion-dot" cx="144" cy="51" r="3.5" class="shaft-dot shaft-dot--pinion" />
+  <text x="66" y="134" text-anchor="middle" class="hw-label">wheel</text>
+  <text x="140" y="134" text-anchor="middle" class="hw-label">pinion</text>
+  <text x="176" y="52" text-anchor="middle" class="hw-label hw-label--small">shaft</text>
+</svg>`;
+}
+
 const TRAIN_STAGES = [
   { id: 'barrel', label: 'Barrel · 88', x: 100, teeth: 88, outer: 62, root: 55, role: 'energy' },
   {
