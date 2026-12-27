@@ -39,3 +39,14 @@
   `mechanical-illustration`; updated router, inventory, routing matrix and skill proposals.
 - Updated AGENTS.md, PRODUCT.md, ARCHITECTURE.md, DESIGN.md and added research provenance.
 - No simulation code, assets, art direction or chapter UI produced; W02 not started.
+
+## W02 — Art direction, editorial voice and playable prototypes
+
+- Branch `phase/w02-art-direction` from `phase/w01-scientific-discovery`.
+- Integrated the `humanizer` external skill (MIT, `772ddef05eac`) as the primary editorial pass;
+  wrote `docs/product/editorial-voice.md`.
+- Built three browser-rendered directions (notebook, museum, playground) on one shared prototype
+  simulation layer, each with five comparable scenes and a dev-only index.
+- Two documented refinement cycles per direction with real screenshots; 19 e2e tests and 20 unit
+  tests pass; no horizontal overflow at 1920/1440/1280/768/390 px.
+- `DESIGN.md` left provisional pending the owner's direction choice. W03 not started.
