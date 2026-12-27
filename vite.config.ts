@@ -1,7 +1,10 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 // Repository-relative base path so the production build works on GitHub Pages:
 // https://rehan-abrar.github.io/anatomy-of-time/
+const page = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? '/anatomy-of-time/' : '/',
   server: {
@@ -15,6 +18,15 @@ export default defineConfig(({ command }) => ({
   build: {
     target: 'es2022',
     sourcemap: true,
+    rollupOptions: {
+      input: {
+        main: page('./index.html'),
+        prototypes: page('./prototypes/index.html'),
+        notebook: page('./prototypes/notebook/index.html'),
+        museum: page('./prototypes/museum/index.html'),
+        playground: page('./prototypes/playground/index.html'),
+      },
+    },
   },
   test: {
     include: ['tests/unit/**/*.test.ts'],

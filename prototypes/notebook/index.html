@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta
+      name="description"
+      content="Prototype A of The Anatomy of Time: an interactive notebook about how a mechanical watch keeps time."
+    />
+    <title>The Anatomy of Time — Notebook prototype</title>
+  </head>
+  <body>
+    <nav class="proto-bar" aria-label="Prototype navigation">
+      <span class="proto-bar__tag">Prototype A: The Watchmaker's Notebook</span>
+      <span class="proto-bar__links">
+        <a href="../">All directions</a>
+        <a href="../museum/">Museum</a>
+        <a href="../playground/">Playground</a>
+      </span>
+    </nav>
+
+    <header class="masthead">
+      <p class="masthead__kicker">Working notes on a small machine</p>
+      <div class="masthead__row">
+        <h1 class="masthead__title">The Anatomy of Time</h1>
+        <p class="masthead__note">
+          Why doesn’t a wound watch release all its energy at once? Five short experiments, one
+          spring and a swinging wheel.
+        </p>
+      </div>
+    </header>
+
+    <main>
+      <!-- ============ 01 ============ -->
+      <section class="plate" id="stopped" aria-labelledby="stopped-title">
+        <aside class="plate__rail" aria-hidden="true">
+          <span class="plate__no">Plate 01</span>
+          <span class="plate__fig">Fig. 1</span>
+        </aside>
+        <div class="plate__body">
+          <div class="plate__text">
+            <h2 id="stopped-title">This watch has stopped.</h2>
+            <p class="lede">
+              There is no battery inside. Just metal, a spring, and a set of gears. Open the back
+              and see what is waiting.
+            </p>
+          </div>
+
+          <figure class="drawing drawing--watch">
+            <div
+              id="watch-figure"
+              class="drawing__canvas"
+              role="img"
+              aria-label="Line drawing of a stopped wristwatch showing the dial and small seconds."
+            ></div>
+            <figcaption class="drawing__caption">
+              <span id="watch-caption">
+                The watch is stopped: 10:08, small seconds resting at 37.
+              </span>
+            </figcaption>
+          </figure>
+
+          <div class="plate__controls">
+            <button
+              class="btn"
+              type="button"
+              id="reveal-toggle"
+              data-testid="reveal-toggle"
+              aria-pressed="false"
+            >
+              Open the back
+            </button>
+            <p class="status" id="reveal-status" data-testid="reveal-status" aria-live="polite">
+              The case is closed.
+            </p>
+          </div>
+
+          <div class="margin-note">
+            <span class="margin-note__mark">?</span>
+            <p>
+              The spring is wound, the gears are ready, and nothing moves. Something has to decide
+              when the energy is allowed out.
+            </p>
+          </div>
+
+          <p class="turn-page"><a href="#wind">Start with the spring</a></p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section class="plate" id="wind" aria-labelledby="wind-title">
+        <aside class="plate__rail" aria-hidden="true">
+          <span class="plate__no">Plate 02</span>
+          <span class="plate__fig">Fig. 2</span>
+        </aside>
+        <div class="plate__body">
+          <div class="plate__text">
+            <h2 id="wind-title">Wind the spring</h2>
+            <p class="lede">
+              Turn the crown. Inside the barrel, a long strip of steel winds tighter and stores
+              energy, like a clockwork toy you have to wind yourself.
+            </p>
+          </div>
+
+          <figure class="drawing drawing--barrel">
+            <div
+              id="barrel-figure"
+              class="drawing__canvas"
+              role="img"
+              aria-label="Cutaway drawing of the barrel and mainspring with the winding crown."
+            ></div>
+            <figcaption class="drawing__caption">
+              <span
+                >The mainspring is drawn in blue. Its inner end hooks to the arbor; its outer end is
+                held by the drum.</span
+              >
+            </figcaption>
+          </figure>
+
+          <div class="plate__controls wind-controls">
+            <div
+              class="crown-drag"
+              id="wind-crown"
+              data-testid="wind-crown"
+              role="slider"
+              tabindex="0"
+              aria-label="Winding crown. Drag in a circle or use the arrow keys to wind."
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <circle cx="32" cy="32" r="27" class="crown-drag__ring" />
+                <g class="crown-drag__knob">
+                  <circle cx="32" cy="32" r="16" />
+                  <path d="M32 16v32M16 32h32M21 21l22 22M43 21L21 43" />
+                </g>
+              </svg>
+              <span class="crown-drag__hint">Drag to wind</span>
+            </div>
+            <div class="button-row">
+              <button class="btn" type="button" id="wind-button" data-testid="wind-button">
+                Wind one turn
+              </button>
+              <button class="btn btn--quiet" type="button" id="wind-reset" data-testid="wind-reset">
+                Let it go
+              </button>
+            </div>
+            <div class="readout">
+              <span class="readout__label">Energy stored</span>
+              <span class="readout__value" id="wind-energy" data-testid="wind-energy">0%</span>
+            </div>
+            <p
+              class="status"
+              id="wind-status"
+              data-testid="wind-status"
+              role="status"
+              aria-live="polite"
+            >
+              The spring is relaxed.
+            </p>
+          </div>
+
+          <div class="margin-note">
+            <span class="margin-note__mark">1</span>
+            <p>
+              A little one-way catch called the <em>click</em> lets the crown turn the ratchet wheel
+              and stops the arbor from spinning back. It is not the escapement; that comes later.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section class="plate" id="gears" aria-labelledby="gears-title">
+        <aside class="plate__rail" aria-hidden="true">
+          <span class="plate__no">Plate 03</span>
+          <span class="plate__fig">Fig. 3</span>
+        </aside>
+        <div class="plate__body">
+          <div class="plate__text">
+            <h2 id="gears-title">A small turn, made bigger</h2>
+            <p class="lede">
+              A gear with fewer teeth turns faster than the one pushing it. Change the size of the
+              second gear and count its turns for one turn of the first.
+            </p>
+          </div>
+
+          <figure class="drawing drawing--gears">
+            <div
+              id="gear-figure"
+              class="drawing__canvas"
+              role="img"
+              aria-label="Two meshed gears with a marked tooth on each."
+            ></div>
+            <figcaption class="drawing__caption">
+              <span>One dot per gear, so you can count whole turns. The driver has 20 teeth.</span>
+            </figcaption>
+          </figure>
+
+          <div class="plate__controls gear-controls">
+            <label class="field" for="gear-select">
+              <span class="field__label">Driven gear</span>
+              <select id="gear-select" data-testid="gear-select">
+                <option value="10">10 teeth</option>
+                <option value="20">20 teeth</option>
+                <option value="40" selected>40 teeth</option>
+              </select>
+            </label>
+            <button class="btn" type="button" id="gear-turn" data-testid="gear-turn">
+              Turn the driver once
+            </button>
+            <button class="btn btn--quiet" type="button" id="gear-reset" data-testid="gear-reset">
+              Reset
+            </button>
+            <dl class="facts" aria-live="polite">
+              <div class="facts__item">
+                <dt>Driver</dt>
+                <dd><span data-testid="gear-driver-turns">0.0</span> turns</dd>
+              </div>
+              <div class="facts__item">
+                <dt>Driven</dt>
+                <dd><span data-testid="gear-driven-turns">0.0</span> turns</dd>
+              </div>
+              <div class="facts__item">
+                <dt>Direction</dt>
+                <dd data-testid="gear-direction">Not moving</dd>
+              </div>
+            </dl>
+            <p
+              class="status"
+              id="gear-status"
+              data-testid="gear-status"
+              role="status"
+              aria-live="polite"
+            >
+              Turn the driver to see the second gear move.
+            </p>
+          </div>
+
+          <div class="margin-note">
+            <span class="margin-note__mark">2</span>
+            <p>
+              The real watch chains four of these pairs together: 88 drives 12, 80 drives 10, 60
+              drives 8, and 70 drives 7. Multiply them and the escape wheel turns 4,400 times for a
+              single turn of the barrel.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section class="plate" id="tick" aria-labelledby="tick-title">
+        <aside class="plate__rail" aria-hidden="true">
+          <span class="plate__no">Plate 04</span>
+          <span class="plate__fig">Fig. 4</span>
+        </aside>
+        <div class="plate__body">
+          <div class="plate__text">
+            <h2 id="tick-title">A catch that says “not yet”</h2>
+            <p class="lede">
+              Left alone, a wound spring would spin the gears until the energy ran out. The
+              escapement turns that rush into separate ticks, one small step at a time.
+            </p>
+          </div>
+
+          <figure class="drawing drawing--escapement">
+            <div
+              id="escapement-figure"
+              class="drawing__canvas"
+              role="img"
+              aria-label="Schematic of an escape wheel, pallet fork and swinging balance wheel."
+            ></div>
+            <figcaption class="drawing__caption">
+              <span
+                >A simplified drawing, not a manufacturing plan: the wheel locks on one pallet
+                stone, is released, and is caught on the other side.</span
+              >
+            </figcaption>
+          </figure>
+
+          <div class="plate__controls esc-controls">
+            <div class="button-row">
+              <button
+                class="btn btn--primary"
+                type="button"
+                id="esc-toggle"
+                data-testid="esc-toggle"
+              >
+                Run the tick
+              </button>
+              <button class="btn" type="button" id="esc-step" data-testid="esc-step">
+                Step one beat
+              </button>
+              <button class="btn btn--quiet" type="button" id="esc-reset" data-testid="esc-reset">
+                Reset
+              </button>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="esc-impulse" data-testid="esc-impulse" checked />
+              <span>Give the balance a push on each beat</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="esc-catch" data-testid="esc-catch" checked />
+              <span>Keep the catch in place</span>
+            </label>
+            <dl class="facts">
+              <div class="facts__item">
+                <dt>Beats</dt>
+                <dd><span data-testid="esc-ticks">0</span></dd>
+              </div>
+              <div class="facts__item">
+                <dt>Escape wheel</dt>
+                <dd><span data-testid="esc-angle">0°</span></dd>
+              </div>
+              <div class="facts__item">
+                <dt>Energy left</dt>
+                <dd><span data-testid="esc-energy">50%</span></dd>
+              </div>
+            </dl>
+            <p
+              class="status"
+              id="esc-state"
+              data-testid="esc-state"
+              role="status"
+              aria-live="polite"
+            >
+              Stopped. Press “Run the tick” to let the balance swing.
+            </p>
+          </div>
+
+          <div class="margin-note">
+            <span class="margin-note__mark">3</span>
+            <p>
+              Each beat moves the escape wheel 12°. It has 15 teeth, so 30 beats make one full turn.
+              The balance swings back and forth 2.5 times a second, which is five beats every
+              second, five small steps of the seconds hand.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section class="plate plate--last" id="after" aria-labelledby="after-title">
+        <aside class="plate__rail" aria-hidden="true">
+          <span class="plate__no">Plate 05</span>
+          <span class="plate__fig">Appendix</span>
+        </aside>
+        <div class="plate__body">
+          <div class="plate__text">
+            <h2 id="after-title">What the rest of the notebook holds</h2>
+            <p class="lede">
+              These three experiments are the groundwork. The finished version would go on to
+              connect the balance to the catch and let you repair a watch that has stopped for a
+              reason.
+            </p>
+          </div>
+          <ul class="ledger">
+            <li>
+              <strong>Keep it going.</strong> Switch off the push on each beat and watch the ticking
+              fade. Switch it back on and the swing recovers.
+            </li>
+            <li>
+              <strong>Fix the watch.</strong> A watch can stop because it has no energy, or because
+              its rhythm is wrong. Those are two different repairs.
+            </li>
+            <li>
+              <strong>It ticks.</strong> Follow the power from barrel to hands, slow down a single
+              tick, and compare the watch with a reference clock.
+            </li>
+          </ul>
+          <p class="prototype-end">
+            End of prototype A. These later chapters are specified but not built yet.
+          </p>
+          <p class="turn-page"><a href="../">Compare the three directions</a></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p>The Anatomy of Time · Prototype A, The Watchmaker’s Notebook · W02</p>
+      <p>
+        Research reference: educational model inspired by the ETA/Unitas 6498-1. Not manufacturing
+        CAD.
+      </p>
+    </footer>
+
+    <script type="module" src="/src/prototypes/notebook/main.ts"></script>
+  </body>
+</html>
