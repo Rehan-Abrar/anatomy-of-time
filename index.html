@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/src/experience/w04.css" />
     <link rel="stylesheet" href="/src/experience/w05.css" />
     <link rel="stylesheet" href="/src/experience/w06.css" />
+    <link rel="stylesheet" href="/src/experience/w07.css" />
   </head>
   <body>
     <a class="skip-link" href="#chapter-1">Skip to the first experiment</a>
@@ -881,7 +882,7 @@
         </div>
       </section>
 
-      <!-- CHAPTER 08 · CAN YOU FIX IT? -->
+      <!-- CHAPTER 08 · THE WATCHMAKER'S WORKSHOP -->
       <section
         class="beat beat--repair"
         id="repair"
@@ -889,108 +890,236 @@
         aria-labelledby="repair-title"
       >
         <div class="beat__head">
-          <p class="beat__num">08 · Can you fix it?</p>
-          <h2 id="repair-title">The watch has stopped. What would you check first?</h2>
+          <p class="beat__num">08 · The watchmaker's workshop</p>
+          <h2 id="repair-title">
+            Four watches on the bench. Each one has stopped for a different reason.
+          </h2>
           <p class="beat__intro">
-            This watch is wound but silent. You know the three things a running watch needs. Work
-            through them and bring it back to life.
+            A running watch needs three things: stored energy, a clear path to the escapement, and a
+            balance that keeps the right rhythm. In each case below, one of them has gone wrong.
+            Read the symptoms, look at the movement, and put it right.
           </p>
         </div>
 
-        <div class="repair-layout">
-          <div class="repair-stage">
-            <div id="repair-art"></div>
-            <div class="repair-readouts">
+        <div class="workshop" id="workshop" data-scenario="energy">
+          <div class="workshop__tabs" role="group" aria-label="Repair cases">
+            <button
+              class="ws-tab is-active"
+              type="button"
+              data-scenario="energy"
+              aria-pressed="true"
+            >
+              <span class="ws-tab__num">01</span>
+              <span class="ws-tab__name">Out of energy</span>
+              <span class="ws-tab__flag" aria-hidden="true">✓</span>
+            </button>
+            <button class="ws-tab" type="button" data-scenario="transmission" aria-pressed="false">
+              <span class="ws-tab__num">02</span>
+              <span class="ws-tab__name">Broken link</span>
+              <span class="ws-tab__flag" aria-hidden="true">✓</span>
+            </button>
+            <button class="ws-tab" type="button" data-scenario="impulse" aria-pressed="false">
+              <span class="ws-tab__num">03</span>
+              <span class="ws-tab__name">Missing push</span>
+              <span class="ws-tab__flag" aria-hidden="true">✓</span>
+            </button>
+            <button class="ws-tab" type="button" data-scenario="rhythm" aria-pressed="false">
+              <span class="ws-tab__num">04</span>
+              <span class="ws-tab__name">Racing the clock</span>
+              <span class="ws-tab__flag" aria-hidden="true">✓</span>
+            </button>
+          </div>
+
+          <div class="workshop__stage">
+            <div id="workshop-art"></div>
+            <div class="ws-readouts" aria-label="Live readings from the movement">
+              <div class="readout">
+                <p class="panel-label">Stored energy</p>
+                <p class="readout-value" id="ws-energy">0%</p>
+              </div>
+              <div class="readout">
+                <p class="panel-label">Balance swing</p>
+                <p class="readout-value" id="ws-amplitude">0%</p>
+              </div>
               <div class="readout">
                 <p class="panel-label">Beats</p>
-                <p class="readout-value" id="repair-beats">0</p>
+                <p class="readout-value" id="ws-beats">0</p>
               </div>
               <div class="readout">
-                <p class="panel-label">Energy left</p>
-                <p class="readout-value" id="repair-energy">0%</p>
-              </div>
-              <div class="readout">
-                <p class="panel-label">Balance</p>
-                <p class="readout-value" id="repair-amplitude">0%</p>
+                <p class="panel-label">Rhythm</p>
+                <p class="readout-value" id="ws-rhythm">2.50 /s</p>
               </div>
             </div>
           </div>
 
-          <aside class="repair-panel">
-            <ol class="repair-check">
-              <li id="repair-check-energy">Spring wound?</li>
-              <li id="repair-check-balance">Balance moving?</li>
-              <li id="repair-check-impulse">Push restored?</li>
-            </ol>
-            <div class="button-row">
-              <button class="btn btn--energy" id="repair-wind" type="button">
-                Wind the spring
+          <aside class="workshop__panel" aria-labelledby="ws-case-title">
+            <p class="ws-case-label" id="ws-case-label">Case 01 · Out of energy</p>
+            <h3 class="ws-case-title" id="ws-case-title">Stopped dead</h3>
+            <p class="ws-case-brief" id="ws-case-brief">
+              The watch is silent. Before you touch anything, look at the part that normally powers
+              it.
+            </p>
+
+            <ul class="ws-symptoms" aria-label="What the movement is doing right now">
+              <li id="ws-sym-energy" data-ok="false">
+                <span class="ws-sym-mark" aria-hidden="true"></span>
+                <span class="ws-sym-text">Spring: empty</span>
+              </li>
+              <li id="ws-sym-transmission" data-ok="false">
+                <span class="ws-sym-mark" aria-hidden="true"></span>
+                <span class="ws-sym-text">Wheels: not turning</span>
+              </li>
+              <li id="ws-sym-balance" data-ok="false">
+                <span class="ws-sym-mark" aria-hidden="true"></span>
+                <span class="ws-sym-text">Balance: still</span>
+              </li>
+              <li id="ws-sym-escapement" data-ok="false">
+                <span class="ws-sym-mark" aria-hidden="true"></span>
+                <span class="ws-sym-text">Escape wheel: not stepping</span>
+              </li>
+              <li id="ws-sym-rhythm" data-ok="false">
+                <span class="ws-sym-mark" aria-hidden="true"></span>
+                <span class="ws-sym-text">Rhythm: nothing to measure</span>
+              </li>
+            </ul>
+
+            <p class="ws-drift" id="ws-drift" hidden></p>
+
+            <div class="ws-controls">
+              <button class="btn btn--energy" id="ws-wind-turn" type="button">Wind a turn</button>
+              <button class="btn btn--motion" id="ws-start" type="button">Start the balance</button>
+              <button class="btn btn--ghost" id="ws-connect" type="button" hidden>
+                Slide the coupling into mesh
               </button>
-              <button class="btn btn--motion" id="repair-start" type="button">
-                Start the balance
-              </button>
-              <button class="btn btn--impulse" id="repair-impulse" type="button">
+              <button class="btn btn--impulse" id="ws-restore-impulse" type="button" hidden>
                 Restore the push
               </button>
-              <button class="btn btn--ghost" id="repair-reset" type="button">
-                Reset the challenge
+              <button class="btn btn--ghost" id="ws-weight-in" type="button" hidden>
+                Move weights inward
               </button>
+              <button class="btn btn--ghost" id="ws-weight-out" type="button" hidden>
+                Move weights outward
+              </button>
+              <button class="btn btn--ghost" id="ws-reset" type="button">Reset this case</button>
             </div>
-            <p class="status-line" id="repair-status" aria-live="polite">
-              Listen — or watch the balance. What is missing?
+
+            <p class="ws-hint-note" id="ws-hint-note">
+              Stuck? Hints come one at a time and stop short of working the part for you.
             </p>
-            <div class="repair-success" id="repair-success" aria-live="polite">
-              <p class="repair-success__title">It ticks.</p>
-              <p>
-                Energy, a released catch and regular pushes are all doing their jobs. You diagnosed
-                the difference between stored energy and a rhythm that keeps going.
-              </p>
+            <div class="ws-hints">
+              <button
+                class="btn btn--ghost btn--hint"
+                id="ws-hint"
+                type="button"
+                aria-expanded="false"
+                aria-controls="ws-hint-list"
+              >
+                Give me a hint
+              </button>
+              <ol class="ws-hint-list" id="ws-hint-list"></ol>
+            </div>
+
+            <p class="status-line" id="ws-status" aria-live="polite">
+              The spring is empty. Wind it a turn to give the watch something to work with.
+            </p>
+
+            <div class="ws-success" id="ws-success" aria-live="polite">
+              <p class="ws-success__title" id="ws-success-title">It runs.</p>
+              <p class="ws-success__copy" id="ws-success-copy"></p>
+              <div class="button-row">
+                <button class="btn btn--energy" id="ws-next" type="button">Next case</button>
+                <button class="btn btn--ghost" id="ws-again" type="button">
+                  Try this case again
+                </button>
+              </div>
             </div>
           </aside>
+
+          <p class="fine-note ws-fine">
+            Each case is a simplified teaching mechanism with one controlled fault. A real watch can
+            have several faults at once, and most repairs happen on a bench with the movement taken
+            apart — not by dragging wheels around an open plate.
+          </p>
         </div>
 
-        <div class="finale" id="finale" aria-labelledby="finale-title">
-          <p class="eyebrow">What you can now explain</p>
-          <h2 id="finale-title">A watch is five simple ideas working together.</h2>
-          <ol class="finale__list">
-            <li>
-              <a href="#beat-1">
-                <strong>A mainspring stores energy.</strong> Winding packs it in; the click stops it
-                escaping backwards.
-              </a>
-            </li>
-            <li>
-              <a href="#gears">
-                <strong>Gears pass movement on.</strong> Small wheels turn faster, and each pair
-                changes the speed again.
-              </a>
-            </li>
-            <li>
-              <a href="#beat-3">
-                <strong>An escapement holds the train back.</strong> It lets the escape wheel move
-                one 12° step per beat, then locks it.
-              </a>
-            </li>
-            <li>
-              <a href="#beat-4">
-                <strong>A balance and hairspring set the rhythm.</strong> Two beats make one full
-                oscillation; at the reference rate that is five beats a second.
-              </a>
-            </li>
-            <li>
-              <a href="#beat-6">
-                <strong>The escapement pushes the balance.</strong> Without those small pushes,
-                friction would stop the watch.
-              </a>
-            </li>
-          </ol>
-          <p class="finale__closing">
-            The hands simply count the beats. That is how a spring, a few gears and a tiny gate turn
-            stored energy into time.
-          </p>
-          <div class="button-row">
-            <a class="btn btn--primary" href="#beat-1">Explore the experiments again</a>
-            <a class="btn btn--ghost" href="#top">Back to the watch</a>
+        <!-- THE FINALE -->
+        <div class="finale" id="finale" aria-labelledby="finale-title" data-part="hands">
+          <p class="eyebrow">The finished watch</p>
+          <h2 id="finale-title">The watch is running. This is what you are looking at.</h2>
+
+          <div class="finale__grid">
+            <div class="finale__stage">
+              <div id="finale-art"></div>
+              <p class="fine-note fine-note--light finale__fine">
+                An idealised teaching movement: it ignores friction, wear and oil, so its running is
+                a model, not a promise about a real watch.
+              </p>
+            </div>
+
+            <div class="finale__panel">
+              <p class="finale__prompt" id="finale-prompt">Pick a part to see its job.</p>
+              <div class="finale__parts" role="group" aria-label="Parts of the watch">
+                <button class="finale__part" type="button" data-part="spring" aria-pressed="false">
+                  Spring
+                </button>
+                <button class="finale__part" type="button" data-part="gears" aria-pressed="false">
+                  Gears
+                </button>
+                <button
+                  class="finale__part"
+                  type="button"
+                  data-part="escapement"
+                  aria-pressed="false"
+                >
+                  Escapement
+                </button>
+                <button class="finale__part" type="button" data-part="balance" aria-pressed="false">
+                  Balance
+                </button>
+                <button class="finale__part" type="button" data-part="hands" aria-pressed="false">
+                  Hands
+                </button>
+              </div>
+              <p class="finale__note" id="finale-note" aria-live="polite">
+                The hands only count beats. Select another part to see how a beat gets there.
+              </p>
+
+              <div class="button-row finale__actions">
+                <button class="btn btn--primary" id="finale-path-btn" type="button">
+                  Show the energy path
+                </button>
+                <button class="btn btn--ghost" id="finale-pause" type="button" aria-pressed="false">
+                  Pause
+                </button>
+              </div>
+
+              <div class="finale__setting">
+                <button class="btn btn--ghost" id="finale-crown" type="button" aria-pressed="false">
+                  Pull the crown out
+                </button>
+                <button class="btn btn--ghost" id="finale-set-back" type="button" hidden>
+                  Set an hour back
+                </button>
+                <button class="btn btn--ghost" id="finale-set-fwd" type="button" hidden>
+                  Set an hour forward
+                </button>
+                <p class="finale__set-note" id="finale-set-note">
+                  With the crown out you can move the hands. The balance, the train and the small
+                  seconds keep running — this movement does not stop the watch while you set it.
+                </p>
+              </div>
+
+              <p class="finale__closing">
+                A spring stores the energy. A balance sets the rhythm. An escapement lets it out one
+                step at a time. The hands count the steps — and that is how a trapped spring becomes
+                a way of keeping time.
+              </p>
+
+              <div class="button-row">
+                <a class="btn btn--ghost finale__link" href="#chapter-1">Start from the watch</a>
+                <a class="btn btn--ghost finale__link" href="#beat-6">Back to the experiments</a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

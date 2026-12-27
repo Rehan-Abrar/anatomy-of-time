@@ -99,7 +99,10 @@ for (const dir of DIRECTIONS) {
       await expect(energy).toHaveText('8%');
       await page.click('[data-testid="wind-reset"]');
 
-      // Circular pointer drag on the crown adds energy.
+      // Circular pointer drag on the crown adds energy. Scroll it into view first so
+      // the pointer coordinates are always on screen (the earlier clicks may scroll the page).
+      await crown.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(50);
       const box = await crown.boundingBox();
       if (!box) throw new Error('crown has no box');
       const cx = box.x + box.width / 2;

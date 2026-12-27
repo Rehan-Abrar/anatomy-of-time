@@ -1,0 +1,742 @@
+/* W07 — the watchmaker's workshop: four repair cases and the running finale. */
+
+/* ---------------------------------------------------------- workshop layout */
+
+.workshop {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
+  grid-template-areas:
+    'tabs tabs'
+    'stage panel'
+    'fine fine';
+  gap: clamp(14px, 2vw, 26px);
+  align-items: start;
+}
+
+.workshop__tabs {
+  grid-area: tabs;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ws-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--paper-card);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease,
+    border-color 0.14s ease;
+}
+
+.ws-tab:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.ws-tab__num {
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-tab__flag {
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+.ws-tab.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--cream);
+}
+
+.ws-tab.is-active .ws-tab__num {
+  color: var(--energy-bright);
+}
+
+.ws-tab.is-solved .ws-tab__flag {
+  opacity: 1;
+  color: var(--energy-bright);
+}
+
+.workshop__stage {
+  grid-area: stage;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hw--workshop {
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  touch-action: pan-y;
+}
+
+.hw--workshop text.hw-label {
+  font-size: var(--ws-label-size, 14px);
+}
+
+.ws-readouts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ws-readouts .readout {
+  padding: 10px 12px;
+  background: var(--paper-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+}
+
+.ws-readouts .readout-value {
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+}
+
+.workshop__panel {
+  grid-area: panel;
+  display: grid;
+  gap: 10px;
+  padding: clamp(16px, 2vw, 24px);
+  background: var(--paper-card);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  min-width: 0;
+}
+
+.ws-case-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--energy);
+}
+
+.ws-case-title {
+  font-family: var(--display);
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  line-height: 1.15;
+  margin: 0;
+}
+
+.ws-case-brief {
+  font-family: var(--body);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+/* ---------------------------------------------------------- symptoms */
+
+.ws-symptoms {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 12px 0;
+  display: grid;
+  gap: 7px;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ws-symptoms li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: var(--ink-mute);
+}
+
+.ws-sym-mark {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-mute);
+  box-sizing: border-box;
+}
+
+.ws-symptoms li[data-ok='true'] {
+  color: var(--ink);
+}
+
+.ws-symptoms li[data-ok='true'] .ws-sym-mark {
+  background: var(--ink);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--paper-card);
+}
+
+.ws-drift {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--motion);
+  background: rgba(36, 98, 110, 0.08);
+  font-family: var(--display);
+  font-size: 1.02rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------- controls */
+
+.ws-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.ws-controls .btn {
+  min-height: 44px;
+  padding: 9px 14px;
+  font-size: 0.68rem;
+}
+
+.ws-controls .btn[hidden],
+.ws-success[hidden],
+.ws-drift[hidden],
+.ws-hint-note[hidden] {
+  display: none !important;
+}
+
+.ws-hint-note {
+  margin: 2px 0 0;
+  font-family: var(--body);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink-mute);
+}
+
+.ws-hints {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.btn--hint {
+  min-height: 42px;
+  padding: 8px 14px;
+  font-size: 0.66rem;
+}
+
+.btn--hint:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+  box-shadow: var(--shadow);
+}
+
+.ws-hint-list {
+  margin: 0;
+  padding: 0 0 0 20px;
+  display: grid;
+  gap: 6px;
+  font-family: var(--body);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.ws-hint-list li::marker {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--energy);
+}
+
+.workshop__panel .status-line {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  min-height: 3.2em;
+  font-size: 0.92rem;
+}
+
+.ws-success {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 4px;
+  background: var(--dark);
+  color: var(--cream);
+}
+
+.ws-success__title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  color: var(--energy-bright);
+}
+
+.ws-success__copy {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: rgba(242, 234, 216, 0.86);
+}
+
+.ws-success .btn--ghost {
+  color: var(--cream);
+  border-color: rgba(242, 234, 216, 0.5);
+  box-shadow: none;
+}
+
+.ws-fine {
+  grid-area: fine;
+  margin: 0;
+  max-width: 78ch;
+}
+
+/* ---------------------------------------------------------- workshop scene */
+
+.hw--workshop .mi-mainplate {
+  fill: var(--paper-card);
+  stroke: var(--hairline);
+  stroke-width: 2;
+}
+
+.ws-plate-ring {
+  fill: none;
+  stroke: var(--hairline);
+  stroke-width: 1.4;
+}
+
+.ws-dial {
+  fill: var(--paper-card);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.ws-dial-mark {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.ws-dial-inner {
+  fill: none;
+  stroke: var(--hairline);
+  stroke-width: 1;
+}
+
+.ws-hand {
+  stroke: var(--ink);
+  stroke-linecap: round;
+}
+
+.ws-hand--hour {
+  stroke-width: 3;
+}
+
+.ws-hand--minute {
+  stroke-width: 2;
+}
+
+.ws-barrel-cavity {
+  fill: var(--paper);
+  stroke: var(--hairline);
+  stroke-width: 1.4;
+}
+
+.ws-spring {
+  fill: none;
+  stroke: var(--energy);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.ws-rail {
+  stroke: var(--hairline);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+}
+
+.ws-knob {
+  fill: var(--impulse);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.ws-halo {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2;
+  stroke-dasharray: 5 6;
+  transition: stroke 0.18s ease;
+}
+
+/* Which part the current case is about. The panel text says the same thing. */
+.workshop[data-scenario='energy'] .ws-part--crown .ws-halo,
+.workshop[data-scenario='energy'] .ws-part--barrel .ws-halo {
+  stroke: var(--energy-bright);
+}
+
+.workshop[data-scenario='transmission'] .ws-part--coupling .ws-halo {
+  stroke: var(--impulse);
+}
+
+.workshop[data-scenario='impulse'] .ws-part--impulse .ws-halo {
+  stroke: var(--impulse);
+}
+
+.workshop[data-scenario='rhythm'] .ws-part--balance .ws-halo {
+  stroke: var(--motion);
+}
+
+.ws-part--reference {
+  display: none;
+}
+
+.workshop[data-scenario='rhythm'] .ws-part--reference {
+  display: inline;
+}
+
+/* Direct-manipulation affordances */
+.ws-orbit,
+#ws-coupling,
+#ws-impulse-lever,
+.ws-weight {
+  cursor: grab;
+  touch-action: none;
+}
+
+.ws-orbit:active,
+#ws-coupling:active,
+#ws-impulse-lever:active,
+.ws-weight:active {
+  cursor: grabbing;
+}
+
+.workshop:not([data-scenario='rhythm']) .ws-weight {
+  pointer-events: none;
+}
+
+.workshop:not([data-scenario='transmission']) #ws-coupling {
+  cursor: default;
+}
+
+.workshop:not([data-scenario='impulse']) #ws-impulse-lever {
+  cursor: default;
+}
+
+#ws-coupling,
+#ws-impulse-lever {
+  outline: none;
+}
+
+#ws-coupling:focus-visible .hw-hit {
+  stroke: var(--focus);
+  stroke-width: 3;
+}
+
+#ws-impulse-lever:focus-visible .ws-knob {
+  stroke: var(--focus);
+  stroke-width: 4;
+}
+
+.ws-weight:focus-visible .mi-weight-block {
+  stroke: var(--focus);
+  stroke-width: 3;
+}
+
+#ws-crown-orbit:focus-visible .hw-orbit {
+  stroke: var(--focus);
+  stroke-width: 3;
+  opacity: 1;
+}
+
+#ws-crown-orbit {
+  outline: none;
+}
+
+.ws-weight .hw-hit {
+  fill: transparent;
+}
+
+/* ---------------------------------------------------------- finale */
+
+.finale__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: start;
+}
+
+.finale__stage {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.hw--finale {
+  width: 100%;
+  height: auto;
+  max-height: 58vh;
+}
+
+.hw--finale .mi-mainplate {
+  fill: var(--paper-card);
+  stroke: var(--hairline);
+}
+
+.finale__fine {
+  max-width: 52ch;
+}
+
+.fin-path {
+  fill: none;
+  stroke: var(--energy-bright);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fin-dial {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+
+.fin-dial-ring {
+  fill: none;
+  stroke: var(--hairline);
+  stroke-width: 1.2;
+}
+
+.fin-hour-mark {
+  stroke: var(--ink);
+  stroke-width: 2.6;
+}
+
+.fin-minute-mark {
+  stroke: var(--ink-soft);
+  stroke-width: 1.1;
+}
+
+.fin-subdial {
+  fill: var(--paper-card);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.fin-hand {
+  stroke-linecap: round;
+}
+
+.fin-hand--hour {
+  stroke: var(--ink);
+  stroke-width: 4.2;
+}
+
+.fin-hand--minute {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.fin-hand--seconds {
+  stroke: var(--impulse);
+  stroke-width: 1.7;
+}
+
+.fin-halo {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2.4;
+  stroke-dasharray: 6 7;
+  transition: stroke 0.18s ease;
+}
+
+.finale[data-part='spring'] .fin-part[data-part='spring'] .fin-halo,
+.finale[data-part='gears'] .fin-part[data-part='gears'] .fin-halo {
+  stroke: var(--energy);
+}
+
+.finale[data-part='escapement'] .fin-part[data-part='escapement'] .fin-halo {
+  stroke: var(--impulse);
+}
+
+.finale[data-part='balance'] .fin-part[data-part='balance'] .fin-halo,
+.finale[data-part='hands'] .fin-part[data-part='hands'] .fin-halo {
+  stroke: var(--motion);
+}
+
+.finale__panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.finale__prompt {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(242, 234, 216, 0.65);
+}
+
+.finale__parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.finale__part {
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1.5px solid rgba(242, 234, 216, 0.45);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease;
+}
+
+.finale__part:hover {
+  border-color: var(--cream);
+}
+
+.finale__part.is-active {
+  background: var(--energy-bright);
+  border-color: var(--energy-bright);
+  color: #1d1608;
+}
+
+.finale__note {
+  margin: 0;
+  min-height: 5.6em;
+  font-family: var(--body);
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: rgba(242, 234, 216, 0.88);
+}
+
+.finale__actions {
+  margin: 0;
+}
+
+.finale__setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.finale__setting [hidden] {
+  display: none !important;
+}
+
+.finale__setting .btn {
+  min-height: 42px;
+  font-size: 0.68rem;
+}
+
+.finale__set-note {
+  flex: 1 1 100%;
+  margin: 0;
+  font-family: var(--body);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: rgba(242, 234, 216, 0.72);
+}
+
+.finale .finale__closing {
+  margin: 6px 0 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(242, 234, 216, 0.18);
+}
+
+.finale__link {
+  min-height: 42px;
+  font-size: 0.68rem;
+}
+
+/* ---------------------------------------------------------- responsive */
+
+@media (max-width: 980px) {
+  .workshop {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'tabs'
+      'stage'
+      'panel'
+      'fine';
+  }
+  .finale__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .finale__note {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .workshop__tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ws-tab {
+    justify-content: flex-start;
+  }
+  .ws-readouts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hw--workshop {
+    max-height: none;
+  }
+  /* The part buttons already name every part, so the miniature labels go. */
+  .hw--finale text.hw-label {
+    display: none;
+  }
+  .finale__parts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .finale__part {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .ws-tab {
+    font-size: 0.66rem;
+    padding: 8px 10px;
+  }
+  .ws-controls .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-tab,
+  .ws-halo,
+  .fin-halo,
+  .finale__part {
+    transition: none;
+  }
+}
