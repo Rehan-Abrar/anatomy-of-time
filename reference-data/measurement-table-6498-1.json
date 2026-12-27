@@ -1,0 +1,151 @@
+{
+  "source": "S04, user-supplied screenshot of Watchmaking.io table",
+  "status": "independently measured sample; not ETA factory specifications",
+  "measurement_notes": "Author reports three methods agree within 0.07 mm for critical dimensions; some differ by less than 0.005 mm. Not a tolerance or uncertainty guarantee. Source includes a worn sample and comparison with 6498-2. Major diameters are not pitch diameters. Module constants and rounded modules are reproduced as reported; do not use them as certified mesh data.",
+  "rows": [
+    {
+      "name_as_reported": "Setting Wheel",
+      "type_as_reported": "Wheel",
+      "major_diameter_mm": 3.85,
+      "teeth": 16,
+      "module_constant_as_reported": 2.76,
+      "module_as_reported_mm": 0.205
+    },
+    {
+      "name_as_reported": "Intermediate Setting Wheel",
+      "type_as_reported": "Wheel",
+      "major_diameter_mm": 3.85,
+      "teeth": 16,
+      "module_constant_as_reported": 2.76,
+      "module_as_reported_mm": 0.205
+    },
+    {
+      "name_as_reported": "Minute Wheel",
+      "type_as_reported": "Wheel",
+      "major_diameter_mm": 8.3,
+      "teeth": 36,
+      "module_constant_as_reported": 2.76,
+      "module_as_reported_mm": 0.214
+    },
+    {
+      "name_as_reported": "Minute Wheel",
+      "type_as_reported": "Pinion",
+      "major_diameter_mm": 2.51,
+      "teeth": 10,
+      "module_constant_as_reported": 1.61,
+      "module_as_reported_mm": 0.216
+    },
+    {
+      "name_as_reported": "Driver Cannon pinion",
+      "type_as_reported": "Wheel",
+      "major_diameter_mm": 3.05,
+      "teeth": 12,
+      "module_constant_as_reported": 1.61,
+      "module_as_reported_mm": 0.224
+    },
+    {
+      "name_as_reported": "Ratchet Wheel",
+      "type_as_reported": "Wheel",
+      "major_diameter_mm": 13.76,
+      "teeth": 56,
+      "module_constant_as_reported": 2.76,
+      "module_as_reported_mm": 0.234
+    },
+    {
+      "name_as_reported": "Crown Wheel",
+      "type_as_reported": "Wheel",
+      "major_diameter_mm": 8.86,
+      "teeth": 35,
+      "module_constant_as_reported": 2.76,
+      "module_as_reported_mm": 0.235
+    },
+    {
+      "name_as_reported": "Centre Wheel",
+      "type_as_reported": "Wheel",
+      "major_diameter_mm": 12.48,
+      "teeth": 80,
+      "module_constant_as_reported": 2.76,
+      "module_as_reported_mm": 0.151
+    },
+    {
+      "name_as_reported": "Centre Wheel",
+      "type_as_reported": "Pinion",
+      "major_diameter_mm": 2.54,
+      "teeth": 12,
+      "module_constant_as_reported": 1.61,
+      "module_as_reported_mm": 0.187
+    },
+    {
+      "name_as_reported": "Third Wheel",
+      "type_as_reported": "Wheel",
+      "major_diameter_mm": 8.63,
+      "teeth": 60,
+      "module_constant_as_reported": 2.76,
+      "module_as_reported_mm": 0.138
+    },
+    {
+      "name_as_reported": "Third Wheel",
+      "type_as_reported": "Pinion",
+      "major_diameter_mm": 1.71,
+      "teeth": 10,
+      "module_constant_as_reported": 1.61,
+      "module_as_reported_mm": 0.147
+    },
+    {
+      "name_as_reported": "Second Wheel",
+      "type_as_reported": "Wheel",
+      "major_diameter_mm": 8.42,
+      "teeth": 70,
+      "module_constant_as_reported": 2.76,
+      "module_as_reported_mm": 0.116
+    },
+    {
+      "name_as_reported": "Second Wheel",
+      "type_as_reported": "Pinion",
+      "major_diameter_mm": 1.26,
+      "teeth": 8,
+      "module_constant_as_reported": 1.71,
+      "module_as_reported_mm": 0.13
+    },
+    {
+      "name_as_reported": "Escape Wheel",
+      "type_as_reported": "Wheel",
+      "major_diameter_mm": 6.34,
+      "teeth": 15,
+      "module_constant_as_reported": null,
+      "module_as_reported_mm": null
+    },
+    {
+      "name_as_reported": "Escape Wheel",
+      "type_as_reported": "Pinion",
+      "major_diameter_mm": 0.97,
+      "teeth": 7,
+      "module_constant_as_reported": 1.71,
+      "module_as_reported_mm": 0.111
+    },
+    {
+      "name_as_reported": "Barrel",
+      "type_as_reported": "Gear",
+      "major_diameter_mm": 17.3,
+      "teeth": 88,
+      "module_constant_as_reported": 2.76,
+      "module_as_reported_mm": 0.191
+    },
+    {
+      "name_as_reported": "Balance Wheel",
+      "type_as_reported": "Bal",
+      "major_diameter_mm": 14.05,
+      "teeth": null,
+      "module_constant_as_reported": null,
+      "module_as_reported_mm": null
+    },
+    {
+      "name_as_reported": "Hour Wheel",
+      "type_as_reported": "Gear",
+      "major_diameter_mm": 8.73,
+      "teeth": 40,
+      "module_constant_as_reported": 2.76,
+      "module_as_reported_mm": 0.204
+    }
+  ]
+}

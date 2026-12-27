@@ -1,0 +1,111 @@
+{
+  "reference": "ETA/Unitas 6498-1",
+  "scope": "educational model, not factory CAD",
+  "manufacturer": {
+    "sources": [
+      "S01",
+      "S02"
+    ],
+    "diameter_mm": 36.6,
+    "height_mm": 4.5,
+    "jewels": 17,
+    "frequency_hz": 2.5,
+    "vibrations_per_hour": 18000,
+    "power_reserve_min_h": 46,
+    "power_reserve_typical_h": 52,
+    "lift_angle_deg": 44,
+    "winding": "manual",
+    "display": [
+      "hours",
+      "minutes",
+      "small_seconds"
+    ],
+    "regulator": "ETACHRON",
+    "crown_clock_position": 3,
+    "crown_positions": {
+      "1": "running_and_manual_winding",
+      "2": "time_setting_without_seconds_stop"
+    },
+    "hacking_behavior": false
+  },
+  "independent_measurement": {
+    "source": "S04",
+    "note": "Uploaded S04 screenshot table and microscope montage reviewed; outside diameters, not pitch; no factory tolerances. Full 18-row data in measurement-table-6498-1.json.",
+    "shafts": [
+      {
+        "id": "barrel",
+        "wheel_teeth": 88,
+        "wheel_outside_mm": 17.3
+      },
+      {
+        "id": "centre",
+        "wheel_teeth": 80,
+        "wheel_outside_mm": 12.48,
+        "pinion_teeth": 12,
+        "pinion_outside_mm": 2.54
+      },
+      {
+        "id": "third",
+        "wheel_teeth": 60,
+        "wheel_outside_mm": 8.63,
+        "pinion_teeth": 10,
+        "pinion_outside_mm": 1.71
+      },
+      {
+        "id": "fourth",
+        "wheel_teeth": 70,
+        "wheel_outside_mm": 8.42,
+        "pinion_teeth": 8,
+        "pinion_outside_mm": 1.26
+      },
+      {
+        "id": "escape",
+        "wheel_teeth": 15,
+        "wheel_outside_mm": 6.34,
+        "pinion_teeth": 7,
+        "pinion_outside_mm": 0.97
+      }
+    ],
+    "balance_outside_mm": 14.05,
+    "motion_works": {
+      "cannon_pinion_teeth": 12,
+      "minute_wheel_teeth": 36,
+      "minute_wheel_pinion_teeth": 10,
+      "hour_wheel_teeth": 40
+    },
+    "winding_parts": {
+      "ratchet_wheel_teeth": 56,
+      "crown_wheel_teeth": 35,
+      "setting_wheel_teeth": 16,
+      "intermediate_setting_wheel_teeth": 16
+    }
+  },
+  "derived": {
+    "beats_per_second": 5,
+    "period_seconds": 0.4,
+    "beat_interval_seconds": 0.2,
+    "escape_teeth_pitch_deg": 24,
+    "average_escape_advance_per_beat_deg": 12,
+    "barrel_to_escape_speed_multiplier": 4400,
+    "centre_to_fourth_multiplier": 60,
+    "motion_works_reduction": 12,
+    "nominal_budget_beats": 936000,
+    "ideal_stiffness_inertia_ratio_per_s2": 246.74011002723395
+  },
+  "educational_approximation": {
+    "symmetric_half_steps": true,
+    "nominal_normalized_work_per_beat": 1.0683760683760685e-06,
+    "baseline_stiffness_factor": 1,
+    "baseline_inertia_factor": 1
+  },
+  "unknown": {
+    "pivot_positions_mm": null,
+    "exact_contact_geometry": null,
+    "mainspring_torque_curve": null,
+    "actual_winding_turns": null,
+    "balance_inertia_kg_m2": null,
+    "hairspring_stiffness_Nm_per_rad": null,
+    "damping": null,
+    "physical_amplitude_deg": null
+  }
+}

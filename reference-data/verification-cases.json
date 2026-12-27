@@ -1,0 +1,116 @@
+{
+  "scope": "Analytic reference cases, not application test execution",
+  "initial_phase_convention": "first completed beat at 0.2 s",
+  "nominal_cases": [
+    {
+      "elapsed_seconds": 1,
+      "beats": 5,
+      "full_oscillations": 2.5,
+      "escape_revolutions": 0.16666666666666666,
+      "fourth_revolutions": -0.016666666666666666,
+      "third_revolutions": 0.0022222222222222222,
+      "centre_revolutions": -0.0002777777777777778,
+      "barrel_revolutions": 3.787878787878788e-05,
+      "hour_hand_revolutions": 2.3148148148148147e-05,
+      "remaining_normalized_budget": 0.9999946581196582
+    },
+    {
+      "elapsed_seconds": 6,
+      "beats": 30,
+      "full_oscillations": 15.0,
+      "escape_revolutions": 1.0,
+      "fourth_revolutions": -0.1,
+      "third_revolutions": 0.013333333333333334,
+      "centre_revolutions": -0.0016666666666666668,
+      "barrel_revolutions": 0.0002272727272727273,
+      "hour_hand_revolutions": 0.0001388888888888889,
+      "remaining_normalized_budget": 0.9999679487179487
+    },
+    {
+      "elapsed_seconds": 60,
+      "beats": 300,
+      "full_oscillations": 150.0,
+      "escape_revolutions": 10.0,
+      "fourth_revolutions": -1.0,
+      "third_revolutions": 0.13333333333333333,
+      "centre_revolutions": -0.016666666666666666,
+      "barrel_revolutions": 0.0022727272727272726,
+      "hour_hand_revolutions": 0.001388888888888889,
+      "remaining_normalized_budget": 0.9996794871794872
+    },
+    {
+      "elapsed_seconds": 3600,
+      "beats": 18000,
+      "full_oscillations": 9000.0,
+      "escape_revolutions": 600.0,
+      "fourth_revolutions": -60.0,
+      "third_revolutions": 8.0,
+      "centre_revolutions": -1.0,
+      "barrel_revolutions": 0.13636363636363638,
+      "hour_hand_revolutions": 0.08333333333333333,
+      "remaining_normalized_budget": 0.9807692307692307
+    },
+    {
+      "elapsed_seconds": 43200,
+      "beats": 216000,
+      "full_oscillations": 108000.0,
+      "escape_revolutions": 7200.0,
+      "fourth_revolutions": -720.0,
+      "third_revolutions": 96.0,
+      "centre_revolutions": -12.0,
+      "barrel_revolutions": 1.6363636363636365,
+      "hour_hand_revolutions": 1.0,
+      "remaining_normalized_budget": 0.7692307692307692
+    },
+    {
+      "elapsed_seconds": 187200,
+      "beats": 936000,
+      "full_oscillations": 468000.0,
+      "escape_revolutions": 31200.0,
+      "fourth_revolutions": -3120.0,
+      "third_revolutions": 416.0,
+      "centre_revolutions": -52.0,
+      "barrel_revolutions": 7.090909090909091,
+      "hour_hand_revolutions": 4.333333333333333,
+      "remaining_normalized_budget": 0
+    }
+  ],
+  "oscillator_cases": [
+    {
+      "frequency_hz": 2.5001,
+      "daily_error_s": 3.4560000000034563
+    },
+    {
+      "stiffness_factor": 1.04,
+      "inertia_factor": 1,
+      "frequency_hz": 2.5495097567963927
+    }
+  ],
+  "crown_mode_cases": [
+    {
+      "name": "non_hacking_setting",
+      "initial_state": "running_nominal_sufficient_energy",
+      "actions": [
+        "enter_set_mode",
+        "advance_simulation_1_second"
+      ],
+      "expected_completed_beats": 5,
+      "expected_small_seconds_advance_seconds": 1,
+      "expected_budget_consumes_normally": true,
+      "source": "S02 p.18; nominal timing model"
+    },
+    {
+      "name": "setting_offset_only",
+      "initial_state": "running_nominal",
+      "actions": [
+        "enter_set_mode",
+        "set_hands_by_3600_seconds_without_advancing_sim_time"
+      ],
+      "expected_hand_offset_delta_seconds": 3600,
+      "expected_extra_beats": 0,
+      "expected_budget_change": 0,
+      "expected_small_seconds_advance_seconds": 0,
+      "source": "S02 p.18; educational offset model"
+    }
+  ]
+}

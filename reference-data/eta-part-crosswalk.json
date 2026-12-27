@@ -1,0 +1,219 @@
+{
+  "sources": [
+    "S02 pp.3–4, 6–17",
+    "S03 pp.2–7"
+  ],
+  "note": "Functional identification only, not interchangeability. Variant GTINs and actual dimensions must not be inferred. Old manual separately lists barrel drum 185, cover 190, arbor 195 and spring 770.",
+  "parts": [
+    {
+      "function": "Main plate, assembled/jewelled",
+      "eta_2014_position": "100",
+      "eta_2025_position": "1"
+    },
+    {
+      "function": "Bottom balance shock absorber",
+      "eta_2014_position": "3025",
+      "eta_2025_position": "1-1"
+    },
+    {
+      "function": "Dial fasteners",
+      "eta_2014_position": "not separately listed",
+      "eta_2025_position": "1-2"
+    },
+    {
+      "function": "Setting lever",
+      "eta_2014_position": "443",
+      "eta_2025_position": "2"
+    },
+    {
+      "function": "Winding pinion",
+      "eta_2014_position": "410",
+      "eta_2025_position": "3"
+    },
+    {
+      "function": "Sliding pinion",
+      "eta_2014_position": "407",
+      "eta_2025_position": "4"
+    },
+    {
+      "function": "Winding stem",
+      "eta_2014_position": "401",
+      "eta_2025_position": "5"
+    },
+    {
+      "function": "Yoke",
+      "eta_2014_position": "435",
+      "eta_2025_position": "6"
+    },
+    {
+      "function": "Yoke spring",
+      "eta_2014_position": "440",
+      "eta_2025_position": "7"
+    },
+    {
+      "function": "Setting wheel",
+      "eta_2014_position": "450",
+      "eta_2025_position": "8"
+    },
+    {
+      "function": "Intermediate setting wheel",
+      "eta_2014_position": "453",
+      "eta_2025_position": "9"
+    },
+    {
+      "function": "Minute wheel",
+      "eta_2014_position": "260",
+      "eta_2025_position": "10"
+    },
+    {
+      "function": "Setting lever jumper",
+      "eta_2014_position": "445",
+      "eta_2025_position": "11"
+    },
+    {
+      "function": "Escape wheel",
+      "eta_2014_position": "705",
+      "eta_2025_position": "12"
+    },
+    {
+      "function": "Third wheel",
+      "eta_2014_position": "210",
+      "eta_2025_position": "13"
+    },
+    {
+      "function": "Second wheel (fourth wheel)",
+      "eta_2014_position": "220",
+      "eta_2025_position": "14"
+    },
+    {
+      "function": "Centre wheel",
+      "eta_2014_position": "201",
+      "eta_2025_position": "15"
+    },
+    {
+      "function": "Train wheel bridge",
+      "eta_2014_position": "110",
+      "eta_2025_position": "16"
+    },
+    {
+      "function": "Complete barrel",
+      "eta_2014_position": "180/1",
+      "eta_2025_position": "17"
+    },
+    {
+      "function": "Barrel bridge",
+      "eta_2014_position": "105",
+      "eta_2025_position": "18"
+    },
+    {
+      "function": "Crown wheel ring",
+      "eta_2014_position": "422",
+      "eta_2025_position": "19"
+    },
+    {
+      "function": "Crown wheel",
+      "eta_2014_position": "420",
+      "eta_2025_position": "20"
+    },
+    {
+      "function": "Click spring",
+      "eta_2014_position": "430",
+      "eta_2025_position": "21"
+    },
+    {
+      "function": "Click",
+      "eta_2014_position": "425",
+      "eta_2025_position": "22"
+    },
+    {
+      "function": "Ratchet wheel",
+      "eta_2014_position": "415",
+      "eta_2025_position": "23"
+    },
+    {
+      "function": "Driver cannon pinion",
+      "eta_2014_position": "240",
+      "eta_2025_position": "24"
+    },
+    {
+      "function": "Pallet fork",
+      "eta_2014_position": "710",
+      "eta_2025_position": "25"
+    },
+    {
+      "function": "Pallet bridge",
+      "eta_2014_position": "125",
+      "eta_2025_position": "26"
+    },
+    {
+      "function": "Timed balance",
+      "eta_2014_position": "721",
+      "eta_2025_position": "27"
+    },
+    {
+      "function": "Balance bridge assembly",
+      "eta_2014_position": "121/3 plus associated parts",
+      "eta_2025_position": "28"
+    },
+    {
+      "function": "Balance bridge, jewelled",
+      "eta_2014_position": "121/3 (functional correspondence)",
+      "eta_2025_position": "28-1"
+    },
+    {
+      "function": "Stud support",
+      "eta_2014_position": "375",
+      "eta_2025_position": "28-2"
+    },
+    {
+      "function": "Lower index and regulator pointer",
+      "eta_2014_position": "303/5 (two-piece regulator)",
+      "eta_2025_position": "28-3 / 28-4"
+    },
+    {
+      "function": "Upper balance shock absorber",
+      "eta_2014_position": "3024",
+      "eta_2025_position": "28-5"
+    },
+    {
+      "function": "Hour wheel",
+      "eta_2014_position": "250",
+      "eta_2025_position": "29"
+    },
+    {
+      "function": "Setting lever screw",
+      "eta_2014_position": "5443",
+      "eta_2025_position": "900"
+    },
+    {
+      "function": "Setting lever jumper screw",
+      "eta_2014_position": "5445",
+      "eta_2025_position": "901"
+    },
+    {
+      "function": "Train/barrel/balance bridge screws",
+      "eta_2014_position": "5105 / 5110 / 5121 (identical per old manual)",
+      "eta_2025_position": "902"
+    },
+    {
+      "function": "Crown wheel screw (left-hand thread)",
+      "eta_2014_position": "5420",
+      "eta_2025_position": "903"
+    },
+    {
+      "function": "Click screw",
+      "eta_2014_position": "5425",
+      "eta_2025_position": "904"
+    },
+    {
+      "function": "Ratchet wheel screw",
+      "eta_2014_position": "5415",
+      "eta_2025_position": "905"
+    },
+    {
+      "function": "Pallet bridge screws",
+      "eta_2014_position": "5125",
+      "eta_2025_position": "906"
+    }
+  ]
+}
