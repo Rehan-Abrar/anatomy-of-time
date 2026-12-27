@@ -63,6 +63,26 @@ Oil UI coordinates comparison; Taste and UI References research and supply refer
 may silently replace an approved direction. Record the chosen direction and its tokens here after
 W02 approval.
 
+## Educational constraints on design (W01)
+
+These are requirements, not style preferences:
+
+- Functional colour semantics from the research pack must be honoured and never used alone:
+  energy (warm) · transmission/motion (neutral/brass) · oscillator (blue) · escapement
+  contact/impulse (red) · structure (grey). Always pair colour with name or shape.
+- Visitor copy is short (30–70 words around an experiment), large-type readable for teens, with
+  one new term at a time; Level A engineering detail (equations, part numbers, modules, torque
+  curves) never appears in the default path.
+- Every diagram/canvas needs a readable text alternative and must not rely on hover-only labels.
+- Motion must serve explanation: no decorative loops, no forced scroll-jacking. Pause and
+  reduced-motion behaviours are required for all moving illustrations.
+- Winding, dragging and circular gestures always have button/keyboard equivalents with visible
+  focus.
+- Schematic mechanical contact must be visibly labelled as schematic where exact geometry is
+  unknown; do not present simplified artwork as dimensioned CAD.
+- Avoid repetitive chapter templates ("seven identical slider cards"); each chapter should be
+  visually shaped by its mechanism.
+
 ## Accessibility in design
 
 Contrast, focus visibility, reduced-motion, readable type scale and clear interactive

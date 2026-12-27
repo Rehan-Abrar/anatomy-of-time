@@ -1,78 +1,51 @@
-# Proposed Project-Specific Skills
+# Project-Specific Skills
 
-These specifications describe skills the external library cannot provide. Only `skill-router`
-is active in W00 (see `.agents/skills/skill-router/SKILL.md`). The rest are proposals to be
-developed and validated in the cited work packages, once the underlying research exists.
+The external library cannot provide project-specific domain rules. Project skills are concise
+operational instructions in `.agents/skills/` that reference authoritative research and specs;
+they are not copies of the research documents.
 
-| Skill | Status | First needed | Owner workspace |
+## Status after W01
+
+| Skill | Status | Created | Location |
 |---|---|---|---|
 | `skill-router` | Active | W00 | `.agents/skills/skill-router/` |
-| `explorable-pedagogy` | Proposed | W01 / W06 | W01 research → project skill |
-| `horology` | Proposed | W01 / W03 | W01 research → project skill |
-| `simulation-engineering` | Proposed | W03 | W03 |
-| `mechanical-illustration` | Proposed | W04 | W04 |
-| `asset-pipeline` | Proposed | W04 | W04 |
-| `visual-qa` | Proposed | W08 / W10 | W08 |
-| `project-quality-and-provenance` | Proposed | W12 | W12 |
+| `horology` | **Active** | W01 | `.agents/skills/horology/SKILL.md` |
+| `explorable-pedagogy` | **Active** | W01 | `.agents/skills/explorable-pedagogy/SKILL.md` |
+| `simulation-engineering` | **Active** | W01 | `.agents/skills/simulation-engineering/SKILL.md` |
+| `mechanical-illustration` | **Active** | W01 | `.agents/skills/mechanical-illustration/SKILL.md` |
+| `asset-pipeline` | Proposed | W04 | `.agents/skills/asset-pipeline/` |
+| `visual-qa` | Proposed | W08 / W10 | `.agents/skills/visual-qa/` |
+| `project-quality-and-provenance` | Proposed | W12 | `.agents/skills/project-quality-and-provenance/` |
 
-## explorable-pedagogy
+Created skills reference their sources:
 
-- **Responsibilities**: prediction before experimentation, learning through manipulation,
-  immediate visual feedback, progressive complexity, meaningful consequences, reader agency,
-  educational assessment, discoverability, cognitive-load management, no decorative interactions.
-- **Learning cycle**:
+- `horology` → `docs/research/horology/`, `reference-data/`,
+  `docs/architecture/mechanical-model-specification.md`.
+- `explorable-pedagogy` → `docs/product/` specs and research docs 01 & 10.
+- `simulation-engineering` → `docs/architecture/simulation-contract.md`,
+  `scientific-test-plan.md`.
+- `mechanical-illustration` → `docs/architecture/component-and-geometry-specification.md`,
+  research docs 08 & 14.
 
-  ```text
-  Encounter a problem → Form a prediction → Manipulate the mechanism
-        → Observe the result → Understand why → Apply the knowledge
-  ```
+## Remaining proposals
 
-- **Not rigid**: chapters may use the cycle loosely, but every interaction must support learning.
-- **Verification**: each chapter's interactions answer the interactivity evaluation questions in
-  `docs/provenance/quality-requirements.md`.
-
-## horology
-
-- **Responsibilities**: verified terminology, mainspring behaviour, winding mechanisms, gear-train
-  relationships, Swiss lever escapement, balance wheel, hairspring, energy transmission, timing
-  error, explicit modelling assumptions, source-backed technical claims.
-- **Rule**: not authoritative until its content has been researched and reviewed against reliable
-  references (see `docs/research/references.md`).
-- **Activation**: any task that makes a mechanical claim, sets component dimensions or tunes the
-  simulation.
-
-## simulation-engineering
-
-- **Responsibilities**: deterministic simulation, fixed timestep, analytical relationships,
-  event-driven escapement modelling, frame-rate independence, invariants, numerical stability,
-  reproducible tests, separation of simulation and rendering, consistent physical units, state
-  serialisation, fault modelling.
-- **Activation**: W03 onward, any change to `src/simulation/`.
-
-## mechanical-illustration
-
-- **Responsibilities**: orthographic/isometric/exploded/sectional views, accurate mechanical
-  relationships, component colour semantics, legible annotations, consistent pivots, layer
-  visibility, simplification without scientific distortion, verification against references.
-- **Activation**: SVG diagrams, procedural geometry, annotations, exploded views.
-
-## asset-pipeline
+### asset-pipeline (W04)
 
 - **Responsibilities**: Blender project organisation, procedural generation, mechanical geometry,
   mesh optimisation, naming, transform conventions, pivots, materials, GLB/glTF export,
   compression, production verification, licensing and provenance.
 - **Activation**: `assets/blender/`, `assets/models/`, any exported GLB.
 
-## visual-qa
+### visual-qa (W08/W10)
 
 - **Responsibilities**: actual browser screenshot inspection, responsive composition, typography,
   hierarchy, spacing, alignment, illustration consistency, affordance, empty states, visual
   regression, independent critique, detecting generic patterns.
-- **Activation**: after a rendered prototype exists (W08, W10).
+- **Activation**: after a rendered prototype exists.
 
-## project-quality-and-provenance
+### project-quality-and-provenance (W12)
 
 - **Responsibilities**: scientific accuracy, asset provenance, third-party licensing, attribution,
-  public source availability, documentation quality, originality, performance, accessibility,
-  truthful representation, release readiness.
+  documentation quality, originality, performance, accessibility, truthful representation,
+  release readiness.
 - **Activation**: W12 and any public release decision.

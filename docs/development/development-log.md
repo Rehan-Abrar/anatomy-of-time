@@ -17,3 +17,25 @@
   proposals.
 - Added smoke-test page with a pure gear-ratio simulation helper and unit/browser tests.
 - Added GitHub Actions Pages deploy workflow.
+
+## 2026-12-27 — W01 research integration and scientific specification
+
+- Reused W00 foundation `a0c0ba8`; created branch `phase/w01-scientific-discovery` (no PR #1
+  merge).
+- Extracted `anatomy-of-time-research-v2.zip` to a temp directory outside the repo; verified 20
+  files (16 MD + 4 JSON), no empty/executable files, all JSON valid.
+- Integrated research verbatim into `docs/research/horology/` (with `PACK-README.md`) and
+  `reference-data/`; ignored the ZIP in `.gitignore`, added both research directories to
+  `.prettierignore`.
+- Read all 16 Markdown documents and 4 datasets; independently recomputed gear ratios, speeds,
+  frequency, budget and all fixture cases (all PASS).
+- Documented conflicts (46/52 h reserve, "second wheel" naming, 2014 vs 2025 position numbers,
+  non-mesh-compatible modules, blank manual pages) and 14 unresolved evidence gaps.
+- Authored product specs: audience profile, learning objectives, visitor journey, 8 chapter
+  specifications, 21 interaction contracts, scope priorities.
+- Authored architecture specs: mechanical model, simulation contract, component & geometry
+  specification (42-part register, 18 measurement rows), scientific test plan (planned tests marked).
+- Created project skills `horology`, `explorable-pedagogy`, `simulation-engineering`,
+  `mechanical-illustration`; updated router, inventory, routing matrix and skill proposals.
+- Updated AGENTS.md, PRODUCT.md, ARCHITECTURE.md, DESIGN.md and added research provenance.
+- No simulation code, assets, art direction or chapter UI produced; W02 not started.

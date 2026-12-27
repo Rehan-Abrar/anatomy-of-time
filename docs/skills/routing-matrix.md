@@ -8,7 +8,7 @@ only. See `.agents/skills/skill-router/SKILL.md` for the operational selection p
 | Phase | Responsibility | Lead authority | Supporting skills |
 |---|---|---|---|
 | W00 | Foundation, environment, skill orchestration | Project foundation + `skill-router` | `anthropic-skills/skills/skill-creator` |
-| W01 | Deep research, competitive discovery, horology | `ui-references` + specialist research | `emil-design-eng`, `ui-ux-pro-max`, `horology` (project) |
+| W01 | Research integration, scientific + educational specification | supplied horology research + `horology` / `simulation-engineering` / `explorable-pedagogy` (project) | `emil-design-eng`, `ui-ux-pro-max`, `skill-creator` |
 | W02 | Art direction and visual prototype comparison | `oil-ui` | `taste-skill`, `ui-references` |
 | W03 | Simulation specification and implementation | `simulation-engineering` + `horology` (project) | `threejs-physics` reference only |
 | W04 | Mechanical assets and illustration pipeline | `blender-skill` + `asset-pipeline` (project) | `threejs-geometry`, `threejs-asset-pipeline`, `mechanical-illustration` (project) |

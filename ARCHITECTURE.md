@@ -39,6 +39,27 @@ User input → Interaction controller → Mechanical simulation → Authoritativ
            → SVG / Three.js / Audio presentation
 ```
 
+## Simulation and scientific specifications (W01)
+
+Implementation contracts established in W01 (no simulation code yet):
+
+- `docs/architecture/mechanical-model-specification.md` — physical/educational model, constants,
+  approximations, limitations.
+- `docs/architecture/simulation-contract.md` — authoritative state, units, conventions, API,
+  transitions, faults, renderer/audio boundaries.
+- `docs/architecture/component-and-geometry-specification.md` — component IDs, 18-row measurement
+  data, coaxial groups, layers, unknown geometry and approximation strategy.
+- `docs/architecture/scientific-test-plan.md` — formal test IDs; simulation tests are planned.
+
+Authority for mechanical facts: `docs/research/horology/` and `reference-data/` (supplied
+research pack, copied verbatim). `src/simulation/gearTrain.ts` (W00 pure helper) is the seed of
+the simulation module; extend this architecture, do not add a parallel one.
+
+The model is an **event-driven reduced-order simulation**: phase progression with
+`f = 2.5·sqrt(k/i)`, an amplitude envelope, discrete escapement events at centre crossings,
+a normalised energy budget (936,000 beats for 52 h typical), gear/hand angles derived from
+`tickCount`, and explicit causal fault flags.
+
 ## Mechanical simulation principles
 
 - The renderer is a view of the simulation. Animation timelines cannot determine mechanical truth.

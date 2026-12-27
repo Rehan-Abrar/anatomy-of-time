@@ -31,6 +31,25 @@ Not used by default: React, React Three Fiber, Next.js, Tailwind, shadcn/ui, SSR
 or a second animation runtime. A material change needs a decision record in
 `docs/decisions/`.
 
+## Scientific and educational authority (W01)
+
+- **Reference calibre:** an educational mechanical model inspired by the ETA/Unitas 6498-1 — not
+  manufacturer CAD or a real-world rate predictor.
+- **Research pack:** `docs/research/horology/` (`00-START-HERE.md` first; 15 docs, S01–S21 source
+  register). Engineering datasets: `reference-data/` (calibre, verification cases, 18-row
+  measurement table, 42-part ETA crosswalk). Copies are verbatim; do not reformat them.
+- **Specifications:** `docs/architecture/mechanical-model-specification.md`,
+  `simulation-contract.md`, `component-and-geometry-specification.md`, `scientific-test-plan.md`.
+- **Experience:** `docs/product/audience-profile.md`, `learning-objectives.md`,
+  `visitor-journey.md`, `chapter-specifications.md`, `interaction-specifications.md`,
+  `scope-priorities.md`.
+- **Provenance:** keep manufacturer-confirmed, independent measurement, derived, educational
+  approximation and unknown distinct. Never invent missing geometry or physical constants; list
+  gaps in `docs/verification/w01/unresolved-questions.md`.
+- **Non-hacking:** time setting never stops the balance, train or small seconds.
+- **Two depth levels:** Level A engineering stays in docs; Level B visitor copy needs no algebra
+  and is understandable to a 13-year-old.
+
 ## Required reading order
 
 1. `AGENTS.md` (this file)
@@ -40,10 +59,13 @@ or a second animation runtime. A material change needs a decision record in
 5. `docs/skills/routing-matrix.md` — who leads which task
 6. `docs/work-packages/<current>.md` — scope and acceptance criteria
 7. `docs/provenance/quality-requirements.md` — quality bar and evaluation framework
+8. For any mechanical or educational task: `docs/research/horology/00-START-HERE.md`, then the
+   relevant `docs/architecture/` and `docs/product/` specifications.
 
 Specialised references: `docs/research/references.md`, `docs/skills/inventory.md`,
 `docs/skills/conflict-resolution.md`, `docs/provenance/asset-provenance.md`,
-`docs/provenance/third-party-attributions.md`, `docs/development/development-log.md`.
+`docs/provenance/third-party-attributions.md`, `docs/provenance/research-provenance.md`,
+`docs/development/development-log.md`, `docs/verification/w01/`.
 
 ## Instruction precedence
 
@@ -70,9 +92,17 @@ router skill:
 
 - `.agents/skills/skill-router/SKILL.md`
 
-It resolves the library path, picks one lead skill and at most two supporting skills, and points
-to the exact `SKILL.md` files. The portable instructions for contributors on other machines are
-in `docs/skills/routing-matrix.md` and `docs/skills/inventory.md`.
+Project-specific domain skills (in-repository, active):
+
+- `.agents/skills/horology/SKILL.md` — mechanical truth, constants, prohibited assumptions
+- `.agents/skills/explorable-pedagogy/SKILL.md` — 13–18 audience rules and copy principles
+- `.agents/skills/simulation-engineering/SKILL.md` — authoritative state, determinism, invariants
+- `.agents/skills/mechanical-illustration/SKILL.md` — coaxial geometry, layers, colour semantics
+
+The router resolves the external library path, picks one lead skill and at most two supporting
+skills, and points to the exact `SKILL.md` files. Project domain rules outrank external skills on
+mechanical truth. The portable instructions for contributors on other machines are in
+`docs/skills/routing-matrix.md` and `docs/skills/inventory.md`.
 
 ## Development rules
 
@@ -89,6 +119,8 @@ in `docs/skills/routing-matrix.md` and `docs/skills/inventory.md`.
 - Do not force-push, rewrite history, discard user changes, or auto-merge into `main`.
 - Preserve the MIT licence.
 - Do not move, delete or modify the shared external skill library.
+- Do not commit the research ZIP (`anatomy-of-time-research-v2.zip` is ignored) or reformat
+  supplied research docs/datasets (`docs/research/horology/`, `reference-data/` are verbatim).
 
 ## Testing requirements
 
@@ -108,7 +140,9 @@ evidence is recorded under `docs/verification/`.
 
 Work packages W00–W12 are listed in `docs/work-packages/`. Execute only the authorised work
 package; do not move into the next one automatically. W00 stops before art direction, full
-simulation, production assets and the final website.
+simulation, production assets and the final website. W01 delivered research integration and
+implementation-ready specs; it did not implement the simulation, assets or UI. W02 is art
+direction and browser-rendered visual prototypes.
 
 ## Documentation expectations
 
