@@ -20,8 +20,14 @@ import {
   compoundSceneMarkup,
   gearPlaygroundMarkup,
   repairSceneMarkup,
+  shaftSideViewMarkup,
   trainSceneMarkup,
 } from '../illustrations/scenes/gears';
+import {
+  referenceBalanceMarkup,
+  regulatedMiniMarkup,
+  springPairMarkup,
+} from '../illustrations/scenes/w06';
 
 function q<T extends Element>(selector: string): T {
   const el = document.querySelector(selector);
@@ -77,8 +83,12 @@ q('#watch-art').innerHTML = watchSceneMarkup();
 q('#exp-art').innerHTML = experimentSceneMarkup();
 q('#gear-art').innerHTML = gearPlaygroundMarkup(10, 0);
 q('#gear-compound-art').innerHTML = compoundSceneMarkup();
+q('#compound-shaft-art').innerHTML = shaftSideViewMarkup();
 q('#train-art').innerHTML = trainSceneMarkup();
 q('#repair-art').innerHTML = repairSceneMarkup();
+q('#cmp-regulated-art').innerHTML = regulatedMiniMarkup();
+q('#rhythm-ref-art').innerHTML = referenceBalanceMarkup();
+q('#springpair-art').innerHTML = springPairMarkup();
 
 // ------------------------------------------------------------------ audio
 
@@ -196,6 +206,71 @@ const catchUI = {
   status: q<HTMLParagraphElement>('#catch-status'),
   lift: q<HTMLButtonElement>('#catch-lift'),
   wind: q<HTMLButtonElement>('#catch-wind'),
+  svg: q<SVGSVGElement>('.hw--catch'),
+  entry: q<SVGGElement>('#pallet-entry'),
+  exit: q<SVGGElement>('#pallet-exit'),
+  prev: q<HTMLButtonElement>('#esc-prev'),
+  next: q<HTMLButtonElement>('#esc-next'),
+  play: q<HTMLButtonElement>('#esc-play'),
+};
+
+const compareUI = {
+  wildPercent: q<HTMLSpanElement>('#cmp-wild-percent'),
+  wildFill: q<HTMLSpanElement>('#cmp-wild-fill'),
+  wildGauge: q<HTMLDivElement>('#cmp-wild-gauge'),
+  wildNote: q<HTMLParagraphElement>('#cmp-wild-note'),
+  regulatedPercent: q<HTMLSpanElement>('#cmp-regulated-percent'),
+  regulatedFill: q<HTMLSpanElement>('#cmp-regulated-fill'),
+  regulatedGauge: q<HTMLDivElement>('#cmp-regulated-gauge'),
+  regulatedNote: q<HTMLParagraphElement>('#cmp-regulated-note'),
+  escape: q<SVGGElement>('#cmp-escape'),
+  balance: q<SVGGElement>('#cmp-balance'),
+  hairspring: q<SVGPathElement>('#cmp-hairspring'),
+  skip: q<HTMLButtonElement>('#cmp-skip'),
+  reset: q<HTMLButtonElement>('#cmp-reset'),
+  status: q<HTMLParagraphElement>('#cmp-status'),
+  wildArt: q<HTMLSpanElement>('.compare__wild-wheel'),
+};
+
+const rhythmRef = {
+  rotor: q<SVGGElement>('#ref-balance'),
+  spring: q<SVGPathElement>('#ref-spring'),
+  note: q<HTMLParagraphElement>('#rhythm-ref-note'),
+  weightA: q<SVGGElement>('#balance-weight-a'),
+  weightB: q<SVGGElement>('#balance-weight-b'),
+};
+
+const springPair = {
+  mainspring: q<SVGPathElement>('#pair-mainspring'),
+  balance: q<SVGGElement>('#pair-balance'),
+  hairspring: q<SVGPathElement>('#pair-hairspring'),
+};
+
+const expTrace = {
+  line: q<SVGPolylineElement>('#exp-trace-line'),
+  key: q<HTMLParagraphElement>('#exp-trace-key'),
+  push: q<SVGGElement>('#exp-push'),
+};
+
+const beatChain = {
+  pips: Array.from(document.querySelectorAll<HTMLElement>('#chain-pips i')),
+  secondsFill: q<HTMLSpanElement>('#chain-seconds-fill'),
+  minutesFill: q<HTMLSpanElement>('#chain-minutes-fill'),
+};
+
+const gearPredict = {
+  block: q<HTMLDivElement>('#gear-predict'),
+  same: q<HTMLButtonElement>('#predict-same'),
+  opposite: q<HTMLButtonElement>('#predict-opposite'),
+  note: q<HTMLParagraphElement>('#gear-predict-note'),
+  fullTurn: q<HTMLButtonElement>('#gear-full-turn'),
+  shaftWheelDot: q<SVGCircleElement>('#shaft-wheel-dot'),
+  shaftPinionDot: q<SVGCircleElement>('#shaft-pinion-dot'),
+};
+
+const watchStep = {
+  one: q<HTMLButtonElement>('#watch-step'),
+  five: q<HTMLButtonElement>('#watch-step5'),
 };
 
 const rhythm = {
@@ -413,6 +488,49 @@ winding.empty.addEventListener('click', () => {
 
 // ------------------------------------------------------------------ beat 2: unregulated release
 
+/** Isolated teaching state for the side-by-side comparison. */
+const compareEngine = new WatchEngine();
+let compareRunning = false;
+
+function resetCompare(starter: number): void {
+  compareEngine.reset();
+  compareEngine.wind(starter);
+  compareEngine.start();
+  compareEngine.resume();
+  compareRunning = false;
+  compareUI.skip.disabled = true;
+  compareUI.status.textContent =
+    'Both springs are wound to the same charge. Let the wheel go above.';
+  compareUI.wildNote.textContent = 'Held by the release lever.';
+  compareUI.regulatedNote.textContent = 'Beats counted: 0';
+  renderCompare();
+}
+
+function renderCompare(): void {
+  const wildSnap = sandbox.snapshot();
+  const regSnap = compareEngine.snapshot();
+  const wpct = percentStr(wildSnap.budget);
+  setText(compareUI.wildPercent, wpct);
+  compareUI.wildFill.style.width = `${wpct}%`;
+  compareUI.wildGauge.setAttribute('aria-valuenow', wpct);
+  compareUI.wildArt.style.transform = `rotate(${wildSnap.freeSpinAngleDeg.toFixed(1)}deg)`;
+  compareUI.wildArt.style.opacity = (0.16 + 0.84 * wildSnap.budget).toFixed(2);
+
+  const rpct = percentStr(regSnap.budget);
+  setText(compareUI.regulatedPercent, rpct);
+  compareUI.regulatedFill.style.width = `${rpct}%`;
+  compareUI.regulatedGauge.setAttribute('aria-valuenow', rpct);
+
+  setTransform(compareUI.escape, `translate(92 118) rotate(${regSnap.gears.escapeDeg.toFixed(2)})`);
+  setTransform(compareUI.balance, `rotate(${(regSnap.oscillator.displacement * 42).toFixed(2)})`);
+  compareUI.hairspring.setAttribute(
+    'd',
+    spiralPath(0, 0, 3.6, 8, 34, 20, regSnap.oscillator.displacement * 1.1),
+  );
+  const stillGoing = compareRunning && regSnap.budget > 0 ? ' — still ticking' : '';
+  setText(compareUI.regulatedNote, `Beats counted: ${regSnap.tickCount}${stillGoing}`);
+}
+
 function resetSandbox(): void {
   const starter = engine.budget > 0.05 ? engine.budget : 0.45;
   sandbox = new WatchEngine();
@@ -432,6 +550,7 @@ function resetSandbox(): void {
   wildLeverDrag = null;
   setTransform(wild.lever, 'translate(0 0)');
   wild.streaks.setAttribute('opacity', '0');
+  resetCompare(starter);
   renderWild();
 }
 
@@ -446,7 +565,22 @@ function releaseWild(): void {
   wildLeverProgress = 1;
   wildLeverTarget = 0;
   wild.streaks.setAttribute('opacity', '1');
+  compareRunning = true;
+  compareUI.skip.disabled = false;
+  compareUI.wildNote.textContent = 'Every bit of it is leaving now.';
+  compareUI.status.textContent =
+    'The regulated watch is ticking at five beats a second. Watch both energy bars.';
 }
+
+compareUI.skip.addEventListener('click', () => {
+  // Explicitly accelerated projection of the regulated watch only.
+  compareEngine.advance(60);
+  const snap = compareEngine.snapshot();
+  compareUI.status.textContent = `A minute of ticking later, the regulated watch has counted ${snap.tickCount} beats and still has ${percentStr(snap.budget)}% left.`;
+  compareUI.skip.disabled = true;
+  renderCompare();
+});
+compareUI.reset.addEventListener('click', () => resetSandbox());
 
 function renderWild(): void {
   const snap = sandbox.snapshot();
@@ -471,8 +605,14 @@ function renderWild(): void {
       wild.streaks.setAttribute('opacity', '0');
       wild.status.textContent = 'Stopped. Nothing left to release.';
       wild.result.textContent = `That took ${sandboxElapsed.toFixed(1)} seconds. Every bit of it, gone.`;
+      compareUI.wildNote.textContent = `Empty after ${sandboxElapsed.toFixed(1)} seconds.`;
+      if (compareRunning) {
+        const regSnap = compareEngine.snapshot();
+        compareUI.status.textContent = `The bare spring is empty. The regulated watch is still ticking, with ${percentStr(regSnap.budget)}% left.`;
+      }
     }
   }
+  renderCompare();
 }
 
 wild.release.addEventListener('click', releaseWild);
@@ -535,6 +675,9 @@ function liftCatch(): void {
   }
   const ok = engine.manualAdvanceBeat();
   if (ok) {
+    stopEscPlay();
+    escStage = 1;
+    renderEscStage();
     catchSteps += 1;
     setText(catchUI.steps, String(catchSteps));
     catchUI.status.textContent =
@@ -545,6 +688,79 @@ function liftCatch(): void {
     playCatchSequence();
   }
 }
+
+// ---------------------------------------------------------------- escapement stage stepper
+
+const ESC_STAGE_TEXT = [
+  'Locked. One stone rests against a tooth and the wheel cannot turn.',
+  'Unlocking. The fork rocks out of the way and lets the tooth go.',
+  'Impulse. The wheel steps forward 12° and pushes the fork as it goes.',
+  'Drop. The other stone drops into the next tooth and stops the wheel.',
+  'Locked on the other side. The same thing is about to happen again, mirrored.',
+];
+
+let escStage = 1;
+let escTimer: number | null = null;
+
+function renderEscStage(): void {
+  setCatchStage(escStage);
+  catchUI.svg.dataset.stage = String(escStage);
+  const side = engine.snapshot().side;
+  const locked = escStage === 1 || escStage === 5;
+  catchUI.entry.classList.toggle('is-engaged', locked && side === 'A');
+  catchUI.exit.classList.toggle('is-engaged', locked && side === 'B');
+  catchUI.svg.classList.toggle('is-impulse', escStage === 3);
+  catchUI.svg.classList.toggle('is-unlocking', escStage === 2);
+  catchUI.status.textContent = ESC_STAGE_TEXT[escStage - 1] ?? '';
+}
+
+function stopEscPlay(): void {
+  if (escTimer !== null) {
+    window.clearInterval(escTimer);
+    escTimer = null;
+  }
+  catchUI.play.textContent = 'Play';
+}
+
+function stepEsc(direction: 1 | -1): void {
+  let next = escStage + direction;
+  if (next > 5) next = 1;
+  if (next < 1) next = 5;
+  if (direction === 1 && escStage < 3 && next >= 3) {
+    if (engine.budget <= 0) {
+      renderEscStage();
+      catchUI.status.textContent = 'The spring is empty. Give it some energy first.';
+      refreshEmptyHints(engine.budget);
+      stopEscPlay();
+      return;
+    }
+    // The wheel only moves at the impulse stage; one committed beat, 12 degrees.
+    if (engine.manualAdvanceBeat()) {
+      catchSteps += 1;
+      setText(catchUI.steps, String(catchSteps));
+      audio.wind();
+    }
+  }
+  escStage = next;
+  renderEscStage();
+}
+
+catchUI.next.addEventListener('click', () => {
+  stopEscPlay();
+  stepEsc(1);
+});
+catchUI.prev.addEventListener('click', () => {
+  stopEscPlay();
+  stepEsc(-1);
+});
+catchUI.play.addEventListener('click', () => {
+  if (escTimer !== null) {
+    stopEscPlay();
+    return;
+  }
+  catchUI.play.textContent = 'Pause';
+  escTimer = window.setInterval(() => stepEsc(1), 900);
+});
 
 const catchSequence = q<HTMLOListElement>('#catch-sequence');
 const catchStepsList = Array.from(catchSequence.querySelectorAll<HTMLLIElement>('li'));
@@ -606,9 +822,10 @@ function renderCatch(snap: ReturnType<WatchEngine['snapshot']>): void {
     catchUI.wheel,
     `translate(${CATCH_CENTRES.wheel.x} ${CATCH_CENTRES.wheel.y}) rotate(${snap.gears.escapeDeg})`,
   );
+  const forkDeg = escStage === 2 ? 0 : snap.side === 'A' ? -5 : 5;
   setTransform(
     catchUI.fork,
-    `translate(${CATCH_CENTRES.fork.x} ${CATCH_CENTRES.fork.y}) rotate(${snap.side === 'A' ? -4 : 4})`,
+    `translate(${CATCH_CENTRES.fork.x} ${CATCH_CENTRES.fork.y}) rotate(${forkDeg})`,
   );
 }
 
@@ -746,6 +963,26 @@ watchUI.wind.addEventListener('click', () => {
 watchUI.speedNormal.addEventListener('click', () => setSpeed(1));
 watchUI.speedSlow.addEventListener('click', () => setSpeed(0.25));
 
+function stepWatchBeats(count: number): void {
+  if (engine.budget <= 0) {
+    watchUI.status.textContent = 'The spring is empty. Wind it a turn first.';
+    return;
+  }
+  let moved = 0;
+  for (let i = 0; i < count; i += 1) {
+    if (engine.manualAdvanceBeat()) moved += 1;
+  }
+  if (moved === 0) return;
+  audio.wind();
+  watchUI.status.textContent =
+    count === 1
+      ? 'One beat. The escape wheel steps 12° and the small seconds hand moves a fifth of a second.'
+      : `${moved} beats — one whole second on the small dial. The reference clock only counts while the watch runs.`;
+}
+
+watchStep.one.addEventListener('click', () => stepWatchBeats(1));
+watchStep.five.addEventListener('click', () => stepWatchBeats(5));
+
 function setSpeed(next: number): void {
   speed = next;
   watchUI.speedNormal.classList.toggle('is-active', next === 1);
@@ -760,6 +997,10 @@ function resetEverything(): void {
   speed = 1;
   setSpeed(1);
   catchSteps = 0;
+  stopEscPlay();
+  escStage = 1;
+  renderEscStage();
+  traceSamples.length = 0;
   setText(catchUI.steps, '0');
   watchUI.pause.textContent = 'Pause';
   rhythm.pause.textContent = 'Pause';
@@ -821,6 +1062,7 @@ for (const btn of Array.from(
 )) {
   btn.addEventListener('click', () => setWatchView(btn.dataset.view ?? 'overview'));
 }
+
 watchUI.bridges.addEventListener('click', () => {
   const on = watchUI.bridges.getAttribute('aria-pressed') !== 'true';
   watchUI.bridges.setAttribute('aria-pressed', String(on));
@@ -888,6 +1130,15 @@ function renderWatch(snap: ReturnType<WatchEngine['snapshot']>): void {
   setText(watchUI.beats, String(snap.tickCount));
   setText(watchUI.time, formatClock(snap.hands.indicatedSeconds));
   setText(watchUI.energy, `${percentStr(snap.budget)}%`);
+
+  // Counting chain: beats into seconds, seconds into minutes, minutes into hours.
+  const rest = snap.tickCount % 5;
+  const beatsInSecond = rest === 0 && snap.tickCount > 0 ? 5 : rest;
+  beatChain.pips.forEach((pip, i) => pip.classList.toggle('is-on', i < beatsInSecond));
+  const secondsInMinute = Math.floor(snap.hands.indicatedSeconds) % 60;
+  const minutesInHour = Math.floor(snap.hands.indicatedSeconds / 60) % 60;
+  beatChain.secondsFill.style.width = `${(secondsInMinute / 60) * 100}%`;
+  beatChain.minutesFill.style.width = `${(minutesInHour / 60) * 100}%`;
   setText(watchUI.start, watchActive && !engine.paused ? 'Running' : 'Start the watch');
   const watchStatus =
     snap.budget <= 0
@@ -908,12 +1159,71 @@ function readExperimentInputs(): void {
   engine.setOscillatorFactors(stiffness, inertia);
   experiment.stiffnessOut.textContent = stiffness.toFixed(2);
   experiment.inertiaOut.textContent = inertia.toFixed(2);
+  for (const weight of [rhythmRef.weightA, rhythmRef.weightB]) {
+    weight.setAttribute('aria-valuenow', String(Math.round(((inertia - 0.9) / 0.2) * 100)));
+  }
   experiment.status.textContent =
     stiffness > 1.001 || inertia > 1.001
-      ? 'The balance now keeps a different rhythm. Watch the ring oscillate.'
+      ? 'The rhythm changes with the spring and the rim. Watch the balance swing.'
       : stiffness < 0.999 || inertia < 0.999
-        ? 'The balance now keeps a different rhythm. Watch the ring oscillate.'
+        ? 'The rhythm changes with the spring and the rim. Watch the balance swing.'
         : 'Back at the reference rhythm: 2.5 oscillations a second, or 5 beats a second.';
+}
+
+// ------------------------------------------------------------ movable rim weights
+
+function applyInertia(value: number): void {
+  const clamped = Math.max(0.9, Math.min(1.1, value));
+  experiment.inertia.value = clamped.toFixed(2);
+  readExperimentInputs();
+}
+
+function weightPointerRadius(evt: PointerEvent): number {
+  const c = balanceCentre(balanceSvg);
+  const rect = balanceSvg.getBoundingClientRect();
+  const scale = 600 / rect.width;
+  return Math.hypot(evt.clientX - c.x, evt.clientY - c.y) * scale;
+}
+
+for (const weight of [rhythmRef.weightA, rhythmRef.weightB]) {
+  let drag: { pointerId: number; startRadius: number; startInertia: number } | null = null;
+  weight.addEventListener('pointerdown', (evt) => {
+    evt.preventDefault();
+    evt.stopPropagation();
+    weight.setPointerCapture(evt.pointerId);
+    drag = {
+      pointerId: evt.pointerId,
+      startRadius: weightPointerRadius(evt),
+      startInertia: Number(experiment.inertia.value),
+    };
+    rhythm.status.textContent =
+      'Slide the weight in or out. Further out makes the balance harder to turn around.';
+  });
+  weight.addEventListener('pointermove', (evt) => {
+    if (!drag || evt.pointerId !== drag.pointerId) return;
+    const radius = weightPointerRadius(evt);
+    // 56 svg units of travel cover the whole 0.9-1.1 range.
+    const delta = ((radius - drag.startRadius) / 56) * 0.2;
+    applyInertia(drag.startInertia + delta);
+  });
+  const endWeightDrag = (evt: PointerEvent): void => {
+    if (!drag || evt.pointerId !== drag.pointerId) return;
+    drag = null;
+    try {
+      weight.releasePointerCapture(evt.pointerId);
+    } catch {
+      /* pointer may already be released */
+    }
+  };
+  weight.addEventListener('pointerup', endWeightDrag);
+  weight.addEventListener('pointercancel', endWeightDrag);
+  weight.addEventListener('keydown', (evt) => {
+    const out = evt.key === 'ArrowUp' || evt.key === 'ArrowRight' ? 0.02 : 0;
+    const inward = evt.key === 'ArrowDown' || evt.key === 'ArrowLeft' ? -0.02 : 0;
+    if (out === 0 && inward === 0) return;
+    evt.preventDefault();
+    applyInertia(Number(experiment.inertia.value) + (out || inward));
+  });
 }
 
 function setImpulse(on: boolean): void {
@@ -965,15 +1275,19 @@ experiment.start.addEventListener('click', () => {
   watchActive = true;
   experiment.status.textContent = 'A fresh oscillation. Watch the rhythm settle.';
 });
-experiment.restore.addEventListener('click', () => {
+function restoreReferenceRhythm(): void {
   resetExperimentControls();
   if (engine.budget > 0) {
     engine.start();
     engine.resume();
     watchActive = true;
-    experiment.status.textContent = 'Back to the reference rhythm: 2.5 oscillations a second.';
   }
-});
+  experiment.status.textContent =
+    'Back to the reference rhythm: 2.5 oscillations a second, or 5 beats a second.';
+}
+
+experiment.restore.addEventListener('click', restoreReferenceRhythm);
+q<HTMLButtonElement>('#balance-reset').addEventListener('click', restoreReferenceRhythm);
 experiment.wind.addEventListener('click', () => {
   engine.wind(0.25);
   engine.start();
@@ -982,10 +1296,43 @@ experiment.wind.addEventListener('click', () => {
   experiment.status.textContent = 'Energy stored and a fresh oscillation started.';
 });
 
+const traceSamples: number[] = [];
+let lastTraceSample = 0;
+let expPushFlash = 0;
+let lastExpBeatSerial = 0;
+
 function renderExperiment(snap: ReturnType<WatchEngine['snapshot']>): void {
   if (!balanceDragging) {
     setTransform(experiment.rotor, `rotate(${snap.oscillator.displacement * 50})`);
   }
+
+  if (snap.beatSerial !== lastExpBeatSerial) {
+    if (snap.beatSerial > lastExpBeatSerial && !snap.faults.missingImpulse) expPushFlash = 1;
+    lastExpBeatSerial = snap.beatSerial;
+  }
+  expPushFlash = Math.max(0, expPushFlash - 0.09);
+  expTrace.push.style.opacity = expPushFlash.toFixed(2);
+
+  const now = performance.now();
+  if (now - lastTraceSample > 70) {
+    lastTraceSample = now;
+    traceSamples.push(snap.oscillator.amplitude);
+    if (traceSamples.length > 130) traceSamples.shift();
+    const n = traceSamples.length;
+    const points = traceSamples
+      .map(
+        (v, i) =>
+          `${(240 - (n - 1 - i) * 1.6).toFixed(1)},${(64 - Math.min(1, v) * 54).toFixed(1)}`,
+      )
+      .join(' ');
+    expTrace.line.setAttribute('points', points);
+  }
+  setText(
+    expTrace.key,
+    snap.faults.missingImpulse
+      ? 'No pushes are coming in, so the line only falls.'
+      : 'Each small step up is a push from the escape wheel.',
+  );
   expSpring.setAttribute(
     'd',
     spiralPath(0, 0, 6.8, 16, 120, 30, snap.oscillator.displacement * 1.0),
@@ -993,13 +1340,28 @@ function renderExperiment(snap: ReturnType<WatchEngine['snapshot']>): void {
   const f = snap.oscillator.frequencyHz;
   setText(experiment.frequency, `${f.toFixed(2)} osc/s`);
   const drift = snap.dailyDriftSeconds;
+  const absDrift = Math.abs(drift);
+  const counted = (value: number, unit: string): string =>
+    `${value} ${unit}${value === 1 ? '' : 's'}`;
+  const magnitude =
+    absDrift >= 3600
+      ? `${(absDrift / 3600).toFixed(1)} ${absDrift / 3600 < 1.05 ? 'hour' : 'hours'}`
+      : absDrift >= 90
+        ? counted(Math.round(absDrift / 60), 'minute')
+        : counted(Math.max(1, Math.round(absDrift)), 'second');
   const driftText =
     Math.abs(drift) < 0.05
-      ? '0 s per day'
-      : Math.abs(drift) >= 3600
-        ? `${drift > 0 ? '+' : '−'}${(Math.abs(drift) / 3600).toFixed(1)} h per day`
-        : `${drift > 0 ? '+' : '−'}${Math.abs(drift).toFixed(1)} s per day`;
+      ? 'keeps perfect time'
+      : drift > 0
+        ? `gains about ${magnitude} a day`
+        : `loses about ${magnitude} a day`;
   setText(experiment.drift, driftText);
+  setText(
+    rhythmRef.note,
+    Math.abs(drift) < 0.05
+      ? 'Both wheels swing in step. This watch would keep perfect time.'
+      : `Your wheel is out of step with the reference. A watch running at this rhythm would ${drift > 0 ? 'gain' : 'lose'} about ${magnitude} a day.`,
+  );
   setText(experiment.amplitude, `${percentStr(snap.oscillator.amplitude)}%`);
   const impulseOn = !snap.faults.missingImpulse;
   if (!impulseOn) {
@@ -1099,6 +1461,10 @@ function renderGears(): void {
     gearEls.compoundOutput(),
     `translate(176 116) rotate(${(compoundAngle * 12).toFixed(2)})`,
   );
+  // Side view: the wheel and pinion marks travel together because one shaft carries both.
+  const shaftRad = (-compoundAngle * 4 * Math.PI) / 180;
+  gearPredict.shaftWheelDot.setAttribute('cy', (66 - 40 * Math.cos(shaftRad)).toFixed(2));
+  gearPredict.shaftPinionDot.setAttribute('cy', (66 - 13 * Math.cos(shaftRad)).toFixed(2));
 }
 
 function setGearTeeth(teeth: number): void {
@@ -1116,8 +1482,50 @@ function setGearTeeth(teeth: number): void {
 for (const btn of gearEls.sizeButtons) {
   btn.addEventListener('click', () => setGearTeeth(Number(btn.dataset.teeth)));
 }
+
+let gearPrediction: 'same' | 'opposite' | null = null;
+let gearTurnedOnce = false;
+
+function settlePrediction(): void {
+  if (!gearTurnedOnce) return;
+  if (!gearPrediction) {
+    gearPredict.note.textContent = 'They turn opposite ways. Two wheels that touch always do.';
+  } else if (gearPrediction === 'opposite') {
+    gearPredict.note.textContent =
+      'Opposite it is. Turn the driver back the other way and both wheels reverse.';
+  } else {
+    gearPredict.note.textContent =
+      'Have a look at the counters: the small wheel turns the other way.';
+  }
+}
+
+for (const [btn, value] of [
+  [gearPredict.same, 'same'],
+  [gearPredict.opposite, 'opposite'],
+] as const) {
+  btn.addEventListener('click', () => {
+    gearPrediction = value;
+    for (const other of [gearPredict.same, gearPredict.opposite]) {
+      const active = other === btn;
+      other.classList.toggle('is-active', active);
+      other.setAttribute('aria-pressed', String(active));
+    }
+    gearPredict.note.textContent = gearTurnedOnce
+      ? 'Turn it again and check.'
+      : 'Now turn the driver and see what the small wheel does.';
+  });
+}
+
 gearEls.turn.addEventListener('click', () => {
   gearDriverAngle += 90;
+  gearTurnedOnce = true;
+  settlePrediction();
+  renderGears();
+});
+gearPredict.fullTurn.addEventListener('click', () => {
+  gearDriverAngle += 360;
+  gearTurnedOnce = true;
+  settlePrediction();
   renderGears();
 });
 gearEls.reset.addEventListener('click', () => {
@@ -1154,6 +1562,10 @@ gearEls.art.addEventListener('pointermove', (evt) => {
   while (delta < -Math.PI) delta += Math.PI * 2;
   gearDragAngle = next;
   gearDriverAngle += (delta * 180) / Math.PI;
+  if (!gearTurnedOnce && Math.abs(gearDriverAngle) > 12) {
+    gearTurnedOnce = true;
+    settlePrediction();
+  }
   renderGears();
 });
 const endGearDrag = (evt: PointerEvent): void => {
@@ -1170,6 +1582,10 @@ gearEls.art.addEventListener('keydown', (evt) => {
   if (evt.key !== 'ArrowLeft' && evt.key !== 'ArrowRight') return;
   evt.preventDefault();
   gearDriverAngle += evt.key === 'ArrowRight' ? 15 : -15;
+  if (!gearTurnedOnce) {
+    gearTurnedOnce = true;
+    settlePrediction();
+  }
   renderGears();
 });
 
@@ -1447,9 +1863,35 @@ function render(): void {
   setText(rhythm.beats, String(snap.tickCount));
   const f = snap.oscillator.frequencyHz;
   setText(rhythm.rate, `${f.toFixed(2)} oscillations per second`);
+  const stiffness = snap.oscillator.stiffnessFactor;
   balanceSpring.setAttribute(
     'd',
-    spiralPath(0, 0, 7.2, 18, 132, 30, snap.oscillator.displacement * 1.1),
+    spiralPath(
+      0,
+      0,
+      Math.max(4, 7.2 * (0.55 + 0.45 * stiffness)),
+      18,
+      Math.min(140, 132 * Math.sqrt(stiffness)),
+      30,
+      snap.oscillator.displacement * 1.1,
+    ),
+  );
+  // Movable rim weights: the further out they sit, the slower the rhythm.
+  const weightR = 112 + ((snap.oscillator.inertiaFactor - 0.9) / 0.2) * 52;
+  setTransform(rhythmRef.weightA, `translate(0 ${(-weightR).toFixed(1)})`);
+  setTransform(rhythmRef.weightB, `translate(0 ${weightR.toFixed(1)})`);
+
+  // Reference oscillator: fixed at the nominal rhythm so the two can be compared.
+  const refSwing = Math.sin(Math.PI * 2 * 2.5 * snap.simTime) * 0.86;
+  setTransform(rhythmRef.rotor, `rotate(${(refSwing * 48).toFixed(2)})`);
+  rhythmRef.spring.setAttribute('d', spiralPath(0, 0, 4.8, 10, 46, 20, refSwing));
+
+  // Two springs, two jobs: the mainspring follows stored energy, the hairspring follows the beat.
+  updateSpringPath(springPair.mainspring, snap.budget, 52, 18, 10);
+  setTransform(springPair.balance, `rotate(${(snap.oscillator.displacement * 34).toFixed(2)})`);
+  springPair.hairspring.setAttribute(
+    'd',
+    spiralPath(0, 0, 4.8, 12, 48, 20, snap.oscillator.displacement * 1.1),
   );
 
   // Beat 5
@@ -1489,6 +1931,9 @@ function frame(now: number): void {
   if (!document.hidden) {
     if (sandboxRunning) {
       sandbox.advance(dt);
+    }
+    if (compareRunning) {
+      compareEngine.advance(dt);
     }
     if (watchActive && !engine.paused) {
       engine.advance(dt * speed);
@@ -1574,5 +2019,6 @@ resetSandbox();
 resetRepair();
 renderGears();
 renderTrain();
+renderEscStage();
 render();
 requestAnimationFrame(frame);

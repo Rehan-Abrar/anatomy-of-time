@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/src/experience/experience.css" />
     <link rel="stylesheet" href="/src/experience/w04.css" />
     <link rel="stylesheet" href="/src/experience/w05.css" />
+    <link rel="stylesheet" href="/src/experience/w06.css" />
   </head>
   <body>
     <a class="skip-link" href="#chapter-1">Skip to the first experiment</a>
@@ -213,6 +214,67 @@
           </aside>
         </div>
 
+        <div class="compare" aria-labelledby="compare-title">
+          <div class="compare__head">
+            <h3 id="compare-title">Same spring, with a catch in the way.</h3>
+            <p>
+              Below is the same charge, held back by an escape wheel and a balance. Release the bare
+              spring above and this one starts ticking at the same moment.
+            </p>
+          </div>
+          <div class="compare__grid">
+            <article class="compare__card">
+              <p class="panel-label">No catch</p>
+              <div class="compare__art compare__art--wild" aria-hidden="true">
+                <span class="compare__wild-wheel"></span>
+              </div>
+              <p class="compare__value"><span id="cmp-wild-percent">0</span>%</p>
+              <div
+                class="energy-gauge"
+                role="meter"
+                aria-label="Energy left with no catch"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+                id="cmp-wild-gauge"
+              >
+                <span class="energy-gauge__fill" id="cmp-wild-fill"></span>
+              </div>
+              <p class="compare__note" id="cmp-wild-note">Everything leaves at once.</p>
+            </article>
+
+            <article class="compare__card compare__card--regulated">
+              <p class="panel-label">With a catch and a balance</p>
+              <div id="cmp-regulated-art"></div>
+              <p class="compare__value"><span id="cmp-regulated-percent">0</span>%</p>
+              <div
+                class="energy-gauge"
+                role="meter"
+                aria-label="Energy left in the regulated watch"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+                id="cmp-regulated-gauge"
+              >
+                <span class="energy-gauge__fill" id="cmp-regulated-fill"></span>
+              </div>
+              <p class="compare__note" id="cmp-regulated-note">Beats counted: 0</p>
+            </article>
+          </div>
+          <div class="button-row">
+            <button class="btn btn--energy" id="cmp-skip" type="button">Skip a minute ahead</button>
+            <button class="btn btn--dark-ghost" id="cmp-reset" type="button">Rewind both</button>
+          </div>
+          <p class="status-line status-line--light" id="cmp-status" aria-live="polite">
+            Both springs are wound to the same charge. Let the wheel go above.
+          </p>
+          <p class="fine-note fine-note--light">
+            Teaching model. The bare wheel's discharge is qualitative, not a measured watch time.
+            The regulated watch ticks at the reference rate of five beats a second. Skipping ahead
+            moves its simulated clock, not yours.
+          </p>
+        </div>
+
         <div class="beat__foot beat__foot--light">
           <a class="next-link next-link--light" href="#gears">
             Send that power through gears <span aria-hidden="true">→</span>
@@ -255,6 +317,7 @@
               <button class="btn btn--motion" id="gear-turn" type="button">
                 Turn the driver ¼
               </button>
+              <button class="btn btn--ghost" id="gear-full-turn" type="button">Turn it once</button>
               <button class="btn btn--ghost" id="gear-reset" type="button">Reset</button>
               <div class="gear-size" role="group" aria-label="Size of the driven wheel">
                 <button
@@ -289,6 +352,19 @@
           </div>
 
           <aside class="gear-panel">
+            <div class="predict" id="gear-predict">
+              <p class="panel-label">Guess first</p>
+              <p class="predict__q">Which way will the small wheel turn?</p>
+              <div class="button-row">
+                <button class="chip" id="predict-same" data-predict="same" type="button">
+                  The same way
+                </button>
+                <button class="chip" id="predict-opposite" data-predict="opposite" type="button">
+                  The opposite way
+                </button>
+              </div>
+              <p class="status-line" id="gear-predict-note" aria-live="polite"></p>
+            </div>
             <p class="panel-label">What changed?</p>
             <p id="gear-note" aria-live="polite">
               The small wheel turns four times for every one turn of the driver, in the opposite
@@ -305,6 +381,7 @@
                 hands its motion to the next.
               </p>
               <div id="gear-compound-art"></div>
+              <div id="compound-shaft-art"></div>
               <div class="button-row">
                 <button class="btn btn--motion" id="compound-turn" type="button">
                   Turn the input
@@ -383,16 +460,30 @@
                 Each lift moves the wheel 12° on average — half a tooth's spacing.
               </p>
             </div>
+
+            <div class="esc-stepper">
+              <p class="panel-label">Watch one beat, stage by stage</p>
+              <ol class="beat-sequence" id="catch-sequence" aria-label="One beat, step by step">
+                <li data-step="1">Locked — a stone sits against a tooth</li>
+                <li data-step="2">Unlocking — the fork rocks out of the way</li>
+                <li data-step="3">Impulse — the wheel steps and pushes the fork</li>
+                <li data-step="4">Drop — the other stone catches the next tooth</li>
+                <li data-step="5">Locked on the other side, ready to repeat</li>
+              </ol>
+              <div class="button-row">
+                <button class="btn btn--ghost btn--small" id="esc-prev" type="button">
+                  ‹ Back
+                </button>
+                <button class="btn btn--motion btn--small" id="esc-next" type="button">
+                  Next step ›
+                </button>
+                <button class="btn btn--ghost btn--small" id="esc-play" type="button">Play</button>
+              </div>
+            </div>
+
             <div class="button-row">
               <button class="btn btn--motion" id="catch-lift" type="button">Lift the catch</button>
             </div>
-            <ol class="beat-sequence" id="catch-sequence" aria-label="One beat, step by step">
-              <li data-step="1">Wheel held by a pallet stone</li>
-              <li data-step="2">Fork rocks and releases it</li>
-              <li data-step="3">Wheel advances one step</li>
-              <li data-step="4">A tooth pushes the fork back</li>
-              <li data-step="5">Next stone locks the wheel</li>
-            </ol>
             <p class="status-line" id="catch-status" aria-live="polite">
               The fork holds the wheel. Nothing moves until you lift.
             </p>
@@ -477,10 +568,23 @@
                 Start an oscillation
               </button>
               <button class="btn btn--ghost" id="balance-pause" type="button">Pause</button>
+              <button class="btn btn--ghost" id="balance-reset" type="button">
+                Back to normal
+              </button>
             </div>
             <p class="status-line" id="balance-status" aria-live="polite">
               Drag the wheel around and let go, or press the button.
             </p>
+            <div class="rhythm-ref">
+              <div class="rhythm-ref__art" id="rhythm-ref-art"></div>
+              <div class="rhythm-ref__text">
+                <p class="panel-label">Normal rhythm</p>
+                <p id="rhythm-ref-note">
+                  The wheel on the left always swings at the reference rhythm. Change the spring or
+                  the weights and watch the two wheels drift apart.
+                </p>
+              </div>
+            </div>
             <button class="btn btn--ghost btn--small is-hidden" id="balance-wind" type="button">
               Give the spring some energy
             </button>
@@ -497,6 +601,16 @@
               </p>
             </details>
           </aside>
+        </div>
+
+        <div class="springpair" aria-labelledby="springpair-heading">
+          <h3 id="springpair-heading">Two springs. Two different jobs.</h3>
+          <p>
+            A watch uses both of these, and they are not interchangeable. One holds the energy. The
+            other sets the pace. The hairspring never stores or creates energy — the balance only
+            swings because the escape wheel keeps pushing it.
+          </p>
+          <div id="springpair-art"></div>
         </div>
 
         <div class="beat__foot">
@@ -532,6 +646,22 @@
                 <p class="panel-label">Oscillation strength</p>
                 <p class="readout-value" id="exp-amplitude">0%</p>
               </div>
+            </div>
+            <div class="trace-card">
+              <p class="panel-label">Strength over the last few seconds</p>
+              <svg
+                class="trace"
+                id="exp-trace"
+                viewBox="0 0 240 64"
+                role="img"
+                aria-label="Oscillation strength over the last few seconds"
+              >
+                <line x1="0" y1="14" x2="240" y2="14" class="trace-threshold" />
+                <polyline id="exp-trace-line" class="trace-line" points="0,64" />
+              </svg>
+              <p class="trace-key" id="exp-trace-key">
+                Each small step up is a push from the escape wheel.
+              </p>
             </div>
           </div>
 
@@ -649,8 +779,13 @@
             >
               Balance
             </button>
-            <button type="button" class="inspect-chip" id="view-reset" data-view="reset">
-              Reset view
+            <button
+              type="button"
+              class="inspect-chip inspect-chip--reset"
+              id="view-reset"
+              data-view="reset"
+            >
+              Whole movement
             </button>
           </div>
           <div class="watch-layer-row">
@@ -675,6 +810,25 @@
         </div>
 
         <div class="watch-console">
+          <div class="beat-chain" aria-label="How repeated beats become a time reading">
+            <div class="beat-chain__row">
+              <span class="beat-chain__label">Beats</span>
+              <span class="beat-chain__pips" id="chain-pips" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i>
+              </span>
+              <span class="beat-chain__unit">5 beats → 1 second</span>
+            </div>
+            <div class="beat-chain__row">
+              <span class="beat-chain__label">Seconds</span>
+              <span class="beat-chain__bar"><span id="chain-seconds-fill"></span></span>
+              <span class="beat-chain__unit">60 seconds → 1 minute</span>
+            </div>
+            <div class="beat-chain__row">
+              <span class="beat-chain__label">Minutes</span>
+              <span class="beat-chain__bar"><span id="chain-minutes-fill"></span></span>
+              <span class="beat-chain__unit">60 minutes → 1 hour</span>
+            </div>
+          </div>
           <div class="watch-readouts" aria-live="off">
             <div class="readout">
               <p class="panel-label">Beats</p>
@@ -706,6 +860,10 @@
               </button>
             </div>
             <button class="btn btn--dark-ghost" id="watch-wind" type="button">Wind a turn</button>
+            <button class="btn btn--dark-ghost" id="watch-step" type="button">Step one beat</button>
+            <button class="btn btn--dark-ghost" id="watch-step5" type="button">
+              Step five beats
+            </button>
           </div>
           <p class="status-line status-line--light" id="watch-status" aria-live="polite">
             The spring is empty. Wind it a turn, then start it.

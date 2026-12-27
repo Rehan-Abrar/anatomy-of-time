@@ -339,12 +339,19 @@ export function catchSceneMarkup(): string {
   ${screwMarkup(82, 118, 7, 20)}
   ${screwMarkup(624, 102, 7, 70)}
 
-  <circle cx="${CATCH_CENTRES.wheel.x}" cy="${CATCH_CENTRES.wheel.y}" r="154" class="mi-guide-ring" />
-  ${toothRingMarkup(30, 144, 152, 1)}
+  <g transform="translate(${CATCH_CENTRES.wheel.x} ${CATCH_CENTRES.wheel.y})">
+    <circle r="154" class="mi-guide-ring" />
+    ${toothRingMarkup(30, 144, 152, 1)}
+  </g>
 
   <g id="catch-wheel" transform="translate(${CATCH_CENTRES.wheel.x} ${CATCH_CENTRES.wheel.y}) rotate(0)">
     ${escapeAssemblyMarkup(130, 7)}
   </g>
+  <!-- direction the wheel is allowed to step, revealed by the stage stepper -->
+  <path id="catch-step-arrow" class="catch-step-arrow" aria-hidden="true"
+    d="M ${f(polar(CATCH_CENTRES.wheel.x, CATCH_CENTRES.wheel.y, 168, -32)[0])} ${f(polar(CATCH_CENTRES.wheel.x, CATCH_CENTRES.wheel.y, 168, -32)[1])} A 168 168 0 0 1 ${f(polar(CATCH_CENTRES.wheel.x, CATCH_CENTRES.wheel.y, 168, 12)[0])} ${f(polar(CATCH_CENTRES.wheel.x, CATCH_CENTRES.wheel.y, 168, 12)[1])}" />
+  <path id="catch-step-arrow-head" class="catch-step-arrow" aria-hidden="true"
+    d="M ${f(polar(CATCH_CENTRES.wheel.x, CATCH_CENTRES.wheel.y, 168, 12)[0])} ${f(polar(CATCH_CENTRES.wheel.x, CATCH_CENTRES.wheel.y, 168, 12)[1])} l -16 -2 l 4 14 z" />
 
   <!-- forked lever, with its pivot at (470 250) -->
   <g id="catch-fork" transform="translate(${CATCH_CENTRES.fork.x} ${CATCH_CENTRES.fork.y}) rotate(0)">
@@ -370,7 +377,7 @@ export function catchSceneMarkup(): string {
 
   ${label(44, 430, 'Escape wheel · 15 teeth', { anchor: 'start', leaderTo: [142, 350] })}
   ${label(520, 44, 'Pallet fork', { anchor: 'middle', leaderTo: [466, 214] })}
-  ${label(724, 112, 'Pallet stones', { anchor: 'end', leaderTo: [352, 208] })}
+  ${label(420, 176, 'Pallet stones', { anchor: 'middle', leaderTo: [364, 208] })}
 </svg>`;
 }
 
@@ -395,6 +402,21 @@ export function balanceSceneMarkup(): string {
     <circle r="182" class="hw-hit" id="balance-hit" role="slider" tabindex="0"
        aria-label="Balance wheel. Drag to turn it and start an oscillation."
        aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" />
+    <!-- two movable rim weights: slide them in or out to change inertia -->
+    <g id="balance-weight-a" class="balance-weight" transform="translate(0 -142)" tabindex="0"
+       role="slider" aria-label="Balance weight A. Drag outward for a slower rhythm, or press arrow keys."
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <circle r="26" class="hw-hit hw-hit--weight" />
+      <rect x="-9" y="-15" width="18" height="30" rx="5" class="mi-weight-block" />
+      <circle r="4" class="mi-weight-dot" />
+    </g>
+    <g id="balance-weight-b" class="balance-weight" transform="translate(0 142)" tabindex="0"
+       role="slider" aria-label="Balance weight B. Drag outward for a slower rhythm, or press arrow keys."
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <circle r="26" class="hw-hit hw-hit--weight" />
+      <rect x="-9" y="-15" width="18" height="30" rx="5" class="mi-weight-block" />
+      <circle r="4" class="mi-weight-dot" />
+    </g>
   </g>
 
   <!-- linked escape wheel preview -->
@@ -574,6 +596,10 @@ export function experimentSceneMarkup(): string {
     <path id="exp-spring" class="hw-hairspring" d="" />
     <circle r="22" class="mi-balance-hub" />
     ${jewelMarkup(0, 0, 8)}
+    <g id="exp-push" class="hw-push" aria-hidden="true">
+      <path d="M ${f(polar(0, 0, 158, 218)[0])} ${f(polar(0, 0, 158, 218)[1])} A 158 158 0 0 1 ${f(polar(0, 0, 158, 250)[0])} ${f(polar(0, 0, 158, 250)[1])}" />
+      <circle cx="${f(polar(0, 0, 158, 234)[0])}" cy="${f(polar(0, 0, 158, 234)[1])}" r="7" />
+    </g>
   </g>
   <text x="270" y="398" text-anchor="middle" class="hw-label">hairspring and balance</text>
 </svg>`;

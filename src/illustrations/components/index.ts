@@ -97,10 +97,10 @@ export function palletForkMarkup(): string {
     <path d="M -10 2 L -100 58 L -82 76 L -2 30 Z" class="mi-fork" />
     <path d="M 6 -6 L 54 6 L 50 16 L 2 6 Z" class="mi-fork" />
     <path d="M 54 0 L 74 -8 L 76 2 L 58 12 L 54 22 L 70 28 L 66 38 L 48 26 Z" class="mi-fork mi-fork--tail" />
-    <g transform="rotate(-34 -132 -34)">
+    <g id="pallet-entry" class="pallet-stone" transform="rotate(-34 -132 -34)">
       <rect x="-140" y="-52" width="17" height="40" rx="5" class="mi-stone" />
     </g>
-    <g transform="rotate(32 -106 68)">
+    <g id="pallet-exit" class="pallet-stone" transform="rotate(32 -106 68)">
       <rect x="-114" y="48" width="17" height="40" rx="5" class="mi-stone" />
     </g>
     ${jewelMarkup(0, 0, 8)}
