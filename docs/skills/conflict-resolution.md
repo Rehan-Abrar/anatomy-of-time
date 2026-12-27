@@ -29,6 +29,8 @@ record the conflict in the work-package report.
 | Blender skill vs art direction | Blender creates/validates assets to documented dimensions; it does not set visual identity or scientific claims. |
 | Impeccable vs unslop | Unslop reports findings; impeccable performs targeted refinement. Neither performs unrestricted redesign. |
 | Emil vs motion-design | Motion-design owns overall narrative choreography; Emil skills own individual interaction behaviour, gesture quality and animation craft. |
+| Explorable-pedagogy vs humanizer | Explorable-pedagogy owns audience fit, required explanation and scientific qualifiers; humanizer owns how the prose reads. Humanizer must never cut a qualifier the pedagogy skill requires. If they disagree on clarity vs. audience vocabulary, pedagogy wins and humanizer rewrites around it. |
+| Humanizer vs frontend-design / other copy producers | The producing skill sets the content; humanizer is the final pass on style. It doesn't rewrite UI structure or labels it cannot change safely. |
 | React/Expo/R3F/WebXR skills | Unsuitable by default; require an ADR to activate. |
 
 ## Escalation

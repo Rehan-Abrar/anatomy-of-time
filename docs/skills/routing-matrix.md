@@ -9,7 +9,7 @@ only. See `.agents/skills/skill-router/SKILL.md` for the operational selection p
 |---|---|---|---|
 | W00 | Foundation, environment, skill orchestration | Project foundation + `skill-router` | `anthropic-skills/skills/skill-creator` |
 | W01 | Research integration, scientific + educational specification | supplied horology research + `horology` / `simulation-engineering` / `explorable-pedagogy` (project) | `emil-design-eng`, `ui-ux-pro-max`, `skill-creator` |
-| W02 | Art direction and visual prototype comparison | `oil-ui` | `taste-skill`, `ui-references` |
+| W02 | Art direction, editorial voice and playable prototypes | `oil-ui` + `humanizer` (editorial) | `taste-skill`, `ui-references`, `emil-design-eng`, `frontend-design`, `mechanical-illustration` (project), `explorable-pedagogy` (project) |
 | W03 | Simulation specification and implementation | `simulation-engineering` + `horology` (project) | `threejs-physics` reference only |
 | W04 | Mechanical assets and illustration pipeline | `blender-skill` + `asset-pipeline` (project) | `threejs-geometry`, `threejs-asset-pipeline`, `mechanical-illustration` (project) |
 | W05 | Editorial website foundation | `anthropic-skills/skills/frontend-design` | Approved `DESIGN.md` |
@@ -26,8 +26,9 @@ only. See `.agents/skills/skill-router/SKILL.md` for the operational selection p
 | Task | Lead | Support (≤2) |
 |---|---|---|
 | Research a reference site / competitor | `ui-references` | `ui-ux-pro-max`, `taste-skill` |
+| Editorial refinement of visitor-facing copy | `humanizer` | `explorable-pedagogy` (project), `vercel writing-guidelines` |
 | Explore alternative visual directions | `oil-ui` | `taste-skill`, `ui-references` |
-| Implement approved UI in HTML/CSS/TS | `frontend-design` | `gsap-core` |
+| Implement approved UI in HTML/CSS/TS | `frontend-design` | `gsap-core`, `humanizer` (copy before commit) |
 | Design narrative sequencing | `motion-design` | `animate`, `gsap-timeline` |
 | Build a gesture (crown, drag, scrub) | `emil-design-eng` | `animate`, `threejs-interaction` |
 | Build a Three.js scene | `threejs-fundamentals` | topic skill (geometry/materials/loaders) |
@@ -47,4 +48,5 @@ only. See `.agents/skills/skill-router/SKILL.md` for the operational selection p
 3. The lead cannot silently change the project architecture or approved design.
 4. A reviewer skill reports; it does not perform unrestricted redesign.
 5. Only one art-direction skill may be active for a given task.
-6. `shadcn` and `motion` stay inactive.
+6. `humanizer` is a post-draft editorial pass, not an art-direction skill; every visitor-facing text change gets one pass with it before the task is reported done.
+7. `shadcn` and `motion` stay inactive.

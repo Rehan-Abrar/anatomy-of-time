@@ -24,10 +24,27 @@ them.
 | threejs-skills | `threejs-skills/` | https://github.com/CloudAI-X/threejs-skills | `9dd1234d3a3b` | MIT | yes (acquired W00) |
 | gsap-skills | `gsap-skills/` | https://github.com/greensock/gsap-skills | `aed9cfd32777` | MIT | yes (acquired W00) |
 | blender-skill | `blender-skill/` | https://github.com/kajisho5/blender-skill | `bb28b6ee291e` | MIT | yes (acquired W00) |
+| humanizer | `humanizer/` | https://github.com/blader/humanizer | `772ddef05eac` | MIT | yes (acquired W02) |
 
 Shallow clones (depth 1) were used, so revisions are point-in-time snapshots.
 
 ## Individual skills — approved / conditional for Anatomy of Time
+
+### Humanizer — `humanizer/SKILL.md` (acquired W02, MIT, package v5.0.2)
+
+Primary editorial refinement skill for **all visitor-facing copy**. Rewrites AI-sounding prose
+without changing claims, numbers, quotations, attributions or technical identifiers. It flags
+staged openers, forced contrasts, inflated significance, sales language, bold-as-decoration and
+stock AI vocabulary. It protects quotations, claims and figures, so it is applied after
+`explorable-pedagogy` has fixed what the copy must say, not before.
+
+| Purpose | WP | Status |
+|---|---|---|
+| Editorial pass over visitor-facing copy (prototypes, chapter text, UI labels, headings, docs prose) | W02+ | **Active — primary editorial refinement** |
+
+Notes: the repo ships agent manifests for Claude/Codex/Cursor, a package validator script and
+tests; none were executed. Only `SKILL.md` was read. The collected revision is `772ddef05eac`
+(shallow clone, depth 1).
 
 ### Anthropic Skills — `anthropic-skills/skills/`
 
@@ -197,6 +214,9 @@ launches `blender -b`). Local Blender found at `D:/Program Files/blender.exe` (5
 - Many frontend design skills overlap heavily (oil-ui, taste-skill, unslop, impeccable,
   frontend-design, ui-ux-pro-max). Resolved by `routing-matrix.md` and
   `conflict-resolution.md`: one lead per task.
+- Humanizer overlaps with every copy-producing skill. Resolution: the producing skill decides
+  *what* the copy has to say; `humanizer` owns the final editorial pass on *how* it reads. It
+  never removes a required scientific qualifier or an educational explanation.
 - Taste ships multiple conflicting art-direction variants — activate at most one per task.
 - Motion runtime vs GSAP — Motion inactive.
 - Three.js skills govern rendering, not horological truth.
