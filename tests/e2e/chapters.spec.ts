@@ -32,7 +32,7 @@ test.describe('W05 chapters and navigation', () => {
   test('deep link to a later chapter initialises the page at that chapter', async ({ page }) => {
     await page.goto('/#repair', { waitUntil: 'networkidle' });
     await expect(page.locator('#repair')).toBeInViewport();
-    await expect(page.locator('#repair-title')).toContainText('The watch has stopped');
+    await expect(page.locator('#repair-title')).toContainText('Four watches on the bench');
   });
 
   test('chapter 03 gears: direction reverses, ratio changes, reset restores', async ({ page }) => {
@@ -97,37 +97,33 @@ test.describe('W05 chapters and navigation', () => {
     await expect(page.locator('#gear-driver-turns')).not.toHaveText('0.00');
   });
 
-  test('chapter 08 repair: the stopped watch is diagnosed and restarted', async ({ page }) => {
+  test('chapter 08 workshop: a stopped watch is diagnosed and restarted', async ({ page }) => {
     await fresh(page);
     await page.locator('#repair').scrollIntoViewIfNeeded();
-    await expect(page.locator('#repair-energy')).toHaveText('0%');
-    await expect(page.locator('#repair')).not.toHaveClass(/is-solved/);
+    await expect(page.locator('#ws-energy')).toHaveText('0%');
+    await expect(page.locator('#workshop')).not.toHaveClass(/is-solved/);
 
     // Starting with no energy does nothing.
-    await page.click('#repair-start');
-    await expect(page.locator('#repair-status')).toContainText('spring is empty');
-    await expect(page.locator('#repair-beats')).toHaveText('0');
+    await page.click('#ws-start');
+    await page.waitForTimeout(500);
+    await expect(page.locator('#ws-status')).toContainText('spring is empty');
+    await expect(page.locator('#ws-beats')).toHaveText('0');
 
-    await page.click('#repair-wind');
-    await expect(page.locator('#repair-check-energy')).toHaveClass(/is-done/);
+    await page.click('#ws-wind-turn');
+    await page.click('#ws-wind-turn');
+    await expect(page.locator('#ws-sym-energy')).toContainText('stored');
 
-    // With the missing impulse fault, the balance swings and dies.
-    await page.click('#repair-start');
-    await page.waitForTimeout(1200);
-    await expect(page.locator('#repair-check-impulse')).not.toHaveClass(/is-done/);
-
-    await page.click('#repair-impulse');
-    await expect(page.locator('#repair-status')).toContainText('pushing again');
+    await page.click('#ws-start');
     await expect
-      .poll(async () => Number((await page.locator('#repair-beats').textContent()) ?? '0'), {
+      .poll(async () => Number((await page.locator('#ws-beats').textContent()) ?? '0'), {
         timeout: 10_000,
       })
       .toBeGreaterThanOrEqual(3);
-    await expect(page.locator('#repair')).toHaveClass(/is-solved/);
+    await expect(page.locator('#workshop')).toHaveClass(/is-solved/);
 
-    await page.click('#repair-reset');
-    await expect(page.locator('#repair')).not.toHaveClass(/is-solved/);
-    await expect(page.locator('#repair-beats')).toHaveText('0');
+    await page.click('#ws-reset');
+    await expect(page.locator('#workshop')).not.toHaveClass(/is-solved/);
+    await expect(page.locator('#ws-beats')).toHaveText('0');
   });
 
   test('isolated teaching spring does not disturb the main watch state', async ({ page }) => {
