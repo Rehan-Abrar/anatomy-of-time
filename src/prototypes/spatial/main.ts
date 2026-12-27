@@ -249,3 +249,25 @@ if (reduced) {
   explodeInput.value = '35';
 }
 renderSpatial();
+
+// Component notes: each part lives in a specific layer, which the stack makes visible.
+const hotspotNotes: Record<string, string> = {
+  barrel:
+    'The barrel sits in the movement layer. Its mainspring stores the energy that pushes the whole train.',
+  escape:
+    'The escape wheel sits in the movement layer beside the pallet fork. It steps 12° on average per beat.',
+  balance:
+    'The balance and hairspring sit on the movement layer under the balance cock, closest to the back of the case.',
+};
+const hotspotNote = q<HTMLParagraphElement>('#spatial-hotspot-note');
+for (const btn of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hotspot]'))) {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.hotspot ?? '';
+    hotspotNote.textContent = hotspotNotes[key] ?? '';
+    for (const other of Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-hotspot]'),
+    )) {
+      other.classList.toggle('is-active', other === btn);
+    }
+  });
+}

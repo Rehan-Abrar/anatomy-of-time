@@ -420,7 +420,7 @@ function dialMarkup(): string {
     <circle r="206" class="hw-dial-ring" />
     ${hourMinuteMarks(126, 204, 186)}
     <text x="0" y="-140" text-anchor="middle" class="hw-dial-brand">ANATOMY · 6498</text>
-    <text x="0" y="196" text-anchor="middle" class="hw-dial-small">small seconds</text>
+    <text x="0" y="180" text-anchor="middle" class="hw-dial-small">small seconds</text>
     <g transform="translate(0 112)">
       <circle r="52" class="hw-subdial" />
       <circle r="47" class="hw-subdial-ring" />

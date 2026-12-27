@@ -288,7 +288,7 @@ test.describe('Flagship experience', () => {
       expect(metrics.scrollW).toBeLessThanOrEqual(metrics.clientW);
       if (width === 1440 || width === 390) {
         await page.screenshot({
-          path: `docs/verification/w04/screenshots/experience-${width === 1440 ? 'desktop' : 'mobile'}.png`,
+          path: `docs/verification/w05/screenshots/experience-${width === 1440 ? 'desktop' : 'mobile'}.png`,
           fullPage: true,
         });
       }

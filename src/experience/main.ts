@@ -15,6 +15,13 @@ import {
   windingSceneMarkup,
 } from '../illustrations/scenes';
 import { spiralPath } from '../illustrations/geometry/gearGeometry';
+import {
+  GEAR_DRIVER_CENTRE,
+  compoundSceneMarkup,
+  gearPlaygroundMarkup,
+  repairSceneMarkup,
+  trainSceneMarkup,
+} from '../illustrations/scenes/gears';
 
 function q<T extends Element>(selector: string): T {
   const el = document.querySelector(selector);
@@ -44,6 +51,7 @@ let balanceDragAngle = 0;
 let balanceDragLast = 0;
 
 let lastBeatSerial = 0;
+let lastRepairBeatSerial = 0;
 
 // ------------------------------------------------------------------ hero interaction state
 let heroOpen = false;
@@ -67,6 +75,10 @@ q('#catch-art').innerHTML = catchSceneMarkup();
 q('#balance-art').innerHTML = balanceSceneMarkup();
 q('#watch-art').innerHTML = watchSceneMarkup();
 q('#exp-art').innerHTML = experimentSceneMarkup();
+q('#gear-art').innerHTML = gearPlaygroundMarkup(10, 0);
+q('#gear-compound-art').innerHTML = compoundSceneMarkup();
+q('#train-art').innerHTML = trainSceneMarkup();
+q('#repair-art').innerHTML = repairSceneMarkup();
 
 // ------------------------------------------------------------------ audio
 
@@ -226,6 +238,7 @@ const watchUI = {
   speedNormal: q<HTMLButtonElement>('#speed-normal'),
   speedSlow: q<HTMLButtonElement>('#speed-slow'),
   status: q<HTMLParagraphElement>('#watch-status'),
+  reference: q<HTMLParagraphElement>('#watch-reference'),
 };
 
 const experiment = {
@@ -778,16 +791,17 @@ const WATCH_VIEWS: Record<string, { viewBox: string; note: string }> = {
     note: 'Energy leaves the barrel and travels through four wheel-and-pinion pairs to the escapement.',
   },
   escapement: {
-    viewBox: '800 150 250 300',
-    note: 'The escape wheel steps on each beat while the balance pushes the fork back and forth.',
+    viewBox: '790 155 310 300',
+    note: 'The escape wheel steps 12° on average per beat while the balance pushes the fork back and forth.',
   },
   balance: {
-    viewBox: '828 262 200 204',
-    note: 'The hairspring tightens and relaxes twice per oscillation. Each oscillation gives two beats.',
+    viewBox: '810 245 240 240',
+    note: 'The hairspring tightens and relaxes twice per oscillation. Each full oscillation gives two beats.',
   },
 };
 
 function setWatchView(mode: string): void {
+  clearPartHighlight();
   const view = mode === 'reset' ? 'overview' : mode;
   const cfg = WATCH_VIEWS[view] ?? WATCH_VIEWS.overview!;
   watchUI.stage.dataset.view = view;
@@ -998,6 +1012,391 @@ function renderExperiment(snap: ReturnType<WatchEngine['snapshot']>): void {
   }
 }
 
+// ------------------------------------------------------------------ chapter 3: gears
+
+const gearEls = {
+  art: q<HTMLDivElement>('#gear-art'),
+  note: q<HTMLParagraphElement>('#gear-note'),
+  ratioNote: q<HTMLParagraphElement>('#gear-ratio-note'),
+  driverTurns: q<HTMLParagraphElement>('#gear-driver-turns'),
+  drivenTurns: q<HTMLParagraphElement>('#gear-driven-turns'),
+  ratio: q<HTMLParagraphElement>('#gear-ratio'),
+  turn: q<HTMLButtonElement>('#gear-turn'),
+  reset: q<HTMLButtonElement>('#gear-reset'),
+  sizeButtons: Array.from(document.querySelectorAll<HTMLButtonElement>('.gear-size button')),
+  compoundInput: () => q<SVGGElement>('#compound-input'),
+  compoundIdler: () => q<SVGGElement>('#compound-idler'),
+  compoundOutput: () => q<SVGGElement>('#compound-output'),
+  compoundTurn: q<HTMLButtonElement>('#compound-turn'),
+  compoundReset: q<HTMLButtonElement>('#compound-reset'),
+  compoundReadout: q<HTMLParagraphElement>('#compound-readout'),
+  trainNext: q<HTMLButtonElement>('#train-next'),
+  trainReset: q<HTMLButtonElement>('#train-reset'),
+  trainStatus: q<HTMLParagraphElement>('#train-status'),
+};
+
+let gearDrivenTeeth = 10;
+let gearDriverAngle = 0;
+let compoundAngle = 0;
+let trainStep = 0;
+let gearDragging = false;
+let gearDragAngle = 0;
+
+const TRAIN_RATIOS = [88 / 12, (88 / 12) * (80 / 10), (88 / 12) * (80 / 10) * (60 / 8), 4400];
+const TRAIN_NAMES = ['barrel to centre', 'centre to third', 'third to fourth', 'fourth to escape'];
+
+function gearSvg(): SVGSVGElement {
+  return q<SVGSVGElement>('#gear-art svg');
+}
+
+function svgLocalPoint(svg: SVGSVGElement, evt: PointerEvent): { x: number; y: number } {
+  const pt = svg.createSVGPoint();
+  pt.x = evt.clientX;
+  pt.y = evt.clientY;
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return { x: 0, y: 0 };
+  const p = pt.matrixTransform(ctm.inverse());
+  return { x: p.x, y: p.y };
+}
+
+function renderGears(): void {
+  const driver = q<SVGGElement>('#gear-driver');
+  const ratio = gearDrivenTeeth / 40;
+  setTransform(
+    driver,
+    `translate(${GEAR_DRIVER_CENTRE.x} ${GEAR_DRIVER_CENTRE.y}) rotate(${gearDriverAngle.toFixed(2)})`,
+  );
+  const drivenSvg = gearSvg().querySelector<SVGGElement>('#gear-driven');
+  if (drivenSvg) {
+    const matrix = drivenSvg.getAttribute('transform') ?? '';
+    const match = matrix.match(/translate\(([-\d.]+) ([-\d.]+)\)/);
+    const tx = match?.[1] ?? '0';
+    const ty = match?.[2] ?? '0';
+    setTransform(
+      drivenSvg,
+      `translate(${tx} ${ty}) rotate(${(-gearDriverAngle / ratio).toFixed(2)})`,
+    );
+  }
+  const turns = gearDriverAngle / 360;
+  const drivenTurns = -turns / ratio;
+  setText(gearEls.driverTurns, turns.toFixed(2));
+  setText(gearEls.drivenTurns, drivenTurns.toFixed(2));
+  setText(gearEls.ratio, `${(40 / gearDrivenTeeth).toFixed(0)} : 1`);
+  const factor = 40 / gearDrivenTeeth;
+  gearEls.note.textContent =
+    factor === 1
+      ? 'The driven wheel is the same size, so it turns once for every turn of the driver — still in the opposite direction.'
+      : `The driven wheel turns ${factor} times for every one turn of the driver, in the opposite direction.`;
+  gearEls.ratioNote.textContent = `Tooth count decides the ratio: 40 ÷ ${gearDrivenTeeth} = ${factor}. The gap between teeth stays unchanged, so the wheels mesh properly.`;
+
+  // Keep each wheel's own centre: the rotate() is applied on top of its translate().
+  setTransform(gearEls.compoundInput(), `translate(56 116) rotate(${compoundAngle.toFixed(2)})`);
+  setTransform(
+    gearEls.compoundIdler(),
+    `translate(133 116) rotate(${(-compoundAngle * 4).toFixed(2)})`,
+  );
+  setTransform(
+    gearEls.compoundOutput(),
+    `translate(176 116) rotate(${(compoundAngle * 12).toFixed(2)})`,
+  );
+}
+
+function setGearTeeth(teeth: number): void {
+  gearDrivenTeeth = teeth;
+  for (const btn of gearEls.sizeButtons) {
+    const active = Number(btn.dataset.teeth) === teeth;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  gearDriverAngle = 0;
+  gearEls.art.innerHTML = gearPlaygroundMarkup(teeth, 0);
+  renderGears();
+}
+
+for (const btn of gearEls.sizeButtons) {
+  btn.addEventListener('click', () => setGearTeeth(Number(btn.dataset.teeth)));
+}
+gearEls.turn.addEventListener('click', () => {
+  gearDriverAngle += 90;
+  renderGears();
+});
+gearEls.reset.addEventListener('click', () => {
+  gearDriverAngle = 0;
+  gearEls.art.innerHTML = gearPlaygroundMarkup(gearDrivenTeeth, 0);
+  renderGears();
+});
+gearEls.compoundTurn.addEventListener('click', () => {
+  compoundAngle += 30;
+  renderGears();
+  gearEls.compoundReadout.textContent =
+    'Each mesh reverses direction. Two meshes cancel that out, so the output follows the input twelve times faster.';
+});
+gearEls.compoundReset.addEventListener('click', () => {
+  compoundAngle = 0;
+  renderGears();
+  gearEls.compoundReadout.textContent = 'The output shaft follows the input, twelve times faster.';
+});
+
+gearEls.art.addEventListener('pointerdown', (evt) => {
+  const svg = gearSvg();
+  const p = svgLocalPoint(svg, evt);
+  gearDragging = true;
+  gearEls.art.setPointerCapture(evt.pointerId);
+  gearDragAngle = Math.atan2(p.y - GEAR_DRIVER_CENTRE.y, p.x - GEAR_DRIVER_CENTRE.x);
+});
+gearEls.art.addEventListener('pointermove', (evt) => {
+  if (!gearDragging) return;
+  const svg = gearSvg();
+  const p = svgLocalPoint(svg, evt);
+  const next = Math.atan2(p.y - GEAR_DRIVER_CENTRE.y, p.x - GEAR_DRIVER_CENTRE.x);
+  let delta = next - gearDragAngle;
+  while (delta > Math.PI) delta -= Math.PI * 2;
+  while (delta < -Math.PI) delta += Math.PI * 2;
+  gearDragAngle = next;
+  gearDriverAngle += (delta * 180) / Math.PI;
+  renderGears();
+});
+const endGearDrag = (evt: PointerEvent): void => {
+  gearDragging = false;
+  try {
+    gearEls.art.releasePointerCapture(evt.pointerId);
+  } catch {
+    /* ignore */
+  }
+};
+gearEls.art.addEventListener('pointerup', endGearDrag);
+gearEls.art.addEventListener('pointercancel', endGearDrag);
+gearEls.art.addEventListener('keydown', (evt) => {
+  if (evt.key !== 'ArrowLeft' && evt.key !== 'ArrowRight') return;
+  evt.preventDefault();
+  gearDriverAngle += evt.key === 'ArrowRight' ? 15 : -15;
+  renderGears();
+});
+
+function renderTrain(): void {
+  const stages = Array.from(document.querySelectorAll<SVGGElement>('.train-stage'));
+  for (const stage of stages) {
+    const index = Number(stage.dataset.stage);
+    stage.classList.toggle('is-visible', index <= trainStep + 1);
+    stage.classList.toggle('is-current', index === trainStep + 1);
+  }
+  const arrows = Array.from(document.querySelectorAll<SVGPathElement>('.train-arrow'));
+  for (const arrow of arrows) {
+    const index = Number(arrow.dataset.arrow);
+    arrow.classList.toggle('is-visible', index <= trainStep);
+  }
+  if (trainStep === 0) {
+    gearEls.trainStatus.textContent =
+      'Nothing revealed yet. The barrel turns once every few hours.';
+    gearEls.trainNext.textContent = 'Reveal the first pair';
+  } else {
+    gearEls.trainStatus.textContent = `The ${TRAIN_NAMES[trainStep - 1]} pair is shown. Turned together, the train is now ${TRAIN_RATIOS[trainStep - 1]?.toFixed(2)} times faster at this point.`;
+    gearEls.trainNext.textContent =
+      trainStep >= 4 ? 'All four pairs revealed' : 'Reveal the next pair';
+  }
+}
+
+gearEls.trainNext.addEventListener('click', () => {
+  if (trainStep < 4) trainStep += 1;
+  renderTrain();
+});
+gearEls.trainReset.addEventListener('click', () => {
+  trainStep = 0;
+  renderTrain();
+});
+
+// ------------------------------------------------------------------ chapter 8: repair challenge
+
+const repairEls = {
+  rotor: q<SVGGElement>('#repair-rotor'),
+  escape: q<SVGGElement>('#repair-escape'),
+  spring: q<SVGPathElement>('#repair-spring'),
+  beats: q<HTMLParagraphElement>('#repair-beats'),
+  energy: q<HTMLParagraphElement>('#repair-energy'),
+  amplitude: q<HTMLParagraphElement>('#repair-amplitude'),
+  wind: q<HTMLButtonElement>('#repair-wind'),
+  start: q<HTMLButtonElement>('#repair-start'),
+  impulse: q<HTMLButtonElement>('#repair-impulse'),
+  reset: q<HTMLButtonElement>('#repair-reset'),
+  status: q<HTMLParagraphElement>('#repair-status'),
+  repairSection: q<HTMLElement>('#repair'),
+  checkEnergy: q<HTMLLIElement>('#repair-check-energy'),
+  checkBalance: q<HTMLLIElement>('#repair-check-balance'),
+  checkImpulse: q<HTMLLIElement>('#repair-check-impulse'),
+};
+
+const repairEngine = new WatchEngine();
+let repairRunning = false;
+let repairSolved = false;
+
+function resetRepair(): void {
+  repairEngine.reset();
+  repairEngine.setFault('missingImpulse', true);
+  repairRunning = false;
+  repairSolved = false;
+  repairEls.repairSection.classList.remove('is-solved');
+  repairEls.status.textContent =
+    'The spring is empty and nothing is pushing the balance. Start with the energy.';
+  repairEls.checkEnergy.classList.remove('is-done');
+  repairEls.checkBalance.classList.remove('is-done');
+  repairEls.checkImpulse.classList.remove('is-done');
+  renderRepair();
+}
+
+repairEls.wind.addEventListener('click', () => {
+  if (repairEngine.budget >= 1) return;
+  repairEngine.wind(0.35);
+  audio.wind();
+  repairEls.status.textContent = repairSolved
+    ? 'Still ticking.'
+    : 'Energy is stored. Now start the balance and watch what happens.';
+  renderRepair();
+});
+repairEls.start.addEventListener('click', () => {
+  if (repairEngine.budget <= 0) {
+    repairEls.status.textContent = 'Nothing to push the balance yet. Wind the spring first.';
+    return;
+  }
+  repairEngine.start();
+  repairEngine.resume();
+  repairRunning = true;
+  repairEls.status.textContent = 'The balance is moving. Watch its strength — does it keep going?';
+  renderRepair();
+});
+repairEls.impulse.addEventListener('click', () => {
+  if (repairSolved) {
+    repairEls.status.textContent = 'The push is already restored.';
+    return;
+  }
+  repairEngine.setFault('missingImpulse', false);
+  if (repairEngine.budget > 0) {
+    if (repairEngine.snapshot().oscillator.amplitude < MODEL.engagementThreshold) {
+      repairEngine.start();
+    }
+    repairEngine.resume();
+    repairRunning = true;
+    repairEls.status.textContent = 'The escapement is pushing again. Watch the beats start.';
+  } else {
+    repairEls.status.textContent = 'Push restored. The spring is still empty — wind it.';
+  }
+  renderRepair();
+});
+repairEls.reset.addEventListener('click', resetRepair);
+
+function renderRepair(): void {
+  const snap = repairEngine.snapshot();
+  const pct = percentStr(snap.budget);
+  setTransform(
+    repairEls.rotor,
+    `translate(370 218) rotate(${(snap.oscillator.displacement * 56).toFixed(2)})`,
+  );
+  setTransform(repairEls.escape, `translate(180 200) rotate(${snap.gears.escapeDeg.toFixed(2)})`);
+  repairEls.spring.setAttribute(
+    'd',
+    spiralPath(0, 0, 5.4, 12, 58, 20, snap.oscillator.displacement * 1.1),
+  );
+  setText(repairEls.beats, String(snap.tickCount));
+  setText(repairEls.energy, `${pct}%`);
+  setText(repairEls.amplitude, `${percentStr(snap.oscillator.amplitude)}%`);
+
+  const hasEnergy = snap.budget > 0.01;
+  const moving = snap.oscillator.amplitude > MODEL.engagementThreshold;
+  const pushRestored = !snap.faults.missingImpulse && snap.tickCount > 0;
+  repairEls.checkEnergy.classList.toggle('is-done', hasEnergy);
+  repairEls.checkBalance.classList.toggle('is-done', moving);
+  repairEls.checkImpulse.classList.toggle('is-done', pushRestored);
+
+  if (!hasEnergy) {
+    repairEls.status.textContent =
+      'The spring is empty. Wind it to give the balance something to work with.';
+  } else if (
+    repairRunning &&
+    snap.faults.missingImpulse &&
+    snap.oscillator.amplitude < MODEL.engagementThreshold
+  ) {
+    repairEls.status.textContent =
+      'It swings for a moment, then dies. Something is not keeping it going.';
+  } else if (
+    !repairRunning &&
+    hasEnergy &&
+    snap.faults.missingImpulse &&
+    snap.oscillator.amplitude <= 0.01
+  ) {
+    repairEls.status.textContent = 'Energy is stored. Start the balance and see how it behaves.';
+  }
+
+  if (!repairSolved && snap.tickCount >= 3) {
+    repairSolved = true;
+    repairEls.repairSection.classList.add('is-solved');
+    repairEls.status.textContent =
+      'It ticks. You found the missing push and kept the rhythm going.';
+  }
+}
+
+// ------------------------------------------------------------------ watch part inspection
+
+const PART_VIEWS: Record<string, { viewBox: string; note: string }> = {
+  barrel: {
+    viewBox: '600 140 300 220',
+    note: 'The barrel holds the mainspring. Its teeth push the centre wheel, so this is where the stored energy enters the train.',
+  },
+  centre: {
+    viewBox: '700 190 260 240',
+    note: 'The centre wheel turns slowly and carries the minute hand through the motion works under the dial.',
+  },
+  escape: {
+    viewBox: '780 160 300 300',
+    note: 'The escape wheel has 15 teeth. It steps 12° on average per beat and locks again between beats.',
+  },
+  balance: {
+    viewBox: '820 250 240 240',
+    note: 'The balance and hairspring set the rhythm. Each full oscillation gives two beats, or two escape-wheel steps.',
+  },
+};
+
+const watchPartMap: Record<string, string> = {
+  barrel: '#m-barrel',
+  centre: '#m-centre',
+  escape: '#m-escape',
+  balance: '#m-balance',
+};
+
+function clearPartHighlight(): void {
+  for (const sel of Object.values(watchPartMap)) {
+    document.querySelector(sel)?.classList.remove('is-inspected');
+  }
+  for (const chip of document.querySelectorAll<HTMLButtonElement>('.part-chip')) {
+    chip.setAttribute('aria-pressed', 'false');
+    chip.classList.remove('is-active');
+  }
+}
+
+function inspectPart(part: string): void {
+  const cfg = PART_VIEWS[part];
+  if (!cfg) return;
+  clearPartHighlight();
+  watchUI.stage.dataset.view = part;
+  watchUI.svg.setAttribute('viewBox', cfg.viewBox);
+  watchUI.note.textContent = cfg.note;
+  document.querySelector(watchPartMap[part] ?? '')?.classList.add('is-inspected');
+  for (const chip of document.querySelectorAll<HTMLButtonElement>('.part-chip')) {
+    const active = chip.dataset.part === part;
+    chip.classList.toggle('is-active', active);
+    chip.setAttribute('aria-pressed', String(active));
+  }
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('.watch-inspect button')) {
+    btn.classList.remove('is-active');
+    if (btn.dataset.view !== 'reset') btn.setAttribute('aria-pressed', 'false');
+  }
+}
+
+for (const chip of document.querySelectorAll<HTMLButtonElement>('.part-chip')) {
+  chip.addEventListener('click', () => inspectPart(chip.dataset.part ?? 'barrel'));
+}
+for (const [part, sel] of Object.entries(watchPartMap)) {
+  document.querySelector(sel)?.addEventListener('click', () => inspectPart(part));
+}
+
 // ------------------------------------------------------------------ main render
 
 function render(): void {
@@ -1058,6 +1457,9 @@ function render(): void {
 
   // Beat 6
   renderExperiment(snap);
+  renderGears();
+  renderRepair();
+  setText(watchUI.reference, formatClock(snap.referenceTime));
 
   refreshEmptyHints(budget);
 
@@ -1067,6 +1469,13 @@ function render(): void {
     if (audio.enabled && snap.catchEngaged && diff <= 2) audio.tick();
   }
   lastBeatSerial = snap.beatSerial;
+
+  const repairSnap = repairEngine.snapshot();
+  if (repairSnap.beatSerial > lastRepairBeatSerial) {
+    const diff = repairSnap.beatSerial - lastRepairBeatSerial;
+    if (audio.enabled && !repairSnap.faults.missingImpulse && diff <= 3) audio.tick();
+  }
+  lastRepairBeatSerial = repairSnap.beatSerial;
 }
 
 // ------------------------------------------------------------------ simulation loop
@@ -1084,6 +1493,9 @@ function frame(now: number): void {
     if (watchActive && !engine.paused) {
       engine.advance(dt * speed);
     }
+    if (repairRunning && !repairEngine.paused) {
+      repairEngine.advance(dt);
+    }
   }
   render();
   requestAnimationFrame(frame);
@@ -1096,7 +1508,11 @@ document.addEventListener('visibilitychange', () => {
 // ------------------------------------------------------------------ navigation + reveal
 
 const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.beats-nav a'));
-const sections = Array.from(document.querySelectorAll<HTMLElement>('.beat[data-beat]'));
+const chapterSections = Array.from(document.querySelectorAll<HTMLElement>('[data-chapter]'));
+const sections = Array.from(
+  document.querySelectorAll<HTMLElement>('.beat[data-beat], .beat--gears, .beat--repair, .hero'),
+);
+const progressFill = q<HTMLSpanElement>('#read-progress-fill');
 const revealed = new WeakSet<Element>();
 
 const navObserver = new IntersectionObserver(
@@ -1107,8 +1523,9 @@ const navObserver = new IntersectionObserver(
       if (id === 'beat-2' && !sandboxRunning) {
         resetSandbox();
       }
+      const chapter = (entry.target as HTMLElement).dataset.chapter;
       for (const link of navLinks) {
-        const active = link.getAttribute('href') === `#${id}`;
+        const active = link.dataset.chapterNav === chapter;
         if (active) link.setAttribute('aria-current', 'step');
         else link.removeAttribute('aria-current');
       }
@@ -1116,7 +1533,7 @@ const navObserver = new IntersectionObserver(
   },
   { rootMargin: '-35% 0px -55% 0px' },
 );
-sections.forEach((section) => navObserver.observe(section));
+chapterSections.forEach((section) => navObserver.observe(section));
 
 const revealObserver = new IntersectionObserver(
   (entries) => {
@@ -1141,8 +1558,21 @@ const revealObserver = new IntersectionObserver(
 );
 sections.forEach((section) => revealObserver.observe(section));
 
+window.addEventListener(
+  'scroll',
+  () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+    progressFill.style.width = `${pct}%`;
+  },
+  { passive: true },
+);
+
 // ------------------------------------------------------------------ init
 
 resetSandbox();
+resetRepair();
+renderGears();
+renderTrain();
 render();
 requestAnimationFrame(frame);
