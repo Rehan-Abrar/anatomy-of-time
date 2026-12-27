@@ -100,3 +100,30 @@
   ~60 fps with no long tasks.
 - Evidence in `docs/verification/w05/`. See `docs/work-packages/w05-progress.md` for the checkpoint.
 - W06 not started.
+
+## W07 — The watchmaker's workshop and the running finale
+
+- Branch `phase/w07-repair-workshop` from `phase/w06-interactive-experiments` (`a8fff2d`).
+- Replaced the single chapter 08 diagnostic with four isolated fault cases on separate
+  `WatchEngine` sessions: out of energy, broken link (coupling out of mesh), missing push
+  (impulse lever lifted) and racing the clock (rim weights set too wide, slow balance).
+- Each case is diagnosed from live readings, state-derived symptoms, projected daily drift and
+  the movement itself; success comes only from engine state held for a sustained simulated
+  window, not from the click that made the change.
+- Direct manipulation with pointer capture and button or arrow-key equivalents for the crown,
+  the coupling, the impulse lever and the rim weights; three-level optional hints; reset and
+  case switching keep each session isolated.
+- New finale: the restored watch running with selectable parts, a GSAP energy path, pause and a
+  non-hacking crown setting control that keeps the small seconds stepping.
+- New original SVG scenes in `src/illustrations/scenes/w07.ts` and styles in
+  `src/experience/w07.css` on the existing Watchmaker's Notebook tokens; focused mobile
+  viewBox per case with label sizing that holds on-screen size at any zoom.
+- Humanizer-style editorial pass on all new copy; two recorded visual refinement cycles in
+  `docs/verification/w07/visual-review.md`.
+- Stabilised the flaky prototype crown-drag test by scrolling the control into view before
+  measuring it (`--repeat-each=10`: 30/30).
+- Verification: typecheck, lint, format, 72 unit tests, 63 browser tests, build and the
+  `/anatomy-of-time/` production preview all pass; no overflow or console errors at
+  1920/1440/1280/768/390; 60.1–60.2 fps in the workshop and the finale.
+- Evidence in `docs/verification/w07/`; checkpoint in `docs/work-packages/w07-progress.md`.
+- W08 not started.

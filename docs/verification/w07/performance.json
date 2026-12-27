@@ -1,0 +1,113 @@
+{
+  "measuredAt": "2026-12-27T23:14:47.218Z",
+  "url": "http://localhost:5180/",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "workshopRunning": {
+    "framesPerSecond": 60.1,
+    "samplingSeconds": 3
+  },
+  "finaleRunning": {
+    "framesPerSecond": 60.2,
+    "samplingSeconds": 3
+  },
+  "rhythmBeatsPerSecondSamples": [5, 5, 5, 5, 5],
+  "note": "Beats counted over five one-second windows on the running fast-rhythm case; wall-clock beats, about five a second when the balance is quick enough.",
+  "pageMetrics": {
+    "domContentLoadedMs": 165,
+    "loadMs": 170,
+    "firstContentfulPaintMs": 148,
+    "resourceCount": 19,
+    "transferKb": 1480,
+    "domNodes": 2434,
+    "svgNodes": 1909
+  },
+  "consoleErrors": [],
+  "measurementLimits": "Frame rate sampled for 3 s per scene on one desktop machine through the headless Chrome channel; not a field measurement, and no mobile hardware was profiled.",
+  "base": "http://localhost:4180/anatomy-of-time/",
+  "productionViewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "status": 200,
+      "horizontalOverflow": 0,
+      "navVisible": true,
+      "workshopRunningBeats": 6,
+      "workshopSolved": true,
+      "rhythmSolved": true,
+      "finaleSecondsAdvancing": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "status": 200,
+      "horizontalOverflow": 0,
+      "navVisible": true,
+      "workshopRunningBeats": 7,
+      "workshopSolved": true,
+      "rhythmSolved": true,
+      "finaleSecondsAdvancing": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "horizontalOverflow": 0,
+      "navVisible": true,
+      "workshopRunningBeats": 7,
+      "workshopSolved": true,
+      "rhythmSolved": true,
+      "finaleSecondsAdvancing": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "status": 200,
+      "horizontalOverflow": 0,
+      "navVisible": true,
+      "workshopRunningBeats": 7,
+      "workshopSolved": true,
+      "rhythmSolved": true,
+      "finaleSecondsAdvancing": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "horizontalOverflow": 0,
+      "navVisible": true,
+      "workshopRunningBeats": 7,
+      "workshopSolved": true,
+      "rhythmSolved": true,
+      "finaleSecondsAdvancing": true
+    }
+  ],
+  "productionPayload": {
+    "note": "decoded byte sizes of the built assets requested by the production root",
+    "assets": [
+      {
+        "url": "main-BpbRNTmB.js",
+        "bytes": 154456
+      },
+      {
+        "url": "scenes-j5R3qrs1.css",
+        "bytes": 37717
+      },
+      {
+        "url": "scenes-DavZne52.js",
+        "bytes": 28174
+      },
+      {
+        "url": "main-Bg2vEDWJ.css",
+        "bytes": 26141
+      },
+      {
+        "url": "modulepreload-polyfill-BnyTyFZV.js",
+        "bytes": 662
+      }
+    ],
+    "totalKb": 241
+  }
+}
