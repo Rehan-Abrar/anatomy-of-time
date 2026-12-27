@@ -14,7 +14,7 @@ last code and copy change.
 | Branch | `phase/w07-repair-workshop` |
 | Branch point | `a8fff2d` on `phase/w06-interactive-experiments` |
 | Commits | `6161a34` workshop and finale · `d48b2d6` tests and tooling · docs commit contains this report |
-| Pull request | Draft, stacked on `phase/w06-interactive-experiments` (URL in `w07-progress.md`) |
+| Pull request | https://github.com/Rehan-Abrar/anatomy-of-time/pull/8 (draft, stacked on `phase/w06-interactive-experiments`) |
 
 ## What changed
 

@@ -10,7 +10,7 @@ Live document. Updated after every substantial milestone.
 | Base | `phase/w06-interactive-experiments` @ `a8fff2d` |
 | Active task | W07 delivered; awaiting review |
 | Status | Complete — PASS |
-| Pull request | Draft, stacked on `phase/w06-interactive-experiments` |
+| Pull request | https://github.com/Rehan-Abrar/anatomy-of-time/pull/8 (draft, stacked on `phase/w06-interactive-experiments`) |
 
 ## Completed requirements
 
