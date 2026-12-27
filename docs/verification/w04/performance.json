@@ -1,0 +1,28 @@
+{
+  "perf": {
+    "frames": 181,
+    "avgFrameMs": 16.627071823229116,
+    "maxFrameGapMs": 17.200000000000273,
+    "longTasks": [],
+    "beatsAfter": "17",
+    "domNodes": 1282
+  },
+  "bundle": {
+    "experienceJsGzipKb": 36.21,
+    "spatialJsGzipKb": 2.4,
+    "spatialCssGzipKb": 1.19
+  },
+  "mobileOverflowPx": 0,
+  "contrast": {
+    "ink on paper": "13.00",
+    "ink-soft on paper": "7.10",
+    "ink-mute on card": "5.25",
+    "cream on dark": "13.52",
+    "energy-bright button text": "6.17",
+    "motion button text": "5.75",
+    "impulse button text": "5.39",
+    "focus ring on paper": "5.91"
+  },
+  "contrast_note": "Computed sRGB contrast ratios from the design tokens; WCAG AA normal-text target 4.5:1. Focus ring is a non-text UI indicator.",
+  "measurement_note": "Playwright with system Chrome, 1440x900, connected watch running after winding. DOM node count rose from 531 in W03 because of the richer SVG component library; no long tasks were observed during the 3-second sample."
+}
