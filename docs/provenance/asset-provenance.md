@@ -20,6 +20,7 @@ third-party illustrations, photographs, textures, 3D models or recordings are bu
 | Connected movement | `src/illustrations/scenes/index.ts` (`watchSceneMarkup`) | Procedural SVG with dial, movement, bridges and glass layers (W04) | Anatomy of Time project | MIT (project) | none | — | Runtime SVG, inspection viewBox presets | State consistency, view controls and screenshot review | Production |
 | Spatial inspection layers | `src/prototypes/spatial/main.ts` | Procedural SVG in a CSS 2.5D stack (W04 prototype) | Anatomy of Time project | MIT (project) | none | — | Runtime SVG, CSS transforms | Interaction test and desktop/mobile screenshots | Prototype |
 | Ticking audio | `src/experience/main.ts` (`TickAudio`) | Synthesised in the browser with Web Audio API (W03) | Anatomy of Time project | MIT (project) | none | — | No audio files; generated on user opt-in | No autoplay; browser test confirms muted by default | Production |
+| Gear playground, compound wheel-and-pinion, train explorer and repair scene | `src/illustrations/scenes/gears.ts` | Procedural SVG geometry composed from the W04 component library (W05) | Anatomy of Time project | MIT (project) | none | — | Runtime SVG strings; ratio and rotation driven by the page state | Browser tests cover ratio, direction reversal, reset and repair; screenshot review in `docs/verification/w05/screenshots/` | Production |
 
 ## Educational representations
 
