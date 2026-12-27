@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>The Anatomy of Time — Why a watch waits</title>
+    <meta
+      name="description"
+      content="An interactive explanation of how a wound-up watch stores energy, holds it back, and lets it out one beat at a time."
+    />
+    <link rel="stylesheet" href="/src/experience/experience.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#beat-1">Skip to the first experiment</a>
+
+    <header class="topbar" id="top">
+      <a class="brand" href="#top">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span>Anatomy of Time</span>
+      </a>
+      <nav class="beats-nav" aria-label="Chapters">
+        <a href="#beat-1" data-nav="1">01 Wind</a>
+        <a href="#beat-2" data-nav="2">02 Release</a>
+        <a href="#beat-3" data-nav="3">03 Catch</a>
+        <a href="#beat-4" data-nav="4">04 Rhythm</a>
+        <a href="#beat-5" data-nav="5">05 Tick</a>
+        <a href="#beat-6" data-nav="6">06 Test</a>
+      </nav>
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">
+        <span class="sound-toggle__icon" aria-hidden="true"></span>
+        <span class="sound-toggle__label">Sound off</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__text">
+          <p class="eyebrow">Interactive explanation · three minutes · no watch knowledge needed</p>
+          <h1 id="hero-title">Why doesn't a wound-up watch use all its energy at once?</h1>
+          <p class="hero__lede">
+            A wound watch holds enough energy to run for a day or two. If it spent that energy the
+            way a spring normally does, it would be over in seconds. Here's what stands in the way.
+          </p>
+          <a class="btn btn--primary" href="#beat-1">Start with a spring</a>
+        </div>
+        <div class="hero__art" aria-hidden="true">
+          <svg viewBox="0 0 320 320" class="hero__svg">
+            <circle cx="160" cy="160" r="140" class="hero-ring" />
+            <path
+              d="M 160 160 m 0 -96 a 96 96 0 1 1 -0.1 0"
+              class="hero-arc"
+              pathLength="30"
+              stroke-dasharray="1 1"
+            />
+            <g class="hero-spiral">
+              <path
+                d="M 160 160 m 0 -8 a 8 8 0 0 1 0 16 a 16 16 0 0 1 0 -32 a 28 28 0 0 1 0 56 a 42 42 0 0 1 0 -84 a 58 58 0 0 1 0 116 a 74 74 0 0 1 0 -148"
+              />
+            </g>
+            <circle cx="160" cy="160" r="12" class="hero-hub" />
+            <g class="hero-hand">
+              <line x1="160" y1="160" x2="160" y2="76" />
+            </g>
+            <circle cx="160" cy="160" r="5" class="hero-jewel" />
+          </svg>
+        </div>
+      </section>
+
+      <!-- 01 · WIND -->
+      <section class="beat beat--winding" id="beat-1" data-beat="1" aria-labelledby="beat-1-title">
+        <div class="beat__head">
+          <p class="beat__num">01 · Wind something</p>
+          <h2 id="beat-1-title">One coiled strip of steel holds the whole job.</h2>
+          <p class="beat__intro">
+            Turning the crown winds the mainspring tighter around its arbor. A ratchet wheel and a
+            click let it turn one way only: let go of the crown and nothing unwinds.
+          </p>
+        </div>
+
+        <div class="winding-layout">
+          <div class="winding-stage">
+            <div id="winding-art"></div>
+            <p class="stage-hint">
+              Drag the crown around its circle, or focus it and press <kbd>↑</kbd>.
+            </p>
+          </div>
+
+          <aside class="winding-panel" aria-label="Stored energy">
+            <p class="panel-label">Stored energy</p>
+            <p class="energy-number">
+              <span id="winding-percent">0</span><span class="energy-unit">%</span>
+            </p>
+            <div
+              class="energy-gauge"
+              role="meter"
+              aria-label="Stored energy"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="winding-gauge"
+            >
+              <span class="energy-gauge__fill" id="winding-fill"></span>
+              <span class="energy-gauge__tick" style="left: 25%"></span>
+              <span class="energy-gauge__tick" style="left: 50%"></span>
+              <span class="energy-gauge__tick" style="left: 75%"></span>
+            </div>
+            <p class="status-line" id="winding-status" aria-live="polite">
+              The spring is relaxed. Nothing is stored yet.
+            </p>
+            <div class="button-row">
+              <button class="btn btn--energy" id="wind-turn" type="button">Wind a turn</button>
+              <button class="btn btn--ghost" id="wind-empty" type="button">Empty it</button>
+            </div>
+            <p class="fine-note">
+              Energy here is a share of a full wind, not a measured amount of energy. A full wind
+              would run this calibre for about two days.
+            </p>
+          </aside>
+        </div>
+
+        <div class="beat__foot">
+          <a class="next-link" href="#beat-2">Now let it go <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
+      <!-- 02 · RELEASE -->
+      <section class="beat beat--wild" id="beat-2" data-beat="2" aria-labelledby="beat-2-title">
+        <div class="beat__head">
+          <p class="beat__num">02 · Let it go</p>
+          <h2 id="beat-2-title">With nothing in the way, the whole spring goes at once.</h2>
+          <p class="beat__intro">
+            This bare wheel is connected straight to the spring. Pull the release and watch the
+            energy leave. A real watch never does this — it would stop in seconds and slam its own
+            parts.
+          </p>
+        </div>
+
+        <div class="wild-layout">
+          <div class="wild-stage">
+            <div id="wild-art"></div>
+            <div class="wild-controls">
+              <button class="btn btn--impulse" id="wild-release" type="button">Let it go</button>
+              <button class="btn btn--dark-ghost" id="wild-reset" type="button">
+                Rewind the test
+              </button>
+              <span class="wild-hint">or pull the lever in the drawing</span>
+            </div>
+          </div>
+
+          <aside class="wild-panel">
+            <p class="panel-label panel-label--light">Energy left in this test</p>
+            <p class="energy-number energy-number--light">
+              <span id="wild-percent">0</span><span class="energy-unit">%</span>
+            </p>
+            <div
+              class="energy-gauge energy-gauge--dark"
+              role="meter"
+              aria-label="Energy left in this test"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="wild-gauge"
+            >
+              <span class="energy-gauge__fill" id="wild-fill"></span>
+            </div>
+            <p class="status-line status-line--light" id="wild-status" aria-live="polite">
+              <span id="wild-origin">The wheel is held still by the release lever.</span>
+            </p>
+            <p class="fine-note fine-note--light" id="wild-result">
+              Nothing to slow the wheel down. Ready when you are.
+            </p>
+          </aside>
+        </div>
+
+        <div class="beat__foot beat__foot--light">
+          <a class="next-link next-link--light" href="#beat-3">
+            Put a catch in its way <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 03 · CATCH -->
+      <section class="beat beat--catch" id="beat-3" data-beat="3" aria-labelledby="beat-3-title">
+        <div class="beat__head beat__head--wide">
+          <p class="beat__num">03 · Introduce a catch</p>
+          <h2 id="beat-3-title">Now hold it back with one small catch.</h2>
+          <p class="beat__intro">
+            The pallet fork leans into the teeth of the escape wheel. Lift the catch for a moment
+            and the wheel edges forward; the fork drops into the next tooth and stops it again.
+          </p>
+        </div>
+
+        <div class="catch-layout">
+          <div class="catch-stage">
+            <div id="catch-art"></div>
+            <p class="stage-hint">Drag the catch upward, or use the button.</p>
+          </div>
+
+          <aside class="catch-panel">
+            <div class="counter-card">
+              <p class="panel-label">Steps taken</p>
+              <p class="counter-number" id="catch-steps">0</p>
+              <p class="counter-sub">Each lift moves the wheel 12° — half a tooth.</p>
+            </div>
+            <div class="button-row">
+              <button class="btn btn--motion" id="catch-lift" type="button">Lift the catch</button>
+            </div>
+            <p class="status-line" id="catch-status" aria-live="polite">
+              The fork holds the wheel. Nothing moves until you lift.
+            </p>
+            <button class="btn btn--ghost btn--small is-hidden" id="catch-wind" type="button">
+              Give the spring some energy
+            </button>
+            <p class="fine-note">
+              You can let the wheel move as often as you lift the catch — and only then. Useful, but
+              it still takes a hand to run it.
+            </p>
+          </aside>
+        </div>
+
+        <div class="beat__foot">
+          <a class="next-link" href="#beat-4"
+            >Find a rhythm that lifts it for you <span aria-hidden="true">→</span></a
+          >
+        </div>
+      </section>
+
+      <!-- 04 · RHYTHM -->
+      <section class="beat beat--rhythm" id="beat-4" data-beat="4" aria-labelledby="beat-4-title">
+        <div class="beat__head">
+          <p class="beat__num">04 · Find the rhythm</p>
+          <h2 id="beat-4-title">Give the swing a rhythm of its own.</h2>
+          <p class="beat__intro">
+            A balance wheel is a heavy ring on a thin coiled spring: the hairspring. Twist it and
+            the spring pushes back. Let go and it swings two and a half times a second — steady
+            enough that each swing can do the lifting instead of your hand.
+          </p>
+        </div>
+
+        <div class="rhythm-layout">
+          <div class="rhythm-stage">
+            <div id="balance-art"></div>
+          </div>
+
+          <aside class="rhythm-panel">
+            <div class="counter-card">
+              <p class="panel-label">Swings counted</p>
+              <p class="counter-number" id="balance-beats">0</p>
+              <p class="counter-sub" id="balance-rate">2.5 full swings per second</p>
+            </div>
+            <div class="button-row">
+              <button class="btn btn--motion" id="balance-start" type="button">
+                Give it a swing
+              </button>
+              <button class="btn btn--ghost" id="balance-pause" type="button">Pause</button>
+            </div>
+            <p class="status-line" id="balance-status" aria-live="polite">
+              Drag the wheel around and let go, or press the button.
+            </p>
+            <button class="btn btn--ghost btn--small is-hidden" id="balance-wind" type="button">
+              Give the spring some energy
+            </button>
+            <p class="fine-note">
+              One swing of the balance is one beat: the escape wheel steps 12°.
+            </p>
+          </aside>
+        </div>
+
+        <div class="beat__foot">
+          <a class="next-link" href="#beat-5"
+            >Let the mechanism keep time <span aria-hidden="true">→</span></a
+          >
+        </div>
+      </section>
+
+      <!-- 05 · MAKE IT TICK -->
+      <section class="beat beat--watch" id="beat-5" data-beat="5" aria-labelledby="beat-5-title">
+        <div class="beat__head">
+          <p class="beat__num">05 · Make it tick</p>
+          <h2 id="beat-5-title">Now connect the spring, the catch and the swing.</h2>
+          <p class="beat__intro">
+            The spring pushes the train. The balance swings at its own pace. On every swing the
+            escapement lets one half-tooth through and gives the balance a small push to replace
+            what friction takes. That's a watch keeping time.
+          </p>
+        </div>
+
+        <div class="watch-stage">
+          <div id="watch-art"></div>
+        </div>
+
+        <div class="watch-console">
+          <div class="watch-readouts" aria-live="off">
+            <div class="readout">
+              <p class="panel-label">Beats</p>
+              <p class="readout-value" id="watch-beats">0</p>
+            </div>
+            <div class="readout">
+              <p class="panel-label">Shown on the dial</p>
+              <p class="readout-value" id="watch-time">00:00:00</p>
+            </div>
+            <div class="readout">
+              <p class="panel-label">Energy left</p>
+              <p class="readout-value" id="watch-energy">0%</p>
+            </div>
+          </div>
+          <div class="watch-controls">
+            <button class="btn btn--primary" id="watch-start" type="button">Start the watch</button>
+            <button class="btn btn--dark-ghost" id="watch-pause" type="button">Pause</button>
+            <button class="btn btn--dark-ghost" id="watch-reset" type="button">Reset</button>
+            <div class="speed-toggle" role="group" aria-label="Simulation speed">
+              <button type="button" class="chip is-active" id="speed-normal" aria-pressed="true">
+                1×
+              </button>
+              <button type="button" class="chip" id="speed-slow" aria-pressed="false">
+                Slow ¼×
+              </button>
+            </div>
+            <button class="btn btn--dark-ghost" id="watch-wind" type="button">Wind a turn</button>
+          </div>
+          <p class="status-line status-line--light" id="watch-status" aria-live="polite">
+            The spring is empty. Wind it a turn, then start it.
+          </p>
+          <p class="fine-note fine-note--light">
+            Inside the case: barrel → centre wheel → third wheel → fourth wheel → escape wheel →
+            balance.
+          </p>
+        </div>
+
+        <div class="beat__foot beat__foot--light">
+          <a class="next-link next-link--light" href="#beat-6">
+            Change the rhythm and watch it fade <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 06 · EXPERIMENT -->
+      <section
+        class="beat beat--experiment"
+        id="beat-6"
+        data-beat="6"
+        aria-labelledby="beat-6-title"
+      >
+        <div class="beat__head">
+          <p class="beat__num">06 · Experiment</p>
+          <h2 id="beat-6-title">Make it faster, slower, or let it fade.</h2>
+          <p class="beat__intro">
+            A stiffer hairspring swings faster. A heavier balance swings slower. Neither changes the
+            push of the spring — the rhythm comes only from the wheel. Away from normal, a real
+            watch gains or loses time every day.
+          </p>
+        </div>
+
+        <div class="experiment-layout">
+          <div class="experiment-stage">
+            <div id="exp-art"></div>
+            <div class="experiment-readouts">
+              <div class="readout">
+                <p class="panel-label">Rhythm</p>
+                <p class="readout-value" id="exp-frequency">2.50 swings/s</p>
+              </div>
+              <div class="readout">
+                <p class="panel-label">Projected drift</p>
+                <p class="readout-value" id="exp-drift">0 s per day</p>
+              </div>
+              <div class="readout">
+                <p class="panel-label">Swing strength</p>
+                <p class="readout-value" id="exp-amplitude">0%</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="experiment-panel">
+            <div class="slider-group">
+              <label class="slider-label" for="exp-stiffness">
+                <span>Hairspring stiffness</span>
+                <output id="exp-stiffness-out" for="exp-stiffness">1.00</output>
+              </label>
+              <input id="exp-stiffness" type="range" min="0.9" max="1.1" step="0.01" value="1" />
+            </div>
+            <div class="slider-group">
+              <label class="slider-label" for="exp-inertia">
+                <span>Balance weight</span>
+                <output id="exp-inertia-out" for="exp-inertia">1.00</output>
+              </label>
+              <input id="exp-inertia" type="range" min="0.9" max="1.1" step="0.01" value="1" />
+            </div>
+
+            <div class="switch-row">
+              <button
+                class="toggle-switch is-on"
+                id="exp-impulse"
+                type="button"
+                role="switch"
+                aria-checked="true"
+              >
+                <span class="toggle-switch__knob" aria-hidden="true"></span>
+                <span>Push the balance on each beat</span>
+              </button>
+            </div>
+
+            <div class="button-row">
+              <button class="btn btn--motion" id="exp-start" type="button">
+                Restart the swing
+              </button>
+              <button class="btn btn--ghost" id="exp-restore" type="button">Restore normal</button>
+            </div>
+
+            <p class="status-line" id="exp-status" aria-live="polite">
+              The swing is steady at normal rhythm.
+            </p>
+            <button class="btn btn--ghost btn--small is-hidden" id="exp-wind" type="button">
+              Give the spring some energy
+            </button>
+            <p class="fine-note">
+              The drift figure is arithmetic from the model, not a claim about any real watch.
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="recap" aria-labelledby="recap-title">
+        <div class="recap__inner">
+          <p class="eyebrow">What you built</p>
+          <h2 id="recap-title">So why doesn't it spend it all at once?</h2>
+          <ol class="recap__list">
+            <li>A coiled spring stores energy. Winding packs more in.</li>
+            <li>Released freely, that energy is gone in a burst — not a clock.</li>
+            <li>A catch turns the burst into steps, but something has to work it.</li>
+            <li>A balance wheel and hairspring swing at a repeatable rhythm.</li>
+            <li>
+              The escapement lets one step through per swing and gives the balance a push to keep
+              going. That's timekeeping: energy let out slowly, one beat at a time.
+            </li>
+          </ol>
+          <a class="btn btn--ghost" href="#top">Back to the top</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Anatomy of Time · an interactive explanation of mechanical timekeeping.</p>
+      <p>
+        Educational model inspired by the ETA/Unitas 6498-1. Schematic drawings, not manufacturing
+        CAD.
+      </p>
+    </footer>
+
+    <script type="module" src="/src/experience/main.ts"></script>
+  </body>
+</html>
