@@ -5,8 +5,10 @@ import { defineConfig } from 'vitest/config';
 // https://rehan-abrar.github.io/anatomy-of-time/
 const page = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/anatomy-of-time/' : '/',
+export default defineConfig(({ command, isPreview }) => ({
+  // The dev server runs at the site root. The built site (and `vite preview`) is served from the
+  // repository-relative base so GitHub Pages works.
+  base: command === 'build' || isPreview ? '/anatomy-of-time/' : '/',
   server: {
     port: 5180,
     strictPort: false,

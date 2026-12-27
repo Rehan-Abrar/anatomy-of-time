@@ -14,8 +14,9 @@
       <p class="eyebrow">W04 prototype · layered movement inspection</p>
       <h1>Do the layers make more sense in space?</h1>
       <p class="spatial-lede">
-        The movement is drawn as five transparent sheets stacked at different heights. Drag to tilt
-        the stack, pull the layers apart, or switch one off.
+        The movement is drawn as four transparent layers stacked at different heights: movement and
+        mainplate, bridges, dial, and case with glass. Drag to tilt the stack, pull the layers
+        apart, or switch one off.
       </p>
     </header>
 
@@ -51,6 +52,20 @@
             <label><input type="checkbox" id="toggle-glass" checked /> Case + glass</label>
           </div>
 
+          <div class="spatial-hotspots" role="group" aria-label="Inspect a component in the stack">
+            <button class="btn btn--ghost btn--small" type="button" data-hotspot="barrel">
+              Barrel
+            </button>
+            <button class="btn btn--ghost btn--small" type="button" data-hotspot="escape">
+              Escape wheel
+            </button>
+            <button class="btn btn--ghost btn--small" type="button" data-hotspot="balance">
+              Balance
+            </button>
+          </div>
+          <p class="spatial-note" id="spatial-hotspot-note">
+            Choose a part to see which layer it belongs to and why it sits there.
+          </p>
           <div class="spatial-buttons">
             <button class="btn btn--ghost btn--small" id="spatial-reset" type="button">
               Reset view
@@ -58,7 +73,7 @@
             <button class="btn btn--primary btn--small" id="spatial-assembled" type="button">
               Assemble flat
             </button>
-            <a class="btn btn--ghost btn--small" href="/experience/#beat-5">Back to the watch</a>
+            <a class="btn btn--ghost btn--small" href="../../#beat-5">Back to the watch</a>
           </div>
         </div>
       </section>

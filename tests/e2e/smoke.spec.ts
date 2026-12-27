@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('W00 foundation smoke test', () => {
-  test('renders the foundation page without console errors', async ({ page }) => {
+test.describe('Production root smoke test', () => {
+  test('renders the explorable at the root without console errors', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text());
@@ -10,19 +10,28 @@ test.describe('W00 foundation smoke test', () => {
 
     await page.goto('/');
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Anatomy of Time');
-    await expect(page.getByTestId('smoke-ratio')).toContainText('-8.00');
-    await expect(page.locator('#app')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      "Why doesn't a wound-up watch use all its energy at once?",
+    );
+    await expect(page.locator('#hero-art svg')).toBeVisible();
+    // All eight chapters are present in the production document.
+    await expect(page.locator('[data-chapter]')).toHaveCount(9);
     expect(errors).toEqual([]);
   });
 
   test('is usable with keyboard focus', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('Tab');
-    await expect(page.locator('body')).toBeVisible();
+    await expect(page.locator('.skip-link')).toBeFocused();
   });
 
-  test('captures foundation screenshots at desktop and mobile widths', async ({
+  test('the legacy /experience/ route redirects to the production root', async ({ page }) => {
+    await page.goto('/experience/');
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('#hero-art svg')).toBeVisible();
+  });
+
+  test('captures production screenshots at desktop and mobile widths', async ({
     page,
   }, testInfo) => {
     const viewports = [

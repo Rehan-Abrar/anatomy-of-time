@@ -1,0 +1,53 @@
+{
+  "base": "http://localhost:4180/anatomy-of-time/",
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "horizontalOverflow": 0,
+      "navVisible": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "horizontalOverflow": 0,
+      "navVisible": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "horizontalOverflow": 0,
+      "navVisible": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "horizontalOverflow": 0,
+      "navVisible": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "horizontalOverflow": 0,
+      "navVisible": true
+    }
+  ],
+  "errors": [],
+  "domNodes": 1696,
+  "watchBenchmark": {
+    "fps": 60.2,
+    "longTasksMs": [],
+    "elapsedMs": 3008
+  },
+  "transferBytes": 0,
+  "productionPayload": {
+    "note": "gzip sizes of the built assets loaded by the production root (prototype routes excluded)",
+    "mainJsGzipKb": 38.99,
+    "scenesJsGzipKb": 7.54,
+    "scenesCssGzipKb": 7.51,
+    "mainCssGzipKb": 2.75,
+    "uiJsGzipKb": 1.8,
+    "totalGzipKb": 58.59
+  },
+  "measurementLimits": "Frame rate sampled for 3 s on one desktop machine through the headless Chrome channel; not a field measurement. Long-task observation covers the same 3 s window only."
+}

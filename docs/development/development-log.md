@@ -79,3 +79,24 @@
   visitor-facing status copy.
 - Two screenshot-driven refinement cycles recorded in `docs/verification/w04/asset-review.md`.
 - Verification and completion evidence in `docs/verification/w04/`; W05 not started.
+
+## W05 — Production website, complete learning journey and editorial experience
+
+- Branch `phase/w05-editorial-website` from `phase/w04-mechanical-assets` (`d84fa71`).
+- Recovered an interrupted session: the production root, gear chapter, repair challenge,
+  navigation and W05 stylesheet already existed uncommitted. Preserved and finished them.
+- Root `index.html` is now the full eight-chapter publication; `/experience/` redirects to it.
+- Added chapter 03 gear chapter: draggable gear playground with switchable driven sizes and live
+  ratio, compound wheel-and-pinion scene, four-stage train explorer, optional 4,400:1 disclosure.
+- Added chapter 08 diagnostic repair challenge and the finale panel.
+- Added chapter navigation with active state, reading progress, deep links and next-chapter links.
+- Fixed the compound gear transform bug (wheels rendered at the SVG origin), re-seated the meshing
+  geometry, tightened the gear stage viewBox, and moved the dial "small seconds" label clear of
+  the tick ring.
+- Fixed the production build: removed the directory canonical link and taught `vite preview` the
+  GitHub Pages base.
+- Verification: typecheck, lint, format, 54 unit tests, 41 browser tests, build and the
+  `/anatomy-of-time/` preview all pass; no horizontal overflow at 1920/1440/1280/768/390;
+  ~60 fps with no long tasks.
+- Evidence in `docs/verification/w05/`. See `docs/work-packages/w05-progress.md` for the checkpoint.
+- W06 not started.
