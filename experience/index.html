@@ -10,6 +10,7 @@
       content="An interactive explanation of how a wound-up watch stores energy, holds it back, and lets it out one beat at a time."
     />
     <link rel="stylesheet" href="/src/experience/experience.css" />
+    <link rel="stylesheet" href="/src/experience/w04.css" />
   </head>
   <body>
     <a class="skip-link" href="#beat-1">Skip to the first experiment</a>
@@ -42,28 +43,30 @@
             A wound watch holds enough energy to run for a day or two. If it spent that energy the
             way a spring normally does, it would be over in seconds. Here's what stands in the way.
           </p>
-          <a class="btn btn--primary" href="#beat-1">Start with a spring</a>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#beat-1">Start with a spring</a>
+            <button class="btn btn--ghost" id="hero-open" type="button" aria-pressed="false">
+              Open the watch
+            </button>
+          </div>
+          <p class="hero__hint" id="hero-hint">
+            A real watch is in front of you. Open it, or turn the crown.
+          </p>
         </div>
-        <div class="hero__art" aria-hidden="true">
-          <svg viewBox="0 0 320 320" class="hero__svg">
-            <circle cx="160" cy="160" r="140" class="hero-ring" />
-            <path
-              d="M 160 160 m 0 -96 a 96 96 0 1 1 -0.1 0"
-              class="hero-arc"
-              pathLength="30"
-              stroke-dasharray="1 1"
-            />
-            <g class="hero-spiral">
-              <path
-                d="M 160 160 m 0 -8 a 8 8 0 0 1 0 16 a 16 16 0 0 1 0 -32 a 28 28 0 0 1 0 56 a 42 42 0 0 1 0 -84 a 58 58 0 0 1 0 116 a 74 74 0 0 1 0 -148"
-              />
-            </g>
-            <circle cx="160" cy="160" r="12" class="hero-hub" />
-            <g class="hero-hand">
-              <line x1="160" y1="160" x2="160" y2="76" />
-            </g>
-            <circle cx="160" cy="160" r="5" class="hero-jewel" />
-          </svg>
+        <div class="hero__art">
+          <div class="hero-watch" id="hero-watch-wrap">
+            <div id="hero-art"></div>
+          </div>
+          <div class="hero__controls">
+            <div class="hero__energy">
+              <span class="hero__energy-label">Stored energy</span>
+              <span class="hero__energy-value"><span id="hero-energy">0</span>%</span>
+            </div>
+            <button class="btn btn--energy" id="hero-wind" type="button">Turn the crown</button>
+          </div>
+          <p class="hero__caption" id="hero-caption" aria-live="polite">
+            Closed watch. The dial covers the mechanism.
+          </p>
         </div>
       </section>
 
@@ -201,11 +204,20 @@
             <div class="counter-card">
               <p class="panel-label">Steps taken</p>
               <p class="counter-number" id="catch-steps">0</p>
-              <p class="counter-sub">Each lift moves the wheel 12° — half a tooth.</p>
+              <p class="counter-sub">
+                Each lift moves the wheel 12° — half a tooth's spacing on average.
+              </p>
             </div>
             <div class="button-row">
               <button class="btn btn--motion" id="catch-lift" type="button">Lift the catch</button>
             </div>
+            <ol class="beat-sequence" id="catch-sequence" aria-label="One beat, step by step">
+              <li data-step="1">Wheel held by a pallet stone</li>
+              <li data-step="2">Fork rocks and releases it</li>
+              <li data-step="3">Wheel advances one step</li>
+              <li data-step="4">A tooth pushes the fork back</li>
+              <li data-step="5">Next stone locks the wheel</li>
+            </ol>
             <p class="status-line" id="catch-status" aria-live="polite">
               The fork holds the wheel. Nothing moves until you lift.
             </p>
@@ -230,11 +242,11 @@
       <section class="beat beat--rhythm" id="beat-4" data-beat="4" aria-labelledby="beat-4-title">
         <div class="beat__head">
           <p class="beat__num">04 · Find the rhythm</p>
-          <h2 id="beat-4-title">Give the swing a rhythm of its own.</h2>
+          <h2 id="beat-4-title">Give the balance a rhythm of its own.</h2>
           <p class="beat__intro">
             A balance wheel is a heavy ring on a thin coiled spring: the hairspring. Twist it and
-            the spring pushes back. Let go and it swings two and a half times a second — steady
-            enough that each swing can do the lifting instead of your hand.
+            the spring pushes back. Let go and it completes two and a half back-and-forth
+            oscillations a second — steady enough to do the lifting instead of your hand.
           </p>
         </div>
 
@@ -245,13 +257,13 @@
 
           <aside class="rhythm-panel">
             <div class="counter-card">
-              <p class="panel-label">Swings counted</p>
+              <p class="panel-label">Beats counted</p>
               <p class="counter-number" id="balance-beats">0</p>
-              <p class="counter-sub" id="balance-rate">2.5 full swings per second</p>
+              <p class="counter-sub" id="balance-rate">2.5 oscillations per second</p>
             </div>
             <div class="button-row">
               <button class="btn btn--motion" id="balance-start" type="button">
-                Give it a swing
+                Start an oscillation
               </button>
               <button class="btn btn--ghost" id="balance-pause" type="button">Pause</button>
             </div>
@@ -262,7 +274,8 @@
               Give the spring some energy
             </button>
             <p class="fine-note">
-              One swing of the balance is one beat: the escape wheel steps 12°.
+              One full oscillation makes two beats, so the wheel steps twice. At the reference
+              rhythm that is five beats a second.
             </p>
           </aside>
         </div>
@@ -278,16 +291,89 @@
       <section class="beat beat--watch" id="beat-5" data-beat="5" aria-labelledby="beat-5-title">
         <div class="beat__head">
           <p class="beat__num">05 · Make it tick</p>
-          <h2 id="beat-5-title">Now connect the spring, the catch and the swing.</h2>
+          <h2 id="beat-5-title">Now connect the spring, the catch and the balance.</h2>
           <p class="beat__intro">
-            The spring pushes the train. The balance swings at its own pace. On every swing the
-            escapement lets one half-tooth through and gives the balance a small push to replace
-            what friction takes. That's a watch keeping time.
+            The spring pushes the train. The balance keeps its own rhythm. On every beat the
+            escapement lets the escape wheel step forward by 12° on average — half a tooth's spacing
+            — and gives the balance a small push to replace what friction takes. That's a watch
+            keeping time.
           </p>
         </div>
 
-        <div class="watch-stage">
+        <div class="watch-stage" id="watch-stage" data-view="overview">
           <div id="watch-art"></div>
+          <div class="watch-inspect" role="group" aria-label="Movement views">
+            <button
+              type="button"
+              class="inspect-chip is-active"
+              id="view-overview"
+              data-view="overview"
+              aria-pressed="true"
+            >
+              Whole watch
+            </button>
+            <button
+              type="button"
+              class="inspect-chip"
+              id="view-dial"
+              data-view="dial"
+              aria-pressed="false"
+            >
+              Dial
+            </button>
+            <button
+              type="button"
+              class="inspect-chip"
+              id="view-movement"
+              data-view="movement"
+              aria-pressed="false"
+            >
+              Movement
+            </button>
+            <button
+              type="button"
+              class="inspect-chip"
+              id="view-energy"
+              data-view="energy"
+              aria-pressed="false"
+            >
+              Energy path
+            </button>
+            <button
+              type="button"
+              class="inspect-chip"
+              id="view-escapement"
+              data-view="escapement"
+              aria-pressed="false"
+            >
+              Escapement
+            </button>
+            <button
+              type="button"
+              class="inspect-chip"
+              id="view-balance"
+              data-view="balance"
+              aria-pressed="false"
+            >
+              Balance
+            </button>
+            <button type="button" class="inspect-chip" id="view-reset" data-view="reset">
+              Reset view
+            </button>
+          </div>
+          <div class="watch-layer-row">
+            <button
+              type="button"
+              class="inspect-chip inspect-chip--dark"
+              id="toggle-bridges"
+              aria-pressed="true"
+            >
+              Bridges on
+            </button>
+            <p class="watch-view-note" id="watch-view-note">
+              The dial sits over the movement. Pick a view to look closer.
+            </p>
+          </div>
         </div>
 
         <div class="watch-console">
@@ -324,7 +410,7 @@
           </p>
           <p class="fine-note fine-note--light">
             Inside the case: barrel → centre wheel → third wheel → fourth wheel → escape wheel →
-            balance.
+            balance. The train turns at 4,400:1 from barrel to escape wheel.
           </p>
         </div>
 
@@ -346,9 +432,9 @@
           <p class="beat__num">06 · Experiment</p>
           <h2 id="beat-6-title">Make it faster, slower, or let it fade.</h2>
           <p class="beat__intro">
-            A stiffer hairspring swings faster. A heavier balance swings slower. Neither changes the
-            push of the spring — the rhythm comes only from the wheel. Away from normal, a real
-            watch gains or loses time every day.
+            A stiffer hairspring oscillates faster. A heavier balance oscillates slower. Neither
+            changes the push of the spring — the rhythm comes only from the balance. Away from
+            normal, a real watch gains or loses time every day.
           </p>
         </div>
 
@@ -358,14 +444,14 @@
             <div class="experiment-readouts">
               <div class="readout">
                 <p class="panel-label">Rhythm</p>
-                <p class="readout-value" id="exp-frequency">2.50 swings/s</p>
+                <p class="readout-value" id="exp-frequency">2.50 osc/s</p>
               </div>
               <div class="readout">
                 <p class="panel-label">Projected drift</p>
                 <p class="readout-value" id="exp-drift">0 s per day</p>
               </div>
               <div class="readout">
-                <p class="panel-label">Swing strength</p>
+                <p class="panel-label">Oscillation strength</p>
                 <p class="readout-value" id="exp-amplitude">0%</p>
               </div>
             </div>
@@ -402,13 +488,13 @@
 
             <div class="button-row">
               <button class="btn btn--motion" id="exp-start" type="button">
-                Restart the swing
+                Restart the oscillation
               </button>
               <button class="btn btn--ghost" id="exp-restore" type="button">Restore normal</button>
             </div>
 
             <p class="status-line" id="exp-status" aria-live="polite">
-              The swing is steady at normal rhythm.
+              The oscillation is steady at the normal rhythm.
             </p>
             <button class="btn btn--ghost btn--small is-hidden" id="exp-wind" type="button">
               Give the spring some energy
@@ -428,10 +514,11 @@
             <li>A coiled spring stores energy. Winding packs more in.</li>
             <li>Released freely, that energy is gone in a burst — not a clock.</li>
             <li>A catch turns the burst into steps, but something has to work it.</li>
-            <li>A balance wheel and hairspring swing at a repeatable rhythm.</li>
+            <li>A balance wheel and hairspring oscillate at a repeatable rhythm.</li>
             <li>
-              The escapement lets one step through per swing and gives the balance a push to keep
-              going. That's timekeeping: energy let out slowly, one beat at a time.
+              The escapement lets one step through per beat and gives the balance a push to keep
+              going. One full oscillation makes two beats. That's timekeeping: energy let out
+              slowly, one beat at a time.
             </li>
           </ol>
           <a class="btn btn--ghost" href="#top">Back to the top</a>

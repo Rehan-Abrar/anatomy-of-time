@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Anatomy of Time — Spatial inspection prototype</title>
+    <link rel="stylesheet" href="/src/experience/experience.css" />
+    <link rel="stylesheet" href="/src/experience/w04.css" />
+    <link rel="stylesheet" href="/src/prototypes/spatial/spatial.css" />
+  </head>
+  <body class="spatial-page">
+    <header class="spatial-header">
+      <p class="eyebrow">W04 prototype · layered movement inspection</p>
+      <h1>Do the layers make more sense in space?</h1>
+      <p class="spatial-lede">
+        The movement is drawn as five transparent sheets stacked at different heights. Drag to tilt
+        the stack, pull the layers apart, or switch one off.
+      </p>
+    </header>
+
+    <main class="spatial-layout">
+      <section class="spatial-stage-wrap" aria-label="Interactive layered movement">
+        <div
+          class="spatial-stage"
+          id="spatial-stage"
+          tabindex="0"
+          role="application"
+          aria-label="Layered movement. Drag or use arrow keys to tilt, and use the controls below to separate layers."
+        >
+          <div class="spatial-rig" id="spatial-rig">
+            <div class="spatial-layer" data-layer="mainplate" id="layer-mainplate"></div>
+            <div class="spatial-layer" data-layer="bridges" id="layer-bridges"></div>
+            <div class="spatial-layer" data-layer="dial" id="layer-dial"></div>
+            <div class="spatial-layer" data-layer="glass" id="layer-glass"></div>
+          </div>
+          <p class="spatial-drag-hint">Drag to tilt</p>
+        </div>
+
+        <div class="spatial-controls">
+          <label class="spatial-range" for="spatial-explode">
+            <span>Layer separation</span>
+            <output id="spatial-explode-out" for="spatial-explode">45%</output>
+          </label>
+          <input id="spatial-explode" type="range" min="0" max="100" value="45" />
+
+          <div class="spatial-toggles" role="group" aria-label="Visible layers">
+            <label><input type="checkbox" id="toggle-mainplate" checked /> Movement</label>
+            <label><input type="checkbox" id="toggle-bridges" checked /> Bridges</label>
+            <label><input type="checkbox" id="toggle-dial" checked /> Dial</label>
+            <label><input type="checkbox" id="toggle-glass" checked /> Case + glass</label>
+          </div>
+
+          <div class="spatial-buttons">
+            <button class="btn btn--ghost btn--small" id="spatial-reset" type="button">
+              Reset view
+            </button>
+            <button class="btn btn--primary btn--small" id="spatial-assembled" type="button">
+              Assemble flat
+            </button>
+            <a class="btn btn--ghost btn--small" href="/experience/#beat-5">Back to the watch</a>
+          </div>
+        </div>
+      </section>
+
+      <aside class="spatial-panel">
+        <h2>What the stack shows</h2>
+        <ul>
+          <li>The mainplate is the floor. Every arbor turns in a jewel set into it.</li>
+          <li>Wheels and pinions are stacked on their arbors, not laid out beside each other.</li>
+          <li>Bridges drop over the wheels to hold each pivot, then the dial covers everything.</li>
+          <li>
+            When the layers are pulled apart you can see that the train and the dial share centres.
+          </li>
+        </ul>
+        <p class="spatial-note">
+          This is an educational 2.5D construction: it preserves layer order and pivot alignment,
+          not real heights or manufacturing dimensions.
+        </p>
+        <p class="spatial-note">
+          <a href="/prototypes/">All development prototypes</a>
+        </p>
+      </aside>
+    </main>
+
+    <script type="module" src="/src/prototypes/spatial/main.ts"></script>
+  </body>
+</html>

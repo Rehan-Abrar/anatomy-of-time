@@ -26,6 +26,7 @@ export default defineConfig(({ command }) => ({
         notebook: page('./prototypes/notebook/index.html'),
         museum: page('./prototypes/museum/index.html'),
         playground: page('./prototypes/playground/index.html'),
+        spatial: page('./prototypes/spatial/index.html'),
       },
     },
   },
