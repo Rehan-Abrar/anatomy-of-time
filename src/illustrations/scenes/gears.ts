@@ -18,7 +18,7 @@ export function gearPlaygroundMarkup(drivenTeeth: number, driverAngleDeg = 0): s
   const drivenY = GEAR_DRIVER_CENTRE.y;
   const drivenAngle = -driverAngleDeg / ratio;
   return `
-<svg class="hw hw--gears" viewBox="55 70 510 322" role="img"
+<svg class="hw hw--gears" viewBox="55 70 510 322" role="group"
   aria-label="A 40-tooth driver wheel meshing with a driven wheel">
   <rect x="58" y="74" width="504" height="314" rx="18" class="gear-panel-bg" />
   <g id="gear-driver" transform="translate(${GEAR_DRIVER_CENTRE.x} ${GEAR_DRIVER_CENTRE.y}) rotate(${f(driverAngleDeg)})" tabindex="0" role="button" aria-label="Driver wheel, 40 teeth. Drag or use left and right arrows to turn.">

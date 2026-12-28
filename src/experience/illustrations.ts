@@ -119,7 +119,8 @@ function label(
 
 export function windingSceneMarkup(): string {
   return `
-<svg class="hw hw--winding" viewBox="0 0 640 470" role="img" aria-labelledby="winding-title winding-desc">
+<svg class="hw hw--winding" viewBox="0 0 640 470" role="group"
+  aria-labelledby="winding-title" aria-describedby="winding-desc">
   <title id="winding-title">The barrel and mainspring</title>
   <desc id="winding-desc">A cutaway drawing of the barrel drum with the mainspring coiled inside. A ratchet wheel and click let the arbor turn one way. A crown at the right can be dragged in a circle to wind the spring.</desc>
 
@@ -218,7 +219,8 @@ export function unregulatedSceneMarkup(): string {
 
 export function catchSceneMarkup(): string {
   return `
-<svg class="hw hw--catch" viewBox="0 0 640 420" role="img" aria-labelledby="catch-title catch-desc">
+<svg class="hw hw--catch" viewBox="0 0 640 420" role="group"
+  aria-labelledby="catch-title" aria-describedby="catch-desc">
   <title id="catch-title">The catch and the escape wheel</title>
   <desc id="catch-desc">A 15-tooth escape wheel held by a two-stone pallet fork. Lifting the catch lets the wheel advance one half step before the fork locks it again.</desc>
 
@@ -266,7 +268,8 @@ export function catchSceneMarkup(): string {
 
 export function balanceSceneMarkup(): string {
   return `
-<svg class="hw hw--balance" viewBox="0 0 540 440" role="img" aria-labelledby="balance-title balance-desc">
+<svg class="hw hw--balance" viewBox="0 0 540 440" role="group"
+  aria-labelledby="balance-title" aria-describedby="balance-desc">
   <title id="balance-title">The balance wheel and hairspring</title>
   <desc id="balance-desc">A large balance wheel with a coiled hairspring at its centre. Each swing of the wheel lets the escape wheel step once.</desc>
 

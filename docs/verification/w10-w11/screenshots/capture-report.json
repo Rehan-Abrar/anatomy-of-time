@@ -1,0 +1,135 @@
+{
+  "capturedAt": "2026-12-28T01:43:50.951Z",
+  "base": "http://localhost:4180/anatomy-of-time/",
+  "errors": [],
+  "viewports": [
+    {
+      "viewport": "1920x1080",
+      "tag": "wide",
+      "touch": false,
+      "horizontalOverflow": 0,
+      "smallTargets": [],
+      "clippedText": []
+    },
+    {
+      "viewport": "1440x900",
+      "tag": "desktop",
+      "touch": false,
+      "horizontalOverflow": 0,
+      "smallTargets": [],
+      "clippedText": []
+    },
+    {
+      "viewport": "1280x800",
+      "tag": "laptop",
+      "touch": false,
+      "horizontalOverflow": 0,
+      "smallTargets": [],
+      "clippedText": []
+    },
+    {
+      "viewport": "768x1024",
+      "tag": "tablet",
+      "touch": false,
+      "horizontalOverflow": 0,
+      "smallTargets": [],
+      "clippedText": []
+    },
+    {
+      "viewport": "390x844",
+      "tag": "mobile",
+      "touch": true,
+      "horizontalOverflow": 0,
+      "smallTargets": [
+        {
+          "el": "g#ws-coupling",
+          "w": 21,
+          "h": 21
+        },
+        {
+          "el": "g#ws-weight-a",
+          "w": 18,
+          "h": 18
+        },
+        {
+          "el": "g#ws-weight-b",
+          "w": 18,
+          "h": 18
+        }
+      ],
+      "clippedText": []
+    },
+    {
+      "viewport": "360x780",
+      "tag": "narrow",
+      "touch": true,
+      "horizontalOverflow": 0,
+      "smallTargets": [
+        {
+          "el": "g#catch-lever",
+          "w": 25,
+          "h": 22
+        },
+        {
+          "el": "g#ws-coupling",
+          "w": 19,
+          "h": 19
+        },
+        {
+          "el": "g#ws-weight-a",
+          "w": 16,
+          "h": 16
+        },
+        {
+          "el": "g#ws-weight-b",
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "clippedText": []
+    },
+    {
+      "viewport": "320x640",
+      "tag": "tiny",
+      "touch": true,
+      "horizontalOverflow": 0,
+      "smallTargets": [
+        {
+          "el": "g#catch-lever",
+          "w": 21,
+          "h": 19
+        },
+        {
+          "el": "g#balance-weight-a",
+          "w": 23,
+          "h": 23
+        },
+        {
+          "el": "g#balance-weight-b",
+          "w": 23,
+          "h": 23
+        },
+        {
+          "el": "g#ws-coupling",
+          "w": 17,
+          "h": 17
+        },
+        {
+          "el": "g#ws-weight-a",
+          "w": 14,
+          "h": 14
+        },
+        {
+          "el": "g#ws-weight-b",
+          "w": 14,
+          "h": 14
+        }
+      ],
+      "clippedText": []
+    }
+  ],
+  "zoom200": {
+    "cssViewport": "720x450 @2x",
+    "horizontalOverflow": 0
+  }
+}

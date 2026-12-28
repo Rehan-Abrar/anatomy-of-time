@@ -260,10 +260,14 @@ export interface DriftCopy {
   nominal: boolean;
 }
 
-/** Plain-language projection of a frequency error, for visitor-facing copy. */
+/**
+ * Plain-language projection of a frequency error, for visitor-facing copy.
+ * The "keeps time" band is the same tolerance the repair is judged against, so
+ * the wording can never promise more accuracy than the challenge accepts.
+ */
 export function describeDrift(frequencyHz: number): DriftCopy {
   const error = projectedDailyError(frequencyHz);
-  if (Math.abs(error) <= 90)
+  if (Math.abs(error) <= RHYTHM_TOLERANCE * 86400)
     return { text: 'Keeps time to within a minute or two a day.', nominal: true };
   const direction = error > 0 ? 'gain' : 'lose';
   const seconds = Math.abs(error);

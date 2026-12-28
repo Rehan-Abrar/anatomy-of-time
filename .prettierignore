@@ -8,3 +8,7 @@ assets
 # Supplied research (copied verbatim; do not reformat)
 docs/research/horology
 reference-data
+# Generated machine-readable verification evidence (written by tools/w10-*.mjs)
+docs/verification/w10-w11/performance.json
+docs/verification/w10-w11/screenshots/capture-report.json
+docs/verification/w10-w11/logs

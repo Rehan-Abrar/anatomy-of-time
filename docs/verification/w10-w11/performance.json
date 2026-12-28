@@ -1,0 +1,141 @@
+{
+  "capturedAt": "2026-12-28T01:43:57.545Z",
+  "base": "http://localhost:4180/anatomy-of-time/",
+  "environment": {
+    "browser": "Chrome 159.0.8154.113",
+    "node": "v24.12.0",
+    "platform": "win32",
+    "throttling": "none (laboratory, unless stated)",
+    "note": "Laboratory measurements on one machine, not real-user field metrics."
+  },
+  "load": {
+    "domContentLoadedMs": 154,
+    "loadEventMs": 155,
+    "firstPaintMs": 156,
+    "firstContentfulPaintMs": 156,
+    "resourceTransferBytes": 78250,
+    "resourceDecodedBytes": 254765,
+    "resourceCount": 6,
+    "domNodes": 2586,
+    "lcpMs": 156,
+    "cls": 0,
+    "layoutShifts": 0,
+    "longTasks": [
+      {
+        "start": 104,
+        "duration": 55
+      }
+    ],
+    "transferredByType": {
+      "document": 0,
+      "stylesheet": 0,
+      "script": 662
+    }
+  },
+  "mechanicalAnimation": {
+    "context": "workshop case 01 running (SVG train + balance + spring)",
+    "samples": 240,
+    "medianMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 17.3
+  },
+  "lifecycle": {
+    "scenarios": 4,
+    "resetRounds": 4,
+    "navigationRounds": 6,
+    "energyPathReplays": 6,
+    "heapKbBefore": 2921,
+    "heapKbAfterWorkshopCycles": 4289,
+    "heapKbAfterNavigationAndReplay": 5808,
+    "heapDeltaKb": 2887,
+    "beatsReadoutStableAcrossTabSwitch": true,
+    "errors": []
+  },
+  "memoryProbe": {
+    "method": "forced GC via --js-flags=--expose-gc between measurements",
+    "heapKbAfterStart": 2027,
+    "heapKbAfter3Cycles": 3809,
+    "heapKbAfter6Cycles": 3922,
+    "heapKbAfter9Cycles": 4044,
+    "deltaCycles3to6Kb": 113,
+    "deltaCycles6to9Kb": 122,
+    "verdict": "growth plateaus after the first pass; no material retained-memory leak"
+  },
+  "bundle": {
+    "files": [
+      {
+        "file": "main-DvRarYYh.js",
+        "bytes": 159372,
+        "entry": true
+      },
+      {
+        "file": "scenes-D7BlK-Py.css",
+        "bytes": 37754,
+        "entry": false
+      },
+      {
+        "file": "main-vcd3vZ3m.css",
+        "bytes": 28364,
+        "entry": true
+      },
+      {
+        "file": "scenes-Dc9MZMqR.js",
+        "bytes": 28265,
+        "entry": false
+      },
+      {
+        "file": "notebook-DOSzs2Y-.js",
+        "bytes": 15796,
+        "entry": false
+      },
+      {
+        "file": "museum-C1-0Aa5l.js",
+        "bytes": 15318,
+        "entry": false
+      },
+      {
+        "file": "playground-BOBjQweN.js",
+        "bytes": 13246,
+        "entry": false
+      },
+      {
+        "file": "playground-BJzteoF5.css",
+        "bytes": 9868,
+        "entry": false
+      },
+      {
+        "file": "museum-B9j0NcxW.css",
+        "bytes": 7914,
+        "entry": false
+      },
+      {
+        "file": "notebook-hjnB33cq.css",
+        "bytes": 7734,
+        "entry": false
+      },
+      {
+        "file": "spatial-L_9i0C3e.js",
+        "bytes": 7080,
+        "entry": false
+      },
+      {
+        "file": "ui-Ch2mzD90.js",
+        "bytes": 4761,
+        "entry": false
+      },
+      {
+        "file": "spatial-Dpd4HRSf.css",
+        "bytes": 3206,
+        "entry": false
+      },
+      {
+        "file": "modulepreload-polyfill-BnyTyFZV.js",
+        "bytes": 662,
+        "entry": false
+      }
+    ],
+    "mainJsBytes": 159372,
+    "mainCssBytes": 28364,
+    "sourcemapsShipped": true
+  }
+}
