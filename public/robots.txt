@@ -1,0 +1,7 @@
+# Anatomy of Time — an open-source interactive explanation of mechanical timekeeping.
+# This site is published as a GitHub Pages project subpath:
+#   https://rehan-abrar.github.io/anatomy-of-time/
+# Crawlers normally read robots.txt from the origin root, so this file documents
+# intent for the project path only. It does not govern rehan-abrar.github.io.
+User-agent: *
+Allow: /

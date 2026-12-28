@@ -1,20 +1,31 @@
 # The Anatomy of Time
 
-An interactive exploration of mechanical timekeeping, from stored energy to regulated motion.
+An interactive watchmaker's workshop that answers one question: why doesn't a fully wound
+mechanical watch release all its energy at once?
 
-**Central question:** Why doesn't a fully wound mechanical watch release all its energy
-immediately?
+**Live site:** https://rehan-abrar.github.io/anatomy-of-time/
 
-The visitor investigates a stopped mechanical watch in a watchmaker's workshop, learns how the
-mainspring, gear train, escapement, balance wheel and hairspring cooperate to measure time, and
-eventually makes the watch work.
+![The Anatomy of Time, Mechanical Playground version](docs/media/playground.png)
 
-> Status: **W00 foundation**. The current page is a neutral technical smoke test, not the finished
-> experience.
+## What you can do
+
+- Wind a watch by dragging its crown, and hear the ratchet click tooth by tooth.
+- Release a bare spring beside a regulated movement and watch the same charge go two very
+  different ways.
+- Turn a gear train by hand, including the compound pinions that step the speed up.
+- Lift the pallet fork and watch the escape wheel move exactly one tooth.
+- Twist a balance wheel, change its hairspring stiffness and see the rhythm drift.
+- Take the watch apart into four layers, tilt the stack, and see where each part lives.
+- Repair four stopped watches in the workshop, then watch the finished movement run.
+
+Built as a deterministic simulation in `src/simulation/` with a separate presentation layer
+(Three.js, SVG, GSAP, Web Audio). The numbers come from the reference calibre derived from the
+ETA/Unitas 6498-1, documented in `docs/research/horology/` and
+`docs/architecture/mechanical-model-specification.md`.
 
 ## Development
 
-Requires Node.js 22+ (tested on 24.12.0).
+Requires Node.js 22+.
 
 ```bash
 npm install
@@ -23,27 +34,18 @@ npm run build      # typecheck + production build (base /anatomy-of-time/)
 npm run preview    # http://localhost:4180
 npm run typecheck
 npm run test       # unit tests (Vitest)
-npm run test:e2e   # browser tests (Playwright; uses installed Chrome)
+npm run test:e2e   # browser tests (Playwright, uses installed Chrome)
 npm run lint
 npm run format:check
 ```
 
-Dev server port **5180** is used because 5173 is reserved on shared machines.
+## How this was built
 
-## Documentation
-
-- [`AGENTS.md`](./AGENTS.md) — primary entry point for coding agents
-- [`PRODUCT.md`](./PRODUCT.md) — experience concept and chapters
-- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — stack and module boundaries
-- [`DESIGN.md`](./DESIGN.md) — provisional art direction (final identity chosen in W02)
-- [`docs/`](./docs/) — research, skills, decisions, work packages, provenance, verification
-
-## Deployment
-
-GitHub Pages at https://rehan-abrar.github.io/anatomy-of-time/ via
-`.github/workflows/deploy.yml`. To enable, the repository owner must set
-**Settings → Pages → Source: GitHub Actions**.
+Work packages W00 to W11 are documented in `docs/work-packages/`, with verification evidence
+in `docs/verification/`. The final visual direction, Mechanical Playground, lives in
+`src/experience/playground.css` and its layers on top of the documented engineering base. The
+previous editorial version is preserved on the branch `backup/original-notebook-v1`.
 
 ## Licence
 
-MIT — see [`LICENSE`](./LICENSE).
+MIT. See `LICENSE`.
