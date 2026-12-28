@@ -19,8 +19,8 @@
 | 9. Performance and lifecycle measurement | done |
 | 10. Production-build / static-hosting verification | done |
 | 11. Dependency, licence and provenance review | done |
-| 12. Findings register and completion report | in progress |
-| 13. Final full-suite run and push | pending |
+| 12. Findings register and completion report | done |
+| 13. Final full-suite run and push | done |
 
 ## Baseline results (before any change)
 
@@ -45,10 +45,14 @@
 | 8 | New verification tooling | `tools/w10-shots.mjs`, `tools/w10-perf.mjs`, `tools/w10-a11y-tree.mjs`, `playwright.cross-browser.config.ts` |
 | 9 | Attribution table updated for the two new dev-only dependencies | `docs/provenance/third-party-attributions.md` |
 
-## Latest results
+## Latest results (final, after the last material change)
 
+- `npm run typecheck` — pass
+- `npm run lint` — pass
+- `npm run format:check` — pass
+- `npm run build` — pass, 296 ms
 - Unit tests: 84/84 passed (73 baseline + 11 new)
-- Browser tests: see `docs/verification/w10-w11/logs/e2e-final.log`
+- Browser tests: 77/77 passed in 2.4 min (`logs/e2e-final.log`)
 - axe-core: 0 violations across 14 representative states
 - Cross-browser: 9/9 passed on Chromium, Firefox and WebKit against the production preview
 - Responsive: 0 horizontal overflow at 1920/1440/1280/768/390/360/320 and at 200 % zoom
@@ -59,7 +63,15 @@
 - No real-device mobile testing; no real screen-reader software; no genuine teenage user testing.
 - SVG drag handles fall below 24 px at ≤390 px width; equivalent full-size buttons exist.
 
+## Delivery
+
+- Commits: `a000805` (fix), `e48a580` (test harness), `ea2d12a` (evidence)
+- Draft PR: https://github.com/Rehan-Abrar/anatomy-of-time/pull/10 — targets
+  `phase/w08-w09-final-polish`, not merged
+- Working tree: clean apart from the owner's pre-existing untracked ZIP archives and the
+  pre-existing modified W02/W05 screenshots, both preserved untouched
+
 ## Next action
 
-Write the findings register and completion report, run the final full suite, commit, push and
-open the stacked draft PR against `phase/w08-w09-final-polish`.
+None in this package. W12 handles stacked PR integration, the release branch, GitHub Pages,
+public deployment, README and release tagging. W12 was not started.
