@@ -127,3 +127,23 @@
   1920/1440/1280/768/390; 60.1–60.2 fps in the workshop and the finale.
 - Evidence in `docs/verification/w07/`; checkpoint in `docs/work-packages/w07-progress.md`.
 - W08 not started.
+
+## W08–W09 — Final integration, polish and independent audit
+
+- Branch `phase/w08-w09-final-polish` from `phase/w07-repair-workshop` (`3e4aa1c`).
+- Closed the mandatory W07 findings: corrected the workshop heading; replaced "half a tooth"
+  with "half the distance from one tooth to the next"; rebuilt the finale on the W04
+  assembled-movement illustration library with a new complete-movement framing; aligned the
+  calibration tolerance with the "minute or two a day" feedback; added repaired titles and
+  labels; fixed the friction wording; improved mobile nav and workshop layout.
+- Full editorial pass across visitor-facing copy (jargon reduced, true escapement causality and
+  mechanical claims preserved); recorded in `docs/verification/w08-w09/editorial-audit.md`.
+- Independent anti-slop review completed; high findings (finale label contrast and fine-print
+  size) fixed, medium findings (escape-wheel preview disc, empty-spring button style) fixed.
+- Render work for the workshop and finale is gated to sections near the viewport; deep links
+  realign after illustration injection; browser tests made state-based with a 90 s timeout for
+  the simulated workshop.
+- Verification: typecheck, lint, format, 73 unit tests, 63 browser tests, build and six-viewport
+  capture pass; 0 console errors and 0 horizontal overflow; 88 screenshots plus report.
+- Evidence and before/after comparisons in `docs/verification/w08-w09/`.
+- W10–W11 not started.

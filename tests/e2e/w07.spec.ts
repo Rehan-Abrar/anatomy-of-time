@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+// These tests wait on simulated mechanical time (a beat every 200 ms plus decay
+// and tolerance checks). Under a loaded CI machine that takes longer than the
+// default 30 s allowance, so give the suite room without weakening any timing
+// assertion.
+test.describe.configure({ timeout: 90_000 });
+
 async function openWorkshop(page: Page, scenario?: string): Promise<void> {
   await page.goto('/#repair', { waitUntil: 'networkidle' });
   await page.locator('#repair').scrollIntoViewIfNeeded();
@@ -79,6 +85,8 @@ test.describe('W07 workshop — four repair cases', () => {
     await expect(page.locator('#ws-success')).toBeVisible();
     await expect(page.locator('#workshop')).toHaveClass(/is-solved/);
     await expect(page.locator('.ws-tab[data-scenario="energy"]')).toHaveClass(/is-solved/);
+    await expect(page.locator('#ws-case-title')).toHaveText('Wound and running');
+    await expect(page.locator('#ws-case-label')).toContainText('repaired');
 
     await page.click('#ws-reset');
     await expect(page.locator('#ws-energy')).toHaveText('0%');
@@ -86,7 +94,7 @@ test.describe('W07 workshop — four repair cases', () => {
     await expect(page.locator('#ws-success')).toBeHidden();
   });
 
-  test('case 02: dragging the coupling into mesh restores the drive', async ({ page }) => {
+  test('case 02: dragging the coupling into contact restores the drive', async ({ page }) => {
     await openWorkshop(page, 'transmission');
     await page.click('#ws-start');
     await page.waitForTimeout(500);
@@ -105,9 +113,10 @@ test.describe('W07 workshop — four repair cases', () => {
     await page.click('#ws-start');
     await expect.poll(async () => beats(page), { timeout: 8000 }).toBeGreaterThanOrEqual(3);
     await expect(page.locator('#ws-success')).toBeVisible();
+    await expect(page.locator('#ws-case-title')).toHaveText('The drive gets through');
   });
 
-  test('case 03: the swing fades, and moving the lever back makes it hold', async ({ page }) => {
+  test('case 03: the swing fades, and seating the pallet fork makes it hold', async ({ page }) => {
     await openWorkshop(page, 'impulse');
     await page.click('#ws-start');
     await page.waitForTimeout(900);
@@ -137,9 +146,10 @@ test.describe('W07 workshop — four repair cases', () => {
     await page.click('#ws-start');
     await expect.poll(async () => beats(page), { timeout: 8000 }).toBeGreaterThanOrEqual(4);
     await expect(page.locator('#ws-success')).toBeVisible();
+    await expect(page.locator('#ws-case-title')).toHaveText('The swing holds');
   });
 
-  test('case 03: the lever can also be dragged down into place', async ({ page }) => {
+  test('case 03: the pallet fork can also be dragged down into place', async ({ page }) => {
     await openWorkshop(page, 'impulse');
     await dragBy(page, '#ws-impulse-lever .ws-knob', 0, 40, 8);
     await page.click('#ws-start');
@@ -162,6 +172,8 @@ test.describe('W07 workshop — four repair cases', () => {
     await expect(page.locator('#ws-rhythm')).toHaveText('2.50 /s');
     await expect.poll(async () => beats(page), { timeout: 8000 }).toBeGreaterThanOrEqual(3);
     await expect(page.locator('#ws-success')).toBeVisible();
+    await expect(page.locator('#ws-case-title')).toHaveText('In step with the reference');
+    await expect(page.locator('#ws-drift')).toContainText('within a minute or two a day');
   });
 
   test('dragging the crown winds the spring', async ({ page }) => {

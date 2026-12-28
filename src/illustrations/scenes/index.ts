@@ -83,7 +83,7 @@ export function heroWatchMarkup(): string {
 <svg class="hero-watch__svg" id="hero-watch" viewBox="0 0 440 440" role="img"
   aria-labelledby="hero-watch-title hero-watch-desc">
   <title id="hero-watch-title">A mechanical wristwatch</title>
-  <desc id="hero-watch-desc">A steel watch with a cream dial, hour, minute and small-seconds hands, and a crown on the right. Open the watch to see the mainspring, gears, escapement and balance inside.</desc>
+  <desc id="hero-watch-desc">A steel watch with a cream dial, hour, minute and small seconds hands, and a crown on the right. Open the watch to see the mainspring, gears, escapement and balance inside.</desc>
 
   <!-- case and lugs -->
   <g class="hero-watch__case">
@@ -333,7 +333,7 @@ export function catchSceneMarkup(): string {
   return `
 <svg class="hw hw--catch" viewBox="0 0 760 480" role="img" aria-labelledby="catch-title catch-desc">
   <title id="catch-title">The catch and the escape wheel</title>
-  <desc id="catch-desc">A 15-tooth escape wheel held by a two-stone pallet fork. Each lift of the catch moves the wheel one step of 12 degrees, half a tooth's spacing on average, then the fork locks it again.</desc>
+  <desc id="catch-desc">A 15-tooth escape wheel held by a two-stone pallet fork. Each lift of the catch moves the wheel one step of 12 degrees, half the distance from one tooth to the next on average, then the fork locks it again.</desc>
 
   <path d="M 52 92 Q 292 40 616 84 L 660 122 Q 346 94 76 152 Z" class="hw-bridge" />
   ${screwMarkup(82, 118, 7, 20)}

@@ -355,7 +355,7 @@
           <aside class="gear-panel">
             <div class="predict" id="gear-predict">
               <p class="panel-label">Guess first</p>
-              <p class="predict__q">Which way will the small wheel turn?</p>
+              <p class="predict__q">Which way will the driven wheel turn?</p>
               <div class="button-row">
                 <button class="chip" id="predict-same" data-predict="same" type="button">
                   The same way
@@ -368,12 +368,12 @@
             </div>
             <p class="panel-label">What changed?</p>
             <p id="gear-note" aria-live="polite">
-              The small wheel turns four times for every one turn of the driver, in the opposite
+              The driven wheel turns four times for every one turn of the driver, in the opposite
               direction.
             </p>
             <p class="fine-note" id="gear-ratio-note">
               Tooth count decides the ratio: 40 ÷ 10 = 4. The gap between teeth stays the same, so
-              the wheels always mesh properly.
+              the wheels always turn smoothly together.
             </p>
             <div class="compound-block">
               <h3>One shaft, two jobs</h3>
@@ -458,7 +458,8 @@
               <p class="panel-label">Steps taken</p>
               <p class="counter-number" id="catch-steps">0</p>
               <p class="counter-sub">
-                Each lift moves the wheel 12° on average — half a tooth's spacing.
+                Each lift moves the wheel 12° on average — half the distance from one tooth to the
+                next.
               </p>
             </div>
 
@@ -608,8 +609,8 @@
           <h3 id="springpair-heading">Two springs. Two different jobs.</h3>
           <p>
             A watch uses both of these, and they are not interchangeable. One holds the energy. The
-            other sets the pace. The hairspring never stores or creates energy — the balance only
-            swings because the escape wheel keeps pushing it.
+            other sets the pace. The hairspring only gives back what the swing lends it; the balance
+            keeps going because the escape wheel pushes it on every beat.
           </p>
           <div id="springpair-art"></div>
         </div>
@@ -686,9 +687,9 @@
               <button class="btn btn--ghost" id="exp-restore" type="button">Restore normal</button>
             </div>
             <p class="status-line" id="exp-status" aria-live="polite">
-              The oscillation is steady at the normal rhythm.
+              The balance is stopped. Press restart to set it going.
             </p>
-            <button class="btn btn--ghost btn--small is-hidden" id="exp-wind" type="button">
+            <button class="btn btn--motion btn--small is-hidden" id="exp-wind" type="button">
               Give the spring some energy
             </button>
             <p class="fine-note">
@@ -799,7 +800,7 @@
               Bridges on
             </button>
             <p class="watch-view-note" id="watch-view-note">
-              The dial sits over the movement. Pick a view, or click a part, to look closer.
+              The dial sits over the movement. Pick a view, or select a part, to look closer.
             </p>
           </div>
           <div class="part-picker" role="group" aria-label="Inspect a watch part">
@@ -891,12 +892,10 @@
       >
         <div class="beat__head">
           <p class="beat__num">08 · The watchmaker's workshop</p>
-          <h2 id="repair-title">
-            Four watches on the bench. Each one has stopped for a different reason.
-          </h2>
+          <h2 id="repair-title">Four watches on the bench. None of them works quite right.</h2>
           <p class="beat__intro">
-            A running watch needs three things: stored energy, a clear path to the escapement, and a
-            balance that keeps the right rhythm. In each case below, one of them has gone wrong.
+            A running watch needs stored energy, a clear path to the escapement, and a balance that
+            keeps its swing at the right rhythm. In each case below, one of those has gone wrong.
             Read the symptoms, look at the movement, and put it right.
           </p>
         </div>
@@ -989,7 +988,7 @@
               <button class="btn btn--energy" id="ws-wind-turn" type="button">Wind a turn</button>
               <button class="btn btn--motion" id="ws-start" type="button">Start the balance</button>
               <button class="btn btn--ghost" id="ws-connect" type="button" hidden>
-                Slide the coupling into mesh
+                Slide the coupling until it touches
               </button>
               <button class="btn btn--impulse" id="ws-restore-impulse" type="button" hidden>
                 Restore the push
@@ -1045,14 +1044,20 @@
         <!-- THE FINALE -->
         <div class="finale" id="finale" aria-labelledby="finale-title" data-part="hands">
           <p class="eyebrow">The finished watch</p>
-          <h2 id="finale-title">The watch is running. This is what you are looking at.</h2>
+          <h2 id="finale-title">Every part you have met, working in one watch.</h2>
+          <p class="finale__intro">
+            The cases on the bench each had one thing out of place. This is a complete movement with
+            every part in place, so you can watch the spring, the train, the escapement and the
+            balance work together.
+          </p>
 
           <div class="finale__grid">
             <div class="finale__stage">
               <div id="finale-art"></div>
               <p class="fine-note fine-note--light finale__fine">
-                An idealised teaching movement: it ignores friction, wear and oil, so its running is
-                a model, not a promise about a real watch.
+                An idealised teaching movement with a simplified model of energy loss. Real watches
+                also face lubrication, wear and temperature, so treat this running as a model, not a
+                promise about a real watch.
               </p>
             </div>
 
@@ -1111,8 +1116,7 @@
 
               <p class="finale__closing">
                 A spring stores the energy. A balance sets the rhythm. An escapement lets it out one
-                step at a time. The hands count the steps — and that is how a trapped spring becomes
-                a way of keeping time.
+                step at a time, and the hands count the steps.
               </p>
 
               <div class="button-row">

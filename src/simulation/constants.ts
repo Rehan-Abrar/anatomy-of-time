@@ -13,7 +13,7 @@ export const NOMINAL = {
   beatsPerHour: 18000,
   /** Escape wheel has 15 teeth; each tooth pitch is 24 degrees (two beats). */
   escapeTeeth: 15,
-  /** Net escape-wheel advance per completed beat (half a tooth pitch), degrees. */
+  /** Net escape-wheel advance per completed beat (half the 24° tooth pitch), degrees. */
   escapeDegPerBeat: 12,
   /** Beats for one full escape-wheel revolution (15 teeth * 2). */
   beatsPerEscapeRev: 30,

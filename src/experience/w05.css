@@ -620,7 +620,11 @@
     order: 3;
     width: 100%;
     overflow-x: auto;
-    padding: 6px 0 2px;
+    padding: 6px 28px 2px 0;
+    scroll-behavior: smooth;
+    /* Fades the right edge so visitors can see there are more chapters to scroll to. */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent 100%);
   }
   .beats-nav a {
     white-space: nowrap;

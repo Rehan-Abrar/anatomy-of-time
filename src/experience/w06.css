@@ -261,6 +261,12 @@
   fill: transparent;
   stroke: none;
 }
+.mi-preview-ring {
+  fill: var(--paper);
+  stroke: var(--hairline);
+  stroke-width: 1.5;
+}
+
 .mi-weight-block {
   fill: var(--energy);
   stroke: var(--ink);

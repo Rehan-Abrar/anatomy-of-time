@@ -23,6 +23,7 @@ import {
   trainSceneMarkup,
 } from '../illustrations/scenes/gears';
 import {
+  FINALE_LAYOUT,
   WORKSHOP_LAYOUT,
   WORKSHOP_WEIGHT_RADIUS,
   finaleSceneMarkup,
@@ -379,10 +380,10 @@ function setHeroOpen(open: boolean): void {
   hero.open.textContent = open ? 'Close the case' : 'Open the watch';
   hero.caption.textContent = open
     ? 'Case open. The barrel at the top left stores the energy; the balance at the lower right keeps the beat.'
-    : 'Closed watch. The dial covers the mechanism.';
+    : "Closed watch. The dial shows the time; the small dial at six o'clock counts seconds.";
   hero.hint.textContent = open
-    ? 'The crown winds the spring. The hands only move when the watch runs.'
-    : 'A real watch is in front of you. Open it, or turn the crown.';
+    ? 'Wind with the crown. The hands only move when the watch runs.'
+    : 'Open the case to look inside, or turn the crown to wind the spring.';
 }
 
 hero.open.addEventListener('click', () => setHeroOpen(!heroOpen));
@@ -699,7 +700,7 @@ function liftCatch(): void {
     setText(catchUI.steps, String(catchSteps));
     catchUI.status.textContent =
       catchSteps === 1
-        ? "One step forward — half a tooth's spacing on average — then the fork caught the next tooth."
+        ? 'One step forward — half the distance from one tooth to the next — then the fork caught the next tooth.'
         : 'Another step. The fork locks the wheel again between lifts.';
     audio.wind();
     playCatchSequence();
@@ -994,7 +995,7 @@ function stepWatchBeats(count: number): void {
   watchUI.status.textContent =
     count === 1
       ? 'One beat. The escape wheel steps 12° and the small seconds hand moves a fifth of a second.'
-      : `${moved} beats — one whole second on the small dial. The reference clock only counts while the watch runs.`;
+      : `${moved} beat${moved === 1 ? '' : 's'} — one fifth of a second each on the small dial. The reference clock only counts while the watch runs.`;
 }
 
 watchStep.one.addEventListener('click', () => stepWatchBeats(1));
@@ -1042,7 +1043,7 @@ const WATCH_VIEWS: Record<string, { viewBox: string; note: string }> = {
   },
   movement: {
     viewBox: '560 70 450 480',
-    note: 'Wheels and pinions sit on the same arbor, stacked at different heights.',
+    note: 'Wheels and their small pinions sit on the same shaft, stacked at different heights.',
   },
   energy: {
     viewBox: '560 70 450 480',
@@ -1050,7 +1051,7 @@ const WATCH_VIEWS: Record<string, { viewBox: string; note: string }> = {
   },
   escapement: {
     viewBox: '790 155 310 300',
-    note: 'The escape wheel steps 12° on average per beat while the balance pushes the fork back and forth.',
+    note: 'The escape wheel steps 12° on average per beat and pushes the pallet fork, which gives the balance a small push.',
   },
   balance: {
     viewBox: '810 245 240 240',
@@ -1272,7 +1273,13 @@ function resetExperimentControls(): void {
   experiment.impulse.setAttribute('aria-checked', 'true');
   experiment.impulse.classList.add('is-on');
   engine.setFault('missingImpulse', false);
-  experiment.status.textContent = 'The oscillation is steady at the normal rhythm.';
+  const snap = engine.snapshot();
+  experiment.status.textContent =
+    snap.budget <= 0
+      ? 'The spring is empty. Wind the watch, then restart the oscillation.'
+      : snap.oscillator.amplitude > 0.01
+        ? 'The oscillation is steady at the normal rhythm.'
+        : 'The balance is stopped. Press restart to set it going.';
 }
 
 experiment.stiffness.addEventListener('input', readExperimentInputs);
@@ -1300,7 +1307,9 @@ function restoreReferenceRhythm(): void {
     watchActive = true;
   }
   experiment.status.textContent =
-    'Back to the reference rhythm: 2.5 oscillations a second, or 5 beats a second.';
+    engine.budget > 0
+      ? 'Back to the reference rhythm: 2.5 oscillations a second, or 5 beats a second.'
+      : 'Back to the reference settings. The spring is still empty, so wind it to see the rhythm.';
 }
 
 experiment.restore.addEventListener('click', restoreReferenceRhythm);
@@ -1368,7 +1377,7 @@ function renderExperiment(snap: ReturnType<WatchEngine['snapshot']>): void {
         : counted(Math.max(1, Math.round(absDrift)), 'second');
   const driftText =
     Math.abs(drift) < 0.05
-      ? 'keeps perfect time'
+      ? 'no measurable drift'
       : drift > 0
         ? `gains about ${magnitude} a day`
         : `loses about ${magnitude} a day`;
@@ -1376,7 +1385,7 @@ function renderExperiment(snap: ReturnType<WatchEngine['snapshot']>): void {
   setText(
     rhythmRef.note,
     Math.abs(drift) < 0.05
-      ? 'Both wheels swing in step. This watch would keep perfect time.'
+      ? 'Both wheels swing in step. The rhythm matches the reference.'
       : `Your wheel is out of step with the reference. A watch running at this rhythm would ${drift > 0 ? 'gain' : 'lose'} about ${magnitude} a day.`,
   );
   setText(experiment.amplitude, `${percentStr(snap.oscillator.amplitude)}%`);
@@ -1385,7 +1394,7 @@ function renderExperiment(snap: ReturnType<WatchEngine['snapshot']>): void {
     setText(
       experiment.status,
       snap.oscillator.amplitude < MODEL.engagementThreshold
-        ? 'The balance has stopped. Turn the pushes back on, then press restart.'
+        ? 'The balance has stopped. Turn the pushes back on to restart it.'
         : 'The oscillation is fading — no push is replacing the friction.',
     );
   }
@@ -1466,7 +1475,7 @@ function renderGears(): void {
     factor === 1
       ? 'The driven wheel is the same size, so it turns once for every turn of the driver — still in the opposite direction.'
       : `The driven wheel turns ${factor} times for every one turn of the driver, in the opposite direction.`;
-  gearEls.ratioNote.textContent = `Tooth count decides the ratio: 40 ÷ ${gearDrivenTeeth} = ${factor}. The gap between teeth stays unchanged, so the wheels mesh properly.`;
+  gearEls.ratioNote.textContent = `Tooth count decides the ratio: 40 ÷ ${gearDrivenTeeth} = ${factor}. The gap between teeth stays unchanged, so the wheels turn smoothly together.`;
 
   // Keep each wheel's own centre: the rotate() is applied on top of its translate().
   setTransform(gearEls.compoundInput(), `translate(56 116) rotate(${compoundAngle.toFixed(2)})`);
@@ -1512,7 +1521,7 @@ function settlePrediction(): void {
       'Opposite it is. Turn the driver back the other way and both wheels reverse.';
   } else {
     gearPredict.note.textContent =
-      'Have a look at the counters: the small wheel turns the other way.';
+      'Have a look at the counters: the driven wheel turns the other way.';
   }
 }
 
@@ -1529,7 +1538,7 @@ for (const [btn, value] of [
     }
     gearPredict.note.textContent = gearTurnedOnce
       ? 'Turn it again and check.'
-      : 'Now turn the driver and see what the small wheel does.';
+      : 'Now turn the driver and see what the driven wheel does.';
   });
 }
 
@@ -1554,7 +1563,7 @@ gearEls.compoundTurn.addEventListener('click', () => {
   compoundAngle += 30;
   renderGears();
   gearEls.compoundReadout.textContent =
-    'Each mesh reverses direction. Two meshes cancel that out, so the output follows the input twelve times faster.';
+    'Each pair of touching wheels reverses direction. Two pairs cancel that out, so the output follows the input twelve times faster.';
 });
 gearEls.compoundReset.addEventListener('click', () => {
   compoundAngle = 0;
@@ -1623,7 +1632,9 @@ function renderTrain(): void {
       'Nothing revealed yet. The barrel turns once every few hours.';
     gearEls.trainNext.textContent = 'Reveal the first pair';
   } else {
-    gearEls.trainStatus.textContent = `The ${TRAIN_NAMES[trainStep - 1]} pair is shown. Turned together, the train is now ${TRAIN_RATIOS[trainStep - 1]?.toFixed(2)} times faster at this point.`;
+    const ratio = TRAIN_RATIOS[trainStep - 1] ?? 1;
+    const ratioLabel = ratio.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    gearEls.trainStatus.textContent = `The ${TRAIN_NAMES[trainStep - 1]} pair is shown. Turned together, the train is now ${ratioLabel} times faster at this point.`;
     gearEls.trainNext.textContent =
       trainStep >= 4 ? 'All four pairs revealed' : 'Reveal the next pair';
   }
@@ -1643,6 +1654,8 @@ gearEls.trainReset.addEventListener('click', () => {
 interface ScenarioCopy {
   label: string;
   title: string;
+  /** Heading shown once the fault is fixed, so a running watch is not still labelled as dead. */
+  solvedTitle: string;
   brief: string;
   hints: [string, string, string];
   successTitle: string;
@@ -1653,6 +1666,7 @@ const SCENARIO_COPY: Record<ScenarioId, ScenarioCopy> = {
   energy: {
     label: 'Case 01 · Out of energy',
     title: 'Stopped dead',
+    solvedTitle: 'Wound and running',
     brief:
       'The watch is silent. Before you touch anything, look at the part that normally powers it.',
     hints: [
@@ -1662,17 +1676,18 @@ const SCENARIO_COPY: Record<ScenarioId, ScenarioCopy> = {
     ],
     successTitle: 'It runs.',
     successCopy:
-      'The spring was simply empty. Wound, it drives the train, and the balance only needed a start. From then on every swing gets a small push back, so the swing keeps going on its own.',
+      'The spring was empty. Wound, it drives the train, and the balance only needed a start. From then on every swing gets a small push from the escapement, so the swing keeps going on its own.',
   },
   transmission: {
     label: 'Case 02 · Broken link',
     title: 'The drive stops short',
+    solvedTitle: 'The drive gets through',
     brief:
       'There is plenty of energy in the spring, but nothing is passing it on. Follow the turn from the barrel and find where it stops.',
     hints: [
       'The spring is wound. Trace the wheels from the barrel and see how far the movement gets.',
-      'The small coupling between the fourth wheel and the escape wheel is slid out of mesh.',
-      'Slide the coupling back into mesh, then start the balance.',
+      'The small coupling between the fourth wheel and the escape wheel is pulled out of contact.',
+      'Slide the coupling back until its teeth touch, then start the balance.',
     ],
     successTitle: 'The turn gets through.',
     successCopy:
@@ -1681,20 +1696,22 @@ const SCENARIO_COPY: Record<ScenarioId, ScenarioCopy> = {
   impulse: {
     label: 'Case 03 · Missing push',
     title: 'It swings, then dies',
+    solvedTitle: 'The swing holds',
     brief:
       'The spring is wound and the train is connected. Start the balance and watch what happens to the swing.',
     hints: [
       'The balance can swing on its own, but only for a moment. What is supposed to keep it going?',
-      'Friction takes a little out of every swing. In a working watch, the escapement gives a small push back.',
-      'The impulse lever is lifted off the escape wheel. Seat it, then start the balance again.',
+      'Friction takes a little out of every swing. In a working watch, the escapement gives the balance a small push to replace it.',
+      'The pallet fork is lifted off the escape wheel. Seat it, then start the balance again.',
     ],
     successTitle: 'The swing holds.',
     successCopy:
-      'The balance was losing a little to friction on every swing. With the lever seated, the escapement pushes it back on every beat, so the swing no longer fades.',
+      'The balance was losing a little to friction on every swing. With the pallet fork seated, the escapement pushes the balance on every beat, so the swing no longer fades.',
   },
   rhythm: {
     label: 'Case 04 · Racing the clock',
     title: 'It runs, but it will not keep time',
+    solvedTitle: 'In step with the reference',
     brief:
       'Nothing is broken here: the watch is running. Compare it with the reference, and look at what it would do over a day.',
     hints: [
@@ -1795,10 +1812,10 @@ function workshopStatusText(snap: ReturnType<WatchEngine['snapshot']>): string {
       return 'The balance is swinging. Each beat is feeding it a small push.';
     case 'transmission':
       if (snap.faults.disconnectedTrain) {
-        return 'The drive stops at the coupling. Something is not in mesh.';
+        return 'The drive stops at the coupling. Something is not touching.';
       }
       if (!moving && ticks === 0) {
-        return 'The coupling is in mesh now. The balance still needs a start.';
+        return 'The coupling is touching now. The balance still needs a start.';
       }
       return 'The train is turning and the beats are counting.';
     case 'impulse':
@@ -1973,23 +1990,19 @@ function resetWorkshopHint(): void {
   workshopUI.hintNote.hidden = false;
 }
 
-/** Narrow screens show a focused view of the part the case is about. */
-const WORKSHOP_MOBILE_VIEWS: Record<ScenarioId, string> = {
-  energy: '0 110 360 270',
-  transmission: '330 120 390 292',
-  impulse: '414 100 346 260',
-  rhythm: '500 30 260 195',
-};
+/**
+ * The whole plate stays in view at every width. On narrow screens the labels
+ * are scaled up in viewBox units so they still render at about 11 px on screen
+ * without cropping the mechanism into a confusing close-up.
+ */
 const WORKSHOP_FULL_VIEW = '0 0 760 470';
 
 function updateWorkshopViewport(): void {
-  const narrow = window.matchMedia('(max-width: 720px)').matches;
-  const view = narrow ? WORKSHOP_MOBILE_VIEWS[activeScenario] : WORKSHOP_FULL_VIEW;
+  const view = WORKSHOP_FULL_VIEW;
   workshopUI.svg.setAttribute('viewBox', view);
-  // Keep the labels the same size on screen however far the view is zoomed in.
-  const viewWidth = Number(view.split(' ')[2]) || 760;
+  const viewWidth = 760;
   const shownWidth = workshopUI.svg.clientWidth || 358;
-  const size = Math.min(16, Math.max(6, (11 * viewWidth) / shownWidth));
+  const size = Math.min(24, Math.max(6, (10.5 * viewWidth) / shownWidth));
   workshopUI.svg.style.setProperty('--ws-label-size', `${size.toFixed(1)}px`);
 }
 window.addEventListener('resize', updateWorkshopViewport);
@@ -1998,8 +2011,9 @@ function applyScenarioChrome(): void {
   const copy = SCENARIO_COPY[activeScenario];
   workshopUI.root.dataset.scenario = activeScenario;
   updateWorkshopViewport();
-  workshopUI.caseLabel.textContent = copy.label;
-  workshopUI.caseTitle.textContent = copy.title;
+  const solved = workshopSession.solved;
+  workshopUI.caseLabel.textContent = solved ? `${copy.label} · repaired` : copy.label;
+  workshopUI.caseTitle.textContent = solved ? copy.solvedTitle : copy.title;
   workshopUI.caseBrief.textContent = copy.brief;
 
   for (const tab of workshopUI.tabs) {
@@ -2310,8 +2324,11 @@ const finaleUI = {
   svg: q<SVGSVGElement>('#finale-svg'),
   barrel: q<SVGGElement>('#fin-barrel'),
   spring: q<SVGPathElement>('#fin-spring'),
-  wheel: q<SVGGElement>('#fin-wheel'),
+  centre: q<SVGGElement>('#fin-centre'),
+  third: q<SVGGElement>('#fin-third'),
+  fourth: q<SVGGElement>('#fin-fourth'),
   escape: q<SVGGElement>('#fin-escape'),
+  fork: q<SVGGElement>('#fin-fork'),
   balance: q<SVGGElement>('#fin-balance'),
   hairspring: q<SVGPathElement>('#fin-hairspring'),
   hour: q<SVGGElement>('#fin-hour'),
@@ -2335,7 +2352,7 @@ const FINALE_NOTES: Record<string, string> = {
   gears:
     'The wheels and pinions pass the turn along and change its speed at every pair. The barrel turns once in about seven hours, while the escape wheel turns once every six seconds.',
   escapement:
-    'The escape wheel has 15 teeth. The escapement lets it through half a tooth — 12° — on each beat, then locks it again.',
+    'The escape wheel has 15 teeth. On each beat the escapement lets the wheel move forward 12° — half the distance from one tooth to the next — and then locks it again.',
   balance:
     'The balance swings back and forth 2.5 times a second, which makes five beats a second. The hairspring pulls it back toward the middle each time.',
   hands:
@@ -2432,15 +2449,41 @@ finaleUI.setFwd.addEventListener('click', () => finaleEngine.setHands(3600));
 
 function renderFinale(): void {
   const snap = finaleEngine.snapshot();
-  setTransform(finaleUI.barrel, `rotate(${snap.gears.barrelDeg.toFixed(2)})`);
-  updateSpringPath(finaleUI.spring, snap.budget, 38, 12, 8);
-  setTransform(finaleUI.wheel, `rotate(${snap.gears.fourthDeg.toFixed(2)})`);
-  setTransform(finaleUI.escape, `rotate(${snap.gears.escapeDeg.toFixed(2)})`);
-  setTransform(finaleUI.balance, `rotate(${(snap.oscillator.displacement * 42).toFixed(2)})`);
+  const L = FINALE_LAYOUT;
+  setTransform(
+    finaleUI.barrel,
+    `translate(${L.barrel.x} ${L.barrel.y}) rotate(${snap.gears.barrelDeg.toFixed(2)})`,
+  );
+  updateSpringPath(finaleUI.spring, snap.budget, 42, 18, 10);
+  setTransform(
+    finaleUI.centre,
+    `translate(${L.centre.x} ${L.centre.y}) rotate(${snap.gears.centreDeg.toFixed(2)})`,
+  );
+  setTransform(
+    finaleUI.third,
+    `translate(${L.third.x} ${L.third.y}) rotate(${snap.gears.thirdDeg.toFixed(2)})`,
+  );
+  setTransform(
+    finaleUI.fourth,
+    `translate(${L.fourth.x} ${L.fourth.y}) rotate(${snap.gears.fourthDeg.toFixed(2)})`,
+  );
+  setTransform(
+    finaleUI.escape,
+    `translate(${L.escape.x} ${L.escape.y}) rotate(${snap.gears.escapeDeg.toFixed(2)})`,
+  );
+  setTransform(
+    finaleUI.fork,
+    `translate(${L.fork.x} ${L.fork.y}) rotate(${(snap.oscillator.displacement * 7).toFixed(2)})`,
+  );
+  setTransform(
+    finaleUI.balance,
+    `translate(${L.balance.x} ${L.balance.y}) rotate(${(snap.oscillator.displacement * 42).toFixed(2)})`,
+  );
   finaleUI.hairspring.setAttribute(
     'd',
-    spiralPath(0, 0, 5, 10, 42, 20, snap.oscillator.displacement * 1.1),
+    spiralPath(0, 0, 5.4, 12, 50, 20, snap.oscillator.displacement * 0.9),
   );
+  finaleUI.hairspring.setAttribute('transform', `translate(${L.balance.x} ${L.balance.y})`);
   setTransform(finaleUI.hour, `rotate(${snap.hands.hoursDialDeg.toFixed(2)})`);
   setTransform(finaleUI.minute, `rotate(${snap.hands.minutesDialDeg.toFixed(2)})`);
   setTransform(finaleUI.seconds, `rotate(${snap.hands.secondsDialDeg.toFixed(2)})`);
@@ -2455,7 +2498,7 @@ const PART_VIEWS: Record<string, { viewBox: string; note: string }> = {
   },
   centre: {
     viewBox: '700 190 260 240',
-    note: 'The centre wheel turns slowly and carries the minute hand through the motion works under the dial.',
+    note: 'The centre wheel turns slowly and carries the minute hand through a small set of gears under the dial.',
   },
   escape: {
     viewBox: '780 160 300 300',
@@ -2542,7 +2585,7 @@ function render(): void {
       : budget <= 0.001
         ? 'The spring is relaxed. Nothing is stored yet.'
         : budget > 0.65
-          ? 'Nearly full. The coils are packed tight around the arbor.'
+          ? 'Nearly full. The coils are packed tight around the centre shaft.'
           : 'Energy is stored. Nothing is moving yet.';
   setText(winding.status, energyStatus);
 
@@ -2597,8 +2640,10 @@ function render(): void {
   // Beat 6
   renderExperiment(snap);
   renderGears();
-  renderWorkshopFrame();
-  renderFinale();
+  // The workshop and the finale are independent engines; only draw them while
+  // their section is near the viewport.
+  if (workshopInView) renderWorkshopFrame();
+  if (finaleInView) renderFinale();
   setText(watchUI.reference, formatClock(snap.referenceTime));
 
   refreshEmptyHints(budget);
@@ -2685,14 +2730,32 @@ const navObserver = new IntersectionObserver(
       const chapter = (entry.target as HTMLElement).dataset.chapter;
       for (const link of navLinks) {
         const active = link.dataset.chapterNav === chapter;
-        if (active) link.setAttribute('aria-current', 'step');
-        else link.removeAttribute('aria-current');
+        if (active) {
+          link.setAttribute('aria-current', 'step');
+          revealNavLink(link);
+        } else {
+          link.removeAttribute('aria-current');
+        }
       }
     }
   },
   { rootMargin: '-35% 0px -55% 0px' },
 );
 chapterSections.forEach((section) => navObserver.observe(section));
+
+/** Keep the active chapter chip visible when the nav strip scrolls horizontally. */
+function revealNavLink(link: HTMLAnchorElement): void {
+  const nav = link.closest<HTMLElement>('.beats-nav');
+  if (!nav || nav.scrollWidth <= nav.clientWidth + 2) return;
+  const navRect = nav.getBoundingClientRect();
+  const linkRect = link.getBoundingClientRect();
+  const centred =
+    nav.scrollLeft + (linkRect.left - navRect.left) - (nav.clientWidth - linkRect.width) / 2;
+  const target = Math.max(0, Math.min(nav.scrollWidth - nav.clientWidth, centred));
+  if (Math.abs(target - nav.scrollLeft) > 4) {
+    nav.scrollTo({ left: target, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }
+}
 
 // Only advance the workshop and the finale while they are on (or near) screen.
 let finaleSeen = false;
@@ -2756,5 +2819,19 @@ selectScenario('energy');
 renderGears();
 renderTrain();
 renderEscStage();
+renderWorkshopFrame();
+renderFinale();
 render();
 requestAnimationFrame(frame);
+
+// The illustrations are injected after the first paint, so a deep link can
+// land short if the browser scrolled before the page reached its full height.
+// Re-align once the layout has settled.
+if (window.location.hash) {
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const target = document.querySelector(window.location.hash);
+      target?.scrollIntoView({ block: 'start' });
+    });
+  });
+}

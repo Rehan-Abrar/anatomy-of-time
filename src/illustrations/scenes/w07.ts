@@ -139,7 +139,7 @@ function couplingMarkup(): string {
     <circle cx="${x}" cy="${y}" r="34" class="ws-halo" />
     <line x1="${e.x - 12}" y1="${e.y - 14}" x2="${x}" y2="${y}" class="ws-rail" aria-hidden="true" />
     <g id="ws-coupling" transform="translate(${x} ${y})" role="button" tabindex="0"
-       aria-label="Transmission coupling. Drag it into mesh, or press the arrow keys.">
+       aria-label="Transmission coupling. Drag it until it touches, or press the arrow keys.">
       <circle r="22" class="hw-hit" />
       <path d="${wheelPath(10, 15, 10.5)}" class="mi-wheel mi-role--motion" />
       <circle r="7" class="mi-pinion-hub" />
@@ -163,7 +163,7 @@ function escapementMarkup(): string {
   <g class="ws-part ws-part--impulse" transform="translate(${l.x} ${l.y})">
     <circle r="52" class="ws-halo" />
     <g id="ws-impulse-lever" class="ws-lever" transform="rotate(-19)" role="button" tabindex="0"
-       aria-label="Impulse lever. Drag it down to the escapement, or press the arrow keys.">
+       aria-label="Pallet fork. Drag it down to the escapement, or press the arrow keys.">
       <path d="M 0 0 L -30 46 L -20 52 L 4 12 Z" class="mi-fork" />
       <circle cx="-25" cy="48" r="7" class="mi-stone" />
       <path d="M 2 -6 L 26 -34 L 36 -26 L 12 4 Z" class="mi-fork mi-fork--tail" />
@@ -241,127 +241,204 @@ export function workshopSceneMarkup(): string {
   <text x="${e.x}" y="388" text-anchor="middle" class="hw-label">escape wheel</text>
   <text x="700" y="252" text-anchor="middle" class="hw-label">balance</text>
   <text x="474" y="316" text-anchor="middle" class="hw-label hw-label--small">coupling</text>
-  <text x="${WORKSHOP_LAYOUT.reference.x}" y="102" text-anchor="middle" class="hw-label hw-label--small ws-part--reference">reference</text>
+  <text x="${WORKSHOP_LAYOUT.reference.x}" y="102" text-anchor="middle" class="hw-label hw-label--small ws-part--reference">reference watch</text>
 </svg>`;
 }
 
 // ------------------------------------------------------------------ finale
 
+/**
+ * The restored watch reuses the W04 assembled-movement language: a full plate
+ * with perlage, coaxial wheel-and-pinion assemblies, a pallet fork, a balance
+ * with a breathing hairspring, bridges and a complete dial. Pivots follow the
+ * connected movement in scenes/index.ts so the finale reads as the same watch
+ * the visitor met in chapter 07, now running with every part in place.
+ */
 export const FINALE_LAYOUT = {
-  barrel: { x: 108, y: 214 },
-  wheel: { x: 208, y: 292 },
-  escape: { x: 302, y: 208 },
-  balance: { x: 396, y: 126 },
-  dial: { x: 566, y: 214, r: 122 },
+  barrel: { x: 654, y: 212 },
+  centre: { x: 760, y: 264 },
+  third: { x: 834, y: 340 },
+  fourth: { x: 730, y: 376 },
+  escape: { x: 876, y: 234 },
+  fork: { x: 922, y: 266 },
+  balance: { x: 932, y: 366 },
+  dial: { x: 286, y: 300, r: 208 },
 } as const;
 
-/** The restored watch: open movement on the left, working dial on the right. */
-export function finaleSceneMarkup(): string {
-  const b = FINALE_LAYOUT.barrel;
-  const w = FINALE_LAYOUT.wheel;
-  const e = FINALE_LAYOUT.escape;
-  const bal = FINALE_LAYOUT.balance;
+function finaleDialMarkup(): string {
   const d = FINALE_LAYOUT.dial;
-
-  const hourMarks: string[] = [];
+  const hour: string[] = [];
   for (let i = 0; i < 12; i += 1) {
-    const [x1, y1] = polar(0, 0, 100, i * 30);
-    const [x2, y2] = polar(0, 0, 112, i * 30);
-    hourMarks.push(
+    const [x1, y1] = polar(0, 0, d.r - 30, i * 30);
+    const [x2, y2] = polar(0, 0, d.r - 12, i * 30);
+    hour.push(
       `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" class="fin-hour-mark" />`,
     );
   }
-  const minuteMarks: string[] = [];
+  const minutes: string[] = [];
   for (let i = 0; i < 60; i += 1) {
     if (i % 5 === 0) continue;
-    const [x1, y1] = polar(0, 0, 108, i * 6);
-    const [x2, y2] = polar(0, 0, 113, i * 6);
-    minuteMarks.push(
+    const [x1, y1] = polar(0, 0, d.r - 17, i * 6);
+    const [x2, y2] = polar(0, 0, d.r - 11, i * 6);
+    minutes.push(
       `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" class="fin-minute-mark" />`,
     );
   }
+  const secondsMarks: string[] = [];
+  for (let i = 0; i < 60; i += 1) {
+    const len = i % 5 === 0 ? 9 : 4;
+    const [x1, y1] = polar(0, 0, 46 - len, i * 6);
+    const [x2, y2] = polar(0, 0, 46, i * 6);
+    secondsMarks.push(
+      `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" class="${i % 5 === 0 ? 'fin-minute-mark' : 'fin-minute-mark fin-minute-mark--minor'}" />`,
+    );
+  }
+  return `
+  <g class="fin-part" data-part="hands" transform="translate(${d.x} ${d.y})">
+    <circle r="${d.r + 40}" class="fin-halo" />
+    <circle r="${d.r + 14}" class="fin-case" />
+    <circle r="${d.r + 6}" class="fin-case-inner" />
+    <circle r="${d.r}" class="fin-dial" />
+    <circle r="${d.r - 9}" class="fin-dial-ring" />
+    ${minutes.join('')}
+    ${hour.join('')}
+    <text x="0" y="-112" text-anchor="middle" class="hw-dial-brand">ANATOMY · 6498</text>
+    <text x="0" y="184" text-anchor="middle" class="hw-dial-small">small seconds</text>
+    <g transform="translate(0 116)">
+      <circle r="52" class="fin-subdial" />
+      <circle r="47" class="fin-subdial-ring" />
+      ${secondsMarks.join('')}
+      <g id="fin-seconds" transform="rotate(0)">
+        <line x1="0" y1="16" x2="0" y2="-44" class="fin-hand fin-hand--seconds" />
+        <circle r="4" class="mi-hub" />
+      </g>
+    </g>
+    <g id="fin-hour" transform="rotate(0)">
+      <path d="M -7 22 L -4 -84 L 0 -102 L 4 -84 L 7 22 Z" class="fin-hand-fill fin-hand-fill--hour" />
+      <circle r="9" class="mi-hub" />
+    </g>
+    <g id="fin-minute" transform="rotate(0)">
+      <path d="M -5 28 L -3 -124 L 0 -146 L 3 -124 L 5 28 Z" class="fin-hand-fill fin-hand-fill--minute" />
+      <circle r="6" class="mi-hub" />
+    </g>
+    <circle r="4" class="mi-jewel" />
+    <g transform="translate(${d.r + 30} 0)">
+      <rect x="-12" y="-18" width="26" height="36" rx="5" class="fin-crown" />
+      ${Array.from({ length: 4 })
+        .map(
+          (_, i) =>
+            `<line x1="-1" y1="${-12 + i * 8}" x2="10" y2="${-12 + i * 8}" class="fin-crown-knurl" />`,
+        )
+        .join('')}
+    </g>
+  </g>`;
+}
+
+/** The restored watch: the full movement on the right, the working dial on the left. */
+export function finaleSceneMarkup(): string {
+  const L = FINALE_LAYOUT;
+  const b = L.barrel;
+  const c = L.centre;
+  const t = L.third;
+  const w = L.fourth;
+  const e = L.escape;
+  const fk = L.fork;
+  const bal = L.balance;
+  const d = L.dial;
 
   return `
-<svg class="hw hw--finale" id="finale-svg" viewBox="0 0 760 440" role="img"
+<svg class="hw hw--finale" id="finale-svg" viewBox="0 0 1080 600" role="img"
   aria-labelledby="finale-scene-title finale-scene-desc">
-  <title id="finale-scene-title">The restored watch, running</title>
-  <desc id="finale-scene-desc">On the left, the movement runs: a wound mainspring in its barrel drives three wheels, an escape wheel steps one tooth at a time, and a balance swings under its hairspring. On the right, the dial shows the time those beats have counted.</desc>
+  <title id="finale-scene-title">The finished watch, running</title>
+  <desc id="finale-scene-desc">A complete watch. On the left, the dial shows the time counted by the beats. On the right, the movement is open: a wound mainspring in its barrel drives four wheel-and-pinion pairs, an escape wheel and pallet fork step once per beat, and a balance swings under its hairspring. Choose a part to see its job.</desc>
 
-  <rect x="8" y="8" width="744" height="424" rx="16" class="mi-mainplate" />
-  <rect x="20" y="20" width="720" height="400" rx="10" class="ws-plate-ring" />
+  <circle cx="790" cy="300" r="218" class="mi-mainplate-edge" />
+  <circle cx="790" cy="300" r="208" class="mi-mainplate" />
+  <circle cx="790" cy="300" r="196" class="mi-mainplate-ring" />
+  ${Array.from({ length: 24 })
+    .map((_, i) => {
+      const [x, y] = polar(790, 300, 186, i * 15);
+      return `<circle cx="${f(x)}" cy="${f(y)}" r="16" class="mi-perlage" />`;
+    })
+    .join('')}
 
   <!-- energy path, drawn on demand -->
   <path id="finale-path" class="fin-path"
-    d="M ${b.x} ${b.y} C ${b.x + 44} ${b.y + 10}, ${w.x - 44} ${w.y - 6}, ${w.x} ${w.y}
-       S ${e.x - 30} ${e.y + 40}, ${e.x} ${e.y}
-       S ${bal.x - 36} ${bal.y + 34}, ${bal.x} ${bal.y}
-       S ${d.x - 150} ${d.y - 96}, ${d.x} ${d.y}" />
+    d="M ${b.x} ${b.y} L ${c.x} ${c.y} L ${t.x} ${t.y} L ${w.x} ${w.y} L ${e.x} ${e.y} L ${bal.x} ${bal.y}
+       M ${b.x} ${b.y} Q ${b.x - 140} ${b.y - 80} ${d.x} ${d.y - 40}" />
 
-  <g class="fin-part" data-part="spring" transform="translate(${b.x} ${b.y})">
-    <circle r="68" class="fin-halo" />
-    <g id="fin-barrel" transform="rotate(0)">
-      <path d="${wheelPath(28, 58, 51)}" class="mi-wheel mi-role--energy" />
-      <circle r="48" class="mi-wheel-web" />
-      <circle r="47" class="ws-barrel-cavity" />
-      <path id="fin-spring" class="ws-spring" d="" />
-      <circle r="14" class="mi-arbor-disc" />
-      ${jewelMarkup(0, 0, 4)}
+  <!-- barrel and mainspring -->
+  <g class="fin-part" data-part="spring">
+    <circle cx="${b.x}" cy="${b.y}" r="102" class="fin-halo" />
+    <g id="fin-barrel" transform="translate(${b.x} ${b.y}) rotate(0)">
+      <path d="${wheelPath(64, 86, 78)}" class="mi-barrel-teeth" />
+      <circle r="76" class="mi-barrel-shell" />
+      <circle r="68" class="mi-barrel-band" />
+      <circle r="62" class="mi-barrel-cavity" />
+      <path id="fin-spring" class="hw-spring hw-spring--inside" d="" />
+      <circle r="17" class="mi-arbor-disc" />
+      <rect x="-7" y="-7" width="14" height="14" class="mi-square-arbor" />
     </g>
   </g>
 
+  <!-- going train: each wheel carries its pinion on the same arbor -->
   <g class="fin-part" data-part="gears">
-    <g transform="translate(${w.x} ${w.y})">
-      <circle r="50" class="fin-halo" />
-      <g id="fin-wheel" transform="rotate(0)">
-        ${wheelAssemblyMarkup({ teeth: 26, outerR: 40, rootR: 33, spokes: 5, role: 'motion', jewelR: 4 })}
-      </g>
+    <circle cx="778" cy="322" r="140" class="fin-halo" />
+    <g id="fin-centre" transform="translate(${c.x} ${c.y}) rotate(0)">
+      ${wheelAssemblyMarkup({ teeth: 60, outerR: 66, rootR: 56, spokes: 5, role: 'motion', pinionLeaves: 12, pinionOuterR: 20, pinionRootR: 15, jewelR: 5 })}
+    </g>
+    <g id="fin-third" transform="translate(${t.x} ${t.y}) rotate(0)">
+      ${wheelAssemblyMarkup({ teeth: 48, outerR: 48, rootR: 40, spokes: 4, role: 'motion', pinionLeaves: 10, pinionOuterR: 14, pinionRootR: 10, jewelR: 4 })}
+    </g>
+    <g id="fin-fourth" transform="translate(${w.x} ${w.y}) rotate(0)">
+      ${wheelAssemblyMarkup({ teeth: 42, outerR: 42, rootR: 35, spokes: 4, role: 'motion', pinionLeaves: 8, pinionOuterR: 12, pinionRootR: 8.5, jewelR: 4 })}
     </g>
   </g>
 
-  <g class="fin-part" data-part="escapement" transform="translate(${e.x} ${e.y})">
-    <circle r="44" class="fin-halo" />
-    <circle r="40" class="mi-guide-ring" />
-    <g id="fin-escape" transform="rotate(0)">
-      ${escapeAssemblyMarkup(31, 4)}
+  <!-- escapement: escape wheel and pallet fork -->
+  <g class="fin-part" data-part="escapement">
+    <circle cx="898" cy="252" r="76" class="fin-halo" />
+    <g id="fin-escape" transform="translate(${e.x} ${e.y}) rotate(0)">
+      ${escapeAssemblyMarkup(34, 4)}
+    </g>
+    <g id="fin-fork" transform="translate(${fk.x} ${fk.y}) rotate(0)">
+      <path d="M 2 14 L -40 -12 L -46 0 L -8 22 Z" class="mi-fork" />
+      <path d="M -40 -12 L -52 16 L -40 22 L -28 0 Z" class="mi-fork" />
+      <rect x="-56" y="-24" width="10" height="24" rx="3" class="mi-stone" transform="rotate(20 -51 -12)" />
+      <rect x="-54" y="16" width="10" height="24" rx="3" class="mi-stone" transform="rotate(-20 -49 28)" />
+      <path d="M 6 14 L 32 4 L 36 14 L 12 28 Z" class="mi-fork" />
+      ${jewelMarkup(0, 0, 5)}
     </g>
   </g>
 
-  <g class="fin-part" data-part="balance" transform="translate(${bal.x} ${bal.y})">
-    <circle r="62" class="fin-halo" />
-    <g id="fin-balance" transform="rotate(0)">
-      ${balanceAssemblyMarkup(48, 12)}
+  <!-- balance assembly and hairspring -->
+  <g class="fin-part" data-part="balance">
+    <circle cx="${bal.x}" cy="${bal.y}" r="82" class="fin-halo" />
+    <g id="fin-balance" transform="translate(${bal.x} ${bal.y}) rotate(0)">
+      ${balanceAssemblyMarkup(62, 10)}
     </g>
-    <path id="fin-hairspring" class="hw-hairspring" d="" />
-    <circle r="8" class="mi-balance-hub" />
-    ${jewelMarkup(0, 0, 4)}
+    <path id="fin-hairspring" class="hw-hairspring hw-hairspring--small" d="" />
   </g>
 
-  <g class="fin-part" data-part="hands" transform="translate(${d.x} ${d.y})">
-    <circle r="${d.r + 12}" class="fin-halo" />
-    <circle r="${d.r}" class="fin-dial" />
-    <circle r="${d.r - 10}" class="fin-dial-ring" />
-    ${minuteMarks.join('')}
-    ${hourMarks.join('')}
-    <g id="fin-hour" transform="rotate(0)">
-      <line x1="0" y1="10" x2="0" y2="-58" class="fin-hand fin-hand--hour" />
-    </g>
-    <g id="fin-minute" transform="rotate(0)">
-      <line x1="0" y1="14" x2="0" y2="-88" class="fin-hand fin-hand--minute" />
-    </g>
-    <g transform="translate(0 66)">
-      <circle r="26" class="fin-subdial" />
-      <g id="fin-seconds" transform="rotate(0)">
-        <line x1="0" y1="4" x2="0" y2="-20" class="fin-hand fin-hand--seconds" />
-      </g>
-      <circle r="3" class="mi-hub" />
-    </g>
-    <circle r="6" class="mi-hub" />
+  <!-- bridges sit over the train, semi-transparent so wheels remain readable -->
+  <g class="fin-bridges mi-bridges">
+    <path d="M 596 128 Q 748 66 916 118 L 972 168 Q 792 132 622 192 Z" class="mi-bridge" />
+    <path d="M 640 402 Q 778 452 944 400 L 986 448 Q 820 486 664 448 Z" class="mi-bridge" />
+    <path d="M 896 188 Q 980 232 986 330 L 946 346 Q 934 258 876 224 Z" class="mi-bridge" />
+    <circle cx="942" cy="356" r="34" class="mi-balance-cock" />
+    <circle cx="942" cy="356" r="22" class="mi-balance-cock-inner" />
+    ${screwMarkup(608, 152, 7, 20)}
+    ${screwMarkup(950, 148, 7, 75)}
+    ${screwMarkup(956, 432, 7, 40)}
+    ${screwMarkup(930, 382, 5, 10)}
   </g>
 
-  <text x="${b.x}" y="${b.y + 86}" text-anchor="middle" class="hw-label">spring</text>
-  <text x="${w.x}" y="${w.y + 64}" text-anchor="middle" class="hw-label">gears</text>
-  <text x="${e.x}" y="${e.y + 64}" text-anchor="middle" class="hw-label">escapement</text>
-  <text x="${bal.x}" y="${bal.y + 76}" text-anchor="middle" class="hw-label">balance</text>
-  <text x="${d.x}" y="${d.y + d.r + 26}" text-anchor="middle" class="hw-label">hands</text>
+  ${finaleDialMarkup()}
+
+  <text x="${b.x}" y="${b.y + 112}" text-anchor="middle" class="hw-label">spring</text>
+  <text x="690" y="470" text-anchor="middle" class="hw-label">gears</text>
+  <text x="860" y="152" text-anchor="middle" class="hw-label">escapement</text>
+  <text x="944" y="440" text-anchor="middle" class="hw-label">balance</text>
+  <text x="${d.x}" y="${d.y + d.r + 78}" text-anchor="middle" class="hw-label hw-label--on-dark">hands</text>
 </svg>`;
 }
