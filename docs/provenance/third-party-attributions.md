@@ -13,6 +13,8 @@
 | @playwright/test | 1.66.1 | Apache-2.0 | Microsoft |
 | eslint, @eslint/js, typescript-eslint, globals | 10.x / 8.x / 17.x | MIT / BSD-2-Clause | respective authors |
 | prettier | 3.10.3 | MIT | Prettier contributors |
+| axe-core | 4.14.1 | MPL-2.0 | Deque Systems — development-only accessibility audit tooling |
+| @axe-core/playwright | 4.14.1 | MPL-2.0 | Deque Systems — development-only Playwright adapter |
 
 Full licence texts are available in `node_modules/<pkg>/LICENSE`. At release, the project should
 publish required third-party notices (MIT/Apache require copyright + permission notices be
