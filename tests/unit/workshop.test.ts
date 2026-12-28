@@ -8,6 +8,7 @@ import {
   clampInertia,
   describeDrift,
   projectedDailyError,
+  RHYTHM_TOLERANCE,
   scenarioCriteriaMet,
 } from '../../src/simulation/workshop';
 
@@ -233,6 +234,19 @@ describe('workshop timing independence', () => {
 
     const nominal = describeDrift(NOMINAL.frequencyHz);
     expect(nominal.nominal).toBe(true);
+  });
+
+  it('accepts only errors inside the stated minute-or-two claim', () => {
+    // The success wording promises a minute or two a day; the tolerance must not exceed it.
+    expect(RHYTHM_TOLERANCE * 86400).toBeLessThanOrEqual(90);
+    const session = new WorkshopSession('rhythm');
+    session.nudgeBalance();
+    session.setInertia(1.008);
+    run(session, 2);
+    expect(session.solved).toBe(false);
+    session.setInertia(1);
+    run(session, 1.4);
+    expect(session.solved).toBe(true);
   });
 
   it('exposes the documented scenario order', () => {

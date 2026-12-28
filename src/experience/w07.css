@@ -490,13 +490,119 @@
   max-height: 58vh;
 }
 
+.hw--finale .mi-mainplate-edge {
+  fill: var(--paper-deep);
+  stroke: var(--hairline);
+  stroke-width: 3;
+}
+
 .hw--finale .mi-mainplate {
   fill: var(--paper-card);
   stroke: var(--hairline);
+  stroke-width: 2;
+}
+
+.hw--finale .mi-mainplate-ring {
+  fill: none;
+  stroke: var(--hairline);
+  stroke-width: 1.4;
+}
+
+.hw--finale .mi-perlage {
+  fill: none;
+  stroke: var(--hairline);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.hw--finale .mi-barrel-teeth {
+  fill: var(--energy-soft);
+  stroke: var(--energy);
+  stroke-width: 1.5;
+}
+
+.hw--finale .mi-barrel-shell {
+  fill: #e7ddc6;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+.hw--finale .mi-barrel-band {
+  fill: none;
+  stroke: var(--energy);
+  stroke-width: 4;
+  opacity: 0.45;
+}
+
+.hw--finale .mi-barrel-cavity {
+  fill: var(--paper);
+  stroke: var(--hairline);
+  stroke-width: 1.4;
+}
+
+.hw--finale .mi-arbor-disc {
+  fill: var(--structure);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.hw--finale .mi-square-arbor {
+  fill: var(--paper-card);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+/* Bridges stay quiet on the paper plate so the train and balance are never hidden. */
+.hw--finale .mi-bridge {
+  fill: var(--paper-deep);
+  fill-opacity: 0.42;
+  stroke: var(--ink-soft);
+  stroke-width: 1.2;
+  opacity: 0.45;
+}
+
+.hw--finale .mi-balance-cock {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1.4;
+  opacity: 0.55;
+}
+
+.hw--finale .mi-balance-cock-inner {
+  fill: none;
+  stroke: var(--hairline);
+  stroke-width: 1;
+}
+
+.hw--finale text.hw-label {
+  font-size: 17px;
+}
+
+.hw--finale text.hw-label--on-dark {
+  fill: var(--paper);
+  opacity: 0.68;
+}
+
+.hw--finale .mi-screw {
+  fill: var(--paper-card);
+  stroke: var(--ink);
+  stroke-width: 1.3;
+}
+
+.finale__intro {
+  margin: 0 0 22px;
+  max-width: 62ch;
+  font-family: var(--body);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: rgba(242, 234, 216, 0.78);
 }
 
 .finale__fine {
   max-width: 52ch;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: rgba(242, 234, 216, 0.68);
 }
 
 .fin-path {
@@ -508,16 +614,38 @@
   pointer-events: none;
 }
 
-.fin-dial {
-  fill: var(--paper);
+.fin-case {
+  fill: var(--paper-deep);
   stroke: var(--ink);
   stroke-width: 2.2;
+}
+
+.fin-case-inner {
+  fill: var(--paper-card);
+  stroke: var(--hairline);
+  stroke-width: 1.4;
+}
+
+.fin-dial {
+  fill: var(--paper-card);
+  stroke: var(--ink);
+  stroke-width: 1.6;
 }
 
 .fin-dial-ring {
   fill: none;
   stroke: var(--hairline);
   stroke-width: 1.2;
+}
+
+.fin-subdial-ring {
+  fill: none;
+  stroke: var(--hairline);
+  stroke-width: 1;
+}
+
+.fin-minute-mark--minor {
+  opacity: 0.7;
 }
 
 .fin-hour-mark {
@@ -538,6 +666,31 @@
 
 .fin-hand {
   stroke-linecap: round;
+}
+
+.fin-hand-fill {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.fin-hand-fill--hour {
+  fill: var(--ink);
+}
+
+.fin-hand-fill--minute {
+  fill: var(--ink);
+}
+
+.fin-crown {
+  fill: var(--paper-deep);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+.fin-crown-knurl {
+  stroke: var(--ink);
+  stroke-width: 1.2;
 }
 
 .fin-hand--hour {

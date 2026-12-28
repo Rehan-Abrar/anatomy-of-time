@@ -1,0 +1,67 @@
+{
+  "capturedAt": "2026-12-28T00:29:17.623Z",
+  "base": "http://localhost:5180/",
+  "errors": [],
+  "viewports": [
+    {
+      "viewport": "1920x1080",
+      "tag": "wide",
+      "horizontalOverflow": 0,
+      "activeNavAtChapter08": {
+        "text": "08 Fix",
+        "left": 1690,
+        "right": 1751
+      }
+    },
+    {
+      "viewport": "1440x900",
+      "tag": "desktop",
+      "horizontalOverflow": 0,
+      "activeNavAtChapter08": {
+        "text": "08 Fix",
+        "left": 1210,
+        "right": 1271
+      }
+    },
+    {
+      "viewport": "1280x800",
+      "tag": "laptop",
+      "horizontalOverflow": 0,
+      "activeNavAtChapter08": {
+        "text": "08 Fix",
+        "left": 1050,
+        "right": 1111
+      }
+    },
+    {
+      "viewport": "768x1024",
+      "tag": "tablet",
+      "horizontalOverflow": 0,
+      "activeNavAtChapter08": {
+        "text": "08 Fix",
+        "left": 562,
+        "right": 618
+      }
+    },
+    {
+      "viewport": "390x844",
+      "tag": "mobile",
+      "horizontalOverflow": 0,
+      "activeNavAtChapter08": {
+        "text": "08 Fix",
+        "left": 291,
+        "right": 346
+      }
+    },
+    {
+      "viewport": "360x780",
+      "tag": "narrow",
+      "horizontalOverflow": 0,
+      "activeNavAtChapter08": {
+        "text": "08 Fix",
+        "left": 261,
+        "right": 316
+      }
+    }
+  ]
+}

@@ -21,8 +21,12 @@ export const SCENARIO_ORDER: readonly ScenarioId[] = [
   'rhythm',
 ];
 
-/** Relative frequency tolerance for the timing scenario (±0.5 % of 2.5 Hz). */
-export const RHYTHM_TOLERANCE = 0.005;
+/**
+ * Relative frequency tolerance for the timing scenario (±0.1 % of 2.5 Hz).
+ * At 86.4 seconds a day this matches the "minute or two a day" feedback, and
+ * the magnetic snap around nominal inertia makes the target easy to hold.
+ */
+export const RHYTHM_TOLERANCE = 0.001;
 
 /** Inertia factor range the workshop rim weights can reach. */
 export const WORKSHOP_INERTIA = { min: 0.92, max: 1.1 } as const;

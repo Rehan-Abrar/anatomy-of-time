@@ -14,13 +14,14 @@ test.describe('W06 deepened experiments', () => {
     page.on('pageerror', (e) => errors.push(String(e)));
     await fresh(page);
     await page.locator('#beat-2').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(300);
+    await expect(page.locator('#cmp-status')).toContainText('Both springs are wound');
     await expect(page.locator('#cmp-regulated-percent')).toHaveText('45');
     await expect(page.locator('#cmp-skip')).toBeDisabled();
 
     await page.click('#wild-release');
-    await expect(page.locator('#cmp-wild-percent')).toHaveText('0', { timeout: 6000 });
-    await expect(page.locator('#cmp-status')).toContainText('still ticking');
+    // The regulated status only switches once the bare spring has emptied.
+    await expect(page.locator('#cmp-status')).toContainText('still ticking', { timeout: 8000 });
+    await expect(page.locator('#cmp-wild-percent')).toHaveText('0');
     // The regulated side is still on its starting charge and has counted beats.
     await expect(page.locator('#cmp-regulated-percent')).toHaveText('45');
     await expect
@@ -36,9 +37,9 @@ test.describe('W06 deepened experiments', () => {
   }) => {
     await fresh(page);
     await page.locator('#beat-2').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(300);
+    await expect(page.locator('#cmp-status')).toContainText('Both springs are wound');
     await page.click('#wild-release');
-    await page.waitForTimeout(400);
+    await expect(page.locator('#cmp-skip')).toBeEnabled();
     await page.click('#cmp-skip');
     await expect(page.locator('#cmp-status')).toContainText('still has 45% left');
     await expect(page.locator('#cmp-regulated-note')).toContainText('still ticking');

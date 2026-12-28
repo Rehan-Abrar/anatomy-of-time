@@ -31,8 +31,15 @@ test.describe('W05 chapters and navigation', () => {
 
   test('deep link to a later chapter initialises the page at that chapter', async ({ page }) => {
     await page.goto('/#repair', { waitUntil: 'networkidle' });
+    // The page re-aligns the fragment after the injected illustrations settle.
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
     await expect(page.locator('#repair')).toBeInViewport();
     await expect(page.locator('#repair-title')).toContainText('Four watches on the bench');
+    await expect(page.locator('#repair-title')).toContainText('None of them works quite right');
+    await expect(page.locator('.beats-nav a[data-chapter-nav="8"]')).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
   });
 
   test('chapter 03 gears: direction reverses, ratio changes, reset restores', async ({ page }) => {
