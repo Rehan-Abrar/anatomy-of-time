@@ -2,7 +2,8 @@
 
 Date: 2026-12-28
 Branch: `phase/w08-w09-final-polish` (based on `phase/w07-repair-workshop`, `3e4aa1c`)
-Stacked draft PR: targets `phase/w07-repair-workshop`; not merged, and W10–W11 were not started.
+Stacked draft PR: https://github.com/Rehan-Abrar/anatomy-of-time/pull/9 (targets
+`phase/w07-repair-workshop`; not merged, and W10–W11 were not started).
 
 ## What this package delivers
 
