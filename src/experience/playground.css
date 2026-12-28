@@ -1516,3 +1516,50 @@ input[type='range'] {
 .gear-slow-badge[hidden] {
   display: none;
 }
+
+/* ------------------------------------------------------- spatial refinement */
+
+.spatial-caption {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  min-height: 2.6em;
+}
+
+.spatial-stage {
+  cursor: grab;
+}
+
+.spatial-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.sp-focus-ring {
+  fill: none;
+  stroke: var(--energy);
+  stroke-width: 3;
+  stroke-dasharray: 10 9;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.spatial-stage[data-part='barrel'] .sp-focus-ring[data-part='barrel'],
+.spatial-stage[data-part='escape'] .sp-focus-ring[data-part='escape'],
+.spatial-stage[data-part='balance'] .sp-focus-ring[data-part='balance'] {
+  opacity: 1;
+}
+
+.spatial-layer {
+  transition: opacity 0.3s ease;
+}
+
+.spatial-stage[data-part] .spatial-layer {
+  opacity: 0.94;
+}
+
+.spatial-stage .spatial-rig {
+  transition: none;
+}
+

@@ -690,11 +690,11 @@
       >
         <div class="beat__head beat__head--wide">
           <p class="beat__num">08 · Inside, in layers</p>
-          <h2 id="spatial-title">It's not one part. It's a stack.</h2>
+          <h2 id="spatial-title">One watch, four layers deep.</h2>
           <p class="beat__intro">
-            Pull the watch apart and it opens into four flat slices: the movement, the bridges that
-            hold it, the dial, and the case on top. Drag to tilt the stack, slide the layers apart,
-            or switch one off to see what's underneath.
+            Nothing inside a watch floats. The movement sits on a base plate, bridges clamp it
+            down, the dial covers it and the case keeps the dust out. Tilt the stack, slide the
+            layers apart, and switch one off to see what it was hiding.
           </p>
         </div>
 
@@ -722,6 +722,7 @@
                 <output id="spatial-explode-out" for="spatial-explode">45%</output>
               </label>
               <input id="spatial-explode" type="range" min="0" max="100" value="45" />
+              <p class="spatial-caption" id="spatial-caption" aria-live="polite"></p>
 
               <div class="spatial-toggles" role="group" aria-label="Visible layers">
                 <label><input type="checkbox" id="toggle-mainplate" checked /> Movement</label>
@@ -746,7 +747,7 @@
                 </button>
               </div>
               <p class="spatial-note" id="spatial-hotspot-note">
-                Pick a part to see which layer it lives in.
+                Pick a part to find out which layer it lives in.
               </p>
               <div class="spatial-buttons">
                 <button class="btn btn--ghost btn--small" id="spatial-reset" type="button">

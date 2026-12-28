@@ -63,3 +63,12 @@ what is happening, a conclusion that appears only after the release), the gear c
 ("Turn ¼ turn", "One full turn", "One turn, slow motion", the slow-motion badge and direction
 line), and the teaching-model note that keeps the bare wheel's roughly one-second discharge
 clearly labelled as an illustration, not a measured watch time. No em dashes were introduced.
+
+## Final refinement pass
+
+Rendered-copy review of all ten chapters plus the finale. Rewritten: the spatial chapter
+heading (a stacked watch, said plainly instead of a "not X, it's Y" construction), its
+introduction (why the layers sit on each other), the layer captions that change as the stack
+opens, and the three part notes, which now say where each part lives and what covers it.
+The search for "not X, but Y", one-line closers and textbook phrasing found no other passages
+that needed rewriting; the existing chapter bridges already carry the story forward.

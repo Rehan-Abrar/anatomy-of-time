@@ -29,7 +29,7 @@ function movementMarkup(): string {
       return `<circle cx="${f(x)}" cy="${f(y)}" r="16" class="mi-perlage" />`;
     })
     .join('')}
-  <g transform="translate(${L.barrel.x} ${L.barrel.y})">
+  <g id="sp-part-barrel" transform="translate(${L.barrel.x} ${L.barrel.y})">
     <path d="${wheelPath(64, 86, 78)}" class="mi-barrel-teeth" />
     <circle r="76" class="mi-barrel-shell" />
     <circle r="68" class="mi-barrel-band" />
@@ -46,15 +46,20 @@ function movementMarkup(): string {
   <g transform="translate(${L.fourth.x} ${L.fourth.y})">
     ${wheelAssemblyMarkup({ teeth: 42, outerR: 42, rootR: 35, spokes: 4, role: 'motion', pinionLeaves: 8, pinionOuterR: 12, pinionRootR: 8.5, jewelR: 4 })}
   </g>
-  <g transform="translate(${L.escape.x} ${L.escape.y})">
+  <g id="sp-part-escape" transform="translate(${L.escape.x} ${L.escape.y})">
     ${escapeAssemblyMarkup(34, 4)}
   </g>
   <g transform="translate(${L.fork.x} ${L.fork.y}) rotate(-4)">
     ${palletForkMarkup()}
   </g>
-  <g transform="translate(${L.balance.x} ${L.balance.y})">
+  <g id="sp-part-balance" transform="translate(${L.balance.x} ${L.balance.y})">
     ${balanceAssemblyMarkup(62, 10)}
     <path d="${spiralPath(0, 0, 5.4, 12, 50, 20)}" class="hw-hairspring" />
+  </g>
+  <g class="sp-focus-rings" aria-hidden="true">
+    <circle class="sp-focus-ring" data-part="barrel" cx="${L.barrel.x}" cy="${L.barrel.y}" r="96" />
+    <circle class="sp-focus-ring" data-part="escape" cx="${L.escape.x}" cy="${L.escape.y}" r="58" />
+    <circle class="sp-focus-ring" data-part="balance" cx="${L.balance.x}" cy="${L.balance.y}" r="76" />
   </g>
   ${jewelMarkup(L.centre.x, L.centre.y, 6)}
   ${jewelMarkup(L.third.x, L.third.y, 5)}
@@ -157,12 +162,9 @@ export function initSpatial(): void {
 
   const explodeInput = document.querySelector<HTMLInputElement>('#spatial-explode');
   const explodeOut = document.querySelector<HTMLOutputElement>('#spatial-explode-out');
+  const caption = document.querySelector<HTMLParagraphElement>('#spatial-caption');
+  const separateBtn = document.querySelector<HTMLButtonElement>('#spatial-assembled');
   if (!explodeInput || !explodeOut) return;
-
-  let rotateX = -18;
-  let rotateY = -24;
-  let explode = 0.45;
-  let drag: { id: number; x: number; y: number; rx: number; ry: number } | null = null;
 
   const layerOffsets: Record<string, number> = {
     mainplate: 0,
@@ -171,9 +173,34 @@ export function initSpatial(): void {
     glass: 130,
   };
 
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The rig eases toward its target instead of snapping. Pointer drags write
+  // straight to the target, so the stack follows the hand on the same frame,
+  // and the eased follow adds a short settle when the hand stops.
+  let rotateX = -18;
+  let rotateY = -24;
+  let targetX = rotateX;
+  let targetY = rotateY;
+  let explode = 0.45;
+  let targetExplode = explode;
+  let drag: { id: number; x: number; y: number; rx: number; ry: number } | null = null;
+  let frame = 0;
+  let last = 0;
+  let pendingClunk = false;
+  let shownCaption = '';
 
-  function renderSpatial(): void {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const settleRate = reduced ? 80 : 24;
+
+  function captionFor(amount: number): string {
+    if (amount < 0.06) return 'Stacked and closed. Four layers, each one sitting on the one below.';
+    if (amount > 0.72)
+      return 'Fully apart: movement at the bottom, bridges above it, then the dial, then the case.';
+    if (amount > 0.3)
+      return 'The dial and case lift off first. Under them, the bridges hold the movement together.';
+    return 'Just cracking it open. Keep sliding to see the whole stack.';
+  }
+
+  function apply(): void {
     rig!.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
     explodeOut!.textContent = `${Math.round(explode * 100)}%`;
     for (const el of Array.from(document.querySelectorAll<HTMLDivElement>('.spatial-layer'))) {
@@ -181,11 +208,58 @@ export function initSpatial(): void {
       const z = layerOffsets[layer] ?? 0;
       el.style.transform = `translateZ(${(z * explode).toFixed(1)}px)`;
     }
+    if (caption) {
+      const text = captionFor(explode);
+      if (text !== shownCaption) {
+        shownCaption = text;
+        caption.textContent = text;
+      }
+    }
+    if (separateBtn) {
+      separateBtn.textContent = explode > 0.5 ? 'Assemble flat' : 'Separate layers';
+    }
   }
 
+  function step(now: number): void {
+    frame = 0;
+    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+    last = now;
+    const k = 1 - Math.exp(-settleRate * dt);
+    const kExplode = 1 - Math.exp(-(reduced ? 80 : 6) * dt);
+    rotateX += (targetX - rotateX) * k;
+    rotateY += (targetY - rotateY) * k;
+    explode += (targetExplode - explode) * kExplode;
+    const stillTurning = Math.abs(targetX - rotateX) > 0.02 || Math.abs(targetY - rotateY) > 0.02;
+    const stillSliding = Math.abs(targetExplode - explode) > 0.001;
+    if (!stillTurning && !stillSliding) {
+      rotateX = targetX;
+      rotateY = targetY;
+      explode = targetExplode;
+      last = 0;
+      apply();
+      if (pendingClunk) {
+        pendingClunk = false;
+        sound.clunk();
+      }
+      return;
+    }
+    apply();
+    frame = window.requestAnimationFrame(step);
+  }
+
+  function wake(): void {
+    if (!frame) {
+      last = 0;
+      frame = window.requestAnimationFrame(step);
+    }
+  }
+
+  apply();
+
   explodeInput.addEventListener('input', () => {
-    explode = Number(explodeInput.value) / 100;
-    renderSpatial();
+    targetExplode = Number(explodeInput.value) / 100;
+    sound.slide();
+    wake();
   });
 
   for (const key of ['mainplate', 'bridges', 'dial', 'glass']) {
@@ -193,87 +267,128 @@ export function initSpatial(): void {
     const layer = document.querySelector<HTMLDivElement>(`#layer-${key}`);
     checkbox?.addEventListener('change', () => {
       layer?.classList.toggle('is-hidden', !checkbox.checked);
+      sound.latch();
     });
   }
 
   document.querySelector<HTMLButtonElement>('#spatial-reset')?.addEventListener('click', () => {
     sound.clunk();
-    rotateX = -18;
-    rotateY = -24;
-    explode = 0.45;
-    explodeInput!.value = '45';
-    renderSpatial();
+    targetX = -18;
+    targetY = -24;
+    targetExplode = 0.45;
+    explodeInput.value = '45';
+    stage.dataset.part = '';
+    wake();
   });
 
-  function assembleFlat(): void {
-    explode = 0;
-    explodeInput!.value = '0';
-    rotateX = 0;
-    rotateY = 0;
-    renderSpatial();
-  }
-  document
-    .querySelector<HTMLButtonElement>('#spatial-assembled')
-    ?.addEventListener('click', assembleFlat);
-
-  stage!.addEventListener('pointerdown', (evt) => {
-    drag = { id: evt.pointerId, x: evt.clientX, y: evt.clientY, rx: rotateX, ry: rotateY };
-    stage!.setPointerCapture(evt.pointerId);
+  const hotspotNote = document.querySelector<HTMLParagraphElement>('#spatial-hotspot-note');
+  const hotspotDefault = hotspotNote?.textContent ?? '';
+  separateBtn?.addEventListener('click', () => {
+    if (targetExplode > 0.5) {
+      targetExplode = 0;
+      targetX = 0;
+      targetY = 0;
+      explodeInput.value = '0';
+      pendingClunk = true;
+      sound.latch();
+      stage!.dataset.part = '';
+      for (const other of Array.from(
+        document.querySelectorAll<HTMLButtonElement>('[data-hotspot]'),
+      )) {
+        other.classList.remove('is-active');
+      }
+      if (hotspotNote) hotspotNote.textContent = hotspotDefault;
+    } else {
+      targetExplode = 0.85;
+      targetX = -18;
+      targetY = -24;
+      explodeInput.value = '85';
+      sound.slide();
+    }
+    wake();
   });
-  stage!.addEventListener('pointermove', (evt) => {
+
+  stage.addEventListener('pointerdown', (evt) => {
+    drag = { id: evt.pointerId, x: evt.clientX, y: evt.clientY, rx: targetX, ry: targetY };
+    stage.setPointerCapture(evt.pointerId);
+    stage.classList.add('is-dragging');
+  });
+  stage.addEventListener('pointermove', (evt) => {
     if (!drag || evt.pointerId !== drag.id) return;
-    rotateY = drag.ry + (evt.clientX - drag.x) * 0.35;
-    rotateX = Math.max(-68, Math.min(68, drag.rx - (evt.clientY - drag.y) * 0.35));
-    renderSpatial();
+    targetY = drag.ry + (evt.clientX - drag.x) * 0.35;
+    targetX = Math.max(-68, Math.min(68, drag.rx - (evt.clientY - drag.y) * 0.35));
+    wake();
   });
   function endDrag(evt: PointerEvent): void {
     if (!drag || evt.pointerId !== drag.id) return;
     drag = null;
+    stage!.classList.remove('is-dragging');
     try {
       stage!.releasePointerCapture(evt.pointerId);
     } catch {
       /* ignore */
     }
   }
-  stage!.addEventListener('pointerup', endDrag);
-  stage!.addEventListener('pointercancel', endDrag);
-  stage!.addEventListener('keydown', (evt) => {
-    const step = 8;
-    if (evt.key === 'ArrowLeft') rotateY -= step;
-    else if (evt.key === 'ArrowRight') rotateY += step;
-    else if (evt.key === 'ArrowUp') rotateX = Math.max(-68, rotateX - step);
-    else if (evt.key === 'ArrowDown') rotateX = Math.min(68, rotateX + step);
-    else if (evt.key === 'Home') assembleFlat();
-    else return;
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  stage.addEventListener('keydown', (evt) => {
+    const stepAngle = 8;
+    if (evt.key === 'ArrowLeft') targetY -= stepAngle;
+    else if (evt.key === 'ArrowRight') targetY += stepAngle;
+    else if (evt.key === 'ArrowUp') targetX = Math.max(-68, targetX - stepAngle);
+    else if (evt.key === 'ArrowDown') targetX = Math.min(68, targetX + stepAngle);
+    else if (evt.key === 'Home') {
+      targetExplode = 0;
+      targetX = 0;
+      targetY = 0;
+      explodeInput.value = '0';
+      pendingClunk = true;
+      wake();
+      evt.preventDefault();
+      return;
+    } else return;
     evt.preventDefault();
-    renderSpatial();
+    wake();
   });
-
-  if (reduced) {
-    explode = 0.35;
-    explodeInput!.value = '35';
-  }
-  renderSpatial();
 
   const hotspotNotes: Record<string, string> = {
     barrel:
-      'The barrel lives down in the movement layer. Its mainspring stores the energy for the whole train.',
+      'The barrel sits in the movement layer, the bottom slice. Its mainspring stores the energy for the whole train, and the bridges clamp it in place.',
     escape:
-      'The escape wheel sits in the movement layer beside the pallet fork. One tooth per beat.',
+      'The escape wheel lives in the movement layer too, beside the pallet fork. The bridges hold its pivots so it can step one tooth at a time.',
     balance:
-      'The balance and hairspring sit on the movement layer under the balance cock, nearest the back of the case.',
+      'The balance and hairspring sit in the movement layer, under the balance cock on the bridges. The dial hides all three parts when the watch is closed.',
   };
-  const hotspotNote = document.querySelector<HTMLParagraphElement>('#spatial-hotspot-note');
   for (const btn of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hotspot]'))) {
     btn.addEventListener('click', () => {
-    sound.clunk();
       const key = btn.dataset.hotspot ?? '';
-      if (hotspotNote) hotspotNote.textContent = hotspotNotes[key] ?? '';
+      const already = btn.classList.contains('is-active');
       for (const other of Array.from(
         document.querySelectorAll<HTMLButtonElement>('[data-hotspot]'),
       )) {
-        other.classList.toggle('is-active', other === btn);
+        other.classList.toggle('is-active', other === btn && !already);
+      }
+      if (already) {
+        stage.dataset.part = '';
+        if (hotspotNote) hotspotNote.textContent = hotspotDefault;
+        return;
+      }
+      sound.tick();
+      stage.dataset.part = key;
+      if (hotspotNote) hotspotNote.textContent = hotspotNotes[key] ?? '';
+      // Lift the layers so the chosen part is actually visible.
+      if (targetExplode < 0.55) {
+        targetExplode = 0.7;
+        explodeInput.value = '70';
+        wake();
       }
     });
+  }
+
+  if (reduced) {
+    targetExplode = 0.35;
+    explode = 0.35;
+    explodeInput.value = '35';
+    apply();
   }
 }
