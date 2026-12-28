@@ -55,3 +55,11 @@ no stock phrases, no em dashes in prose, no chat leftovers.
 - No screen-reader session has been run; copy was reviewed in source and in the rendered page.
 - Two long fine notes in the "Keep" section still use the earlier wording; they read plainly and
   were left for the next copy pass rather than risk an unverified edit.
+
+## Motion and interaction pass (second sweep)
+
+Rewritten for the interaction upgrade: the "Let it go" lab (one shared action, states that say
+what is happening, a conclusion that appears only after the release), the gear controls
+("Turn ¼ turn", "One full turn", "One turn, slow motion", the slow-motion badge and direction
+line), and the teaching-model note that keeps the bare wheel's roughly one-second discharge
+clearly labelled as an illustration, not a measured watch time. No em dashes were introduced.

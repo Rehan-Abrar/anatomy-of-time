@@ -10,12 +10,13 @@ import {
   catchSceneMarkup,
   experimentSceneMarkup,
   heroWatchMarkup,
-  unregulatedSceneMarkup,
   watchSceneMarkup,
   windingSceneMarkup,
 } from '../illustrations/scenes';
 import { spiralPath } from '../illustrations/geometry/gearGeometry';
 import { initSpatial } from './spatial';
+import { sound, type Whirr } from './audio';
+import { compareLabMarkup } from './compareScene';
 import {
   GEAR_DRIVER_CENTRE,
   compoundSceneMarkup,
@@ -44,7 +45,6 @@ import {
 } from '../simulation/workshop';
 import {
   referenceBalanceMarkup,
-  regulatedMiniMarkup,
   springPairMarkup,
 } from '../illustrations/scenes/w06';
 
@@ -65,8 +65,6 @@ let speed = 1;
 let catchSteps = 0;
 
 let sandboxRunning = false;
-let sandboxStartedAt = 0;
-let sandboxElapsed = 0;
 
 let crownDragAngle = 0;
 let crownDragging = false;
@@ -82,19 +80,13 @@ let heroOpen = false;
 let heroTiltX = 0;
 let heroTiltY = 0;
 
-// ------------------------------------------------------------------ release lever drag state
-let wildLeverProgress = 0;
-let wildLeverTarget = 0;
-let wildLeverDrag: { pointerId: number; startX: number; startY: number } | null = null;
-let wildLeverDragging = false;
-
 // ------------------------------------------------------------------ catch step-through state
 let catchSequenceTimers: number[] = [];
 
 // Inject illustrations before selecting their inner elements.
 q('#hero-art').innerHTML = heroWatchMarkup();
 q('#winding-art').innerHTML = windingSceneMarkup();
-q('#wild-art').innerHTML = unregulatedSceneMarkup();
+q('#lab-art').innerHTML = compareLabMarkup();
 q('#catch-art').innerHTML = catchSceneMarkup();
 q('#balance-art').innerHTML = balanceSceneMarkup();
 q('#watch-art').innerHTML = watchSceneMarkup();
@@ -105,69 +97,31 @@ q('#compound-shaft-art').innerHTML = shaftSideViewMarkup();
 q('#train-art').innerHTML = trainSceneMarkup();
 q('#workshop-art').innerHTML = workshopSceneMarkup();
 q('#finale-art').innerHTML = finaleSceneMarkup();
-q('#cmp-regulated-art').innerHTML = regulatedMiniMarkup();
 q('#rhythm-ref-art').innerHTML = referenceBalanceMarkup();
 q('#springpair-art').innerHTML = springPairMarkup();
 
 // ------------------------------------------------------------------ audio
 
-class TickAudio {
-  private ctx: AudioContext | null = null;
-  enabled = false;
+const soundToggle = q<HTMLButtonElement>('#sound-toggle');
 
-  async enable(): Promise<void> {
-    if (!this.ctx) {
-      const Ctor =
-        window.AudioContext ??
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Ctor) return;
-      this.ctx = new Ctor();
-    }
-    if (this.ctx.state === 'suspended') await this.ctx.resume();
-    this.enabled = true;
-  }
-
-  disable(): void {
-    this.enabled = false;
-  }
-
-  private blip(freq: number, duration: number, gainValue: number, type: OscillatorType): void {
-    if (!this.enabled || !this.ctx) return;
-    const t = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t);
-    osc.frequency.exponentialRampToValueAtTime(freq * 0.55, t + duration);
-    gain.gain.setValueAtTime(gainValue, t);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    osc.connect(gain).connect(this.ctx.destination);
-    osc.start(t);
-    osc.stop(t + duration + 0.01);
-  }
-
-  tick(): void {
-    this.blip(1700, 0.03, 0.035, 'triangle');
-  }
-
-  wind(): void {
-    this.blip(280, 0.05, 0.05, 'triangle');
-  }
+function paintSoundToggle(): void {
+  soundToggle.setAttribute('aria-pressed', String(sound.enabled));
+  const label = soundToggle.querySelector('.sound-toggle__label');
+  if (label) label.textContent = sound.enabled ? 'Sound on' : 'Sound off';
 }
 
-const audio = new TickAudio();
-
-const soundToggle = q<HTMLButtonElement>('#sound-toggle');
 soundToggle.addEventListener('click', async () => {
-  const next = soundToggle.getAttribute('aria-pressed') !== 'true';
-  if (next) {
-    await audio.enable();
-  } else {
-    audio.disable();
-  }
-  soundToggle.setAttribute('aria-pressed', String(next));
-  soundToggle.querySelector('.sound-toggle__label')!.textContent = next ? 'Sound on' : 'Sound off';
+  sound.setEnabled(!sound.enabled);
+  paintSoundToggle();
 });
+paintSoundToggle();
+
+// Browser autoplay rules: audio can only start after a real gesture.
+const unlockAudio = (): void => {
+  if (sound.enabled) void sound.unlock();
+};
+window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+window.addEventListener('keydown', unlockAudio, { capture: true });
 
 // ------------------------------------------------------------------ elements
 
@@ -202,21 +156,6 @@ const winding = {
   empty: q<HTMLButtonElement>('#wind-empty'),
 };
 
-const wild = {
-  wheel: q<SVGGElement>('#wild-wheel'),
-  streaks: q<SVGGElement>('#wild-streaks'),
-  lever: q<SVGGElement>('#wild-lever-group'),
-  leverKnob: q<SVGCircleElement>('#wild-lever-knob'),
-  percent: q<HTMLSpanElement>('#wild-percent'),
-  fill: q<HTMLSpanElement>('#wild-fill'),
-  gauge: q<HTMLDivElement>('#wild-gauge'),
-  status: q<HTMLParagraphElement>('#wild-status'),
-  origin: q<HTMLSpanElement>('#wild-origin'),
-  result: q<HTMLParagraphElement>('#wild-result'),
-  release: q<HTMLButtonElement>('#wild-release'),
-  reset: q<HTMLButtonElement>('#wild-reset'),
-};
-
 const catchUI = {
   wheel: q<SVGGElement>('#catch-wheel'),
   fork: q<SVGGElement>('#catch-fork'),
@@ -233,22 +172,31 @@ const catchUI = {
   play: q<HTMLButtonElement>('#esc-play'),
 };
 
+const wild = {
+  lab: q<HTMLDivElement>('#wild-lab'),
+  wheel: q<SVGGElement>('#lab-wild-wheel'),
+  spring: q<SVGPathElement>('#lab-wild-spring'),
+  ring: q<SVGCircleElement>('#lab-wild-ring'),
+  percent: q<HTMLSpanElement>('#wild-percent'),
+  fill: q<HTMLSpanElement>('#wild-fill'),
+  gauge: q<HTMLDivElement>('#wild-gauge'),
+  status: q<HTMLParagraphElement>('#wild-status'),
+  conclusion: q<HTMLParagraphElement>('#wild-result'),
+  release: q<HTMLButtonElement>('#lab-release'),
+  reset: q<HTMLButtonElement>('#lab-reset'),
+  skip: q<HTMLButtonElement>('#lab-skip'),
+};
+
 const compareUI = {
-  wildPercent: q<HTMLSpanElement>('#cmp-wild-percent'),
-  wildFill: q<HTMLSpanElement>('#cmp-wild-fill'),
-  wildGauge: q<HTMLDivElement>('#cmp-wild-gauge'),
-  wildNote: q<HTMLParagraphElement>('#cmp-wild-note'),
   regulatedPercent: q<HTMLSpanElement>('#cmp-regulated-percent'),
   regulatedFill: q<HTMLSpanElement>('#cmp-regulated-fill'),
   regulatedGauge: q<HTMLDivElement>('#cmp-regulated-gauge'),
   regulatedNote: q<HTMLParagraphElement>('#cmp-regulated-note'),
-  escape: q<SVGGElement>('#cmp-escape'),
-  balance: q<SVGGElement>('#cmp-balance'),
-  hairspring: q<SVGPathElement>('#cmp-hairspring'),
-  skip: q<HTMLButtonElement>('#cmp-skip'),
-  reset: q<HTMLButtonElement>('#cmp-reset'),
+  ring: q<SVGCircleElement>('#lab-reg-ring'),
+  escape: q<SVGGElement>('#lab-reg-escape'),
+  balance: q<SVGGElement>('#lab-reg-balance'),
+  hairspring: q<SVGPathElement>('#lab-hairspring'),
   status: q<HTMLParagraphElement>('#cmp-status'),
-  wildArt: q<HTMLSpanElement>('.compare__wild-wheel'),
 };
 
 const rhythmRef = {
@@ -359,6 +307,18 @@ expSpring.setAttribute('d', spiralPath(0, 0, 6.8, 16, 120, 30));
 watchUI.hairspring.setAttribute('d', spiralPath(0, 0, 5.5, 12, 50, 20));
 hero.hairspring.setAttribute('d', spiralPath(0, 0, 4.2, 8, 30, 20));
 
+
+// ------------------------------------------------------------------ presentation helpers
+
+/** Frame-rate independent exponential approach: fast, never snaps, stable at any dt. */
+function chase(current: number, target: number, rate: number, dt: number = frameDt): number {
+  const t = 1 - Math.exp(-dt * rate);
+  const next = current + (target - current) * t;
+  return Math.abs(target - next) < 0.001 ? target : next;
+}
+
+let frameDt = 1 / 60;
+
 // ------------------------------------------------------------------ helpers
 
 let lastSpringBudget = -1;
@@ -375,6 +335,10 @@ function updateSpringPath(
 }
 
 function setHeroOpen(open: boolean): void {
+  if (open !== heroOpen) {
+    if (open) sound.openCase();
+    else sound.closeCase();
+  }
   heroOpen = open;
   hero.wrap.classList.toggle('is-open', open);
   document.getElementById('hero-poke')?.classList.toggle('is-hidden', open);
@@ -399,7 +363,7 @@ hero.wrap.addEventListener('keydown', (evt) => {
 hero.wind.addEventListener('click', () => {
   if (engine.budget >= 1) return;
   engine.wind(0.12);
-  audio.wind();
+  sound.wind();
 });
 
 if (!reducedMotion) {
@@ -448,12 +412,41 @@ function refreshEmptyHints(budget: number): void {
 
 // ------------------------------------------------------------------ beat 1: winding
 
-let windNudge = 0;
+// Presentation state for the winding train: the mechanism follows the engine
+// budget through a short, frame-rate independent settle, so a button turn
+// sweeps the crown and ratchet instead of teleporting.
+let windShown = 0;
+let pawlKick = 0;
+let lastRatchetTooth = 0;
+let windWasFull = false;
+
 function windBy(delta: number): void {
-  if (delta <= 0) return;
+  if (delta <= 0 || engine.budget >= 1) return;
   engine.wind(delta);
-  windNudge = 1;
-  audio.wind();
+  sound.wind();
+}
+
+function stepWindVisual(dt: number): void {
+  const target = engine.budget;
+  if (crownDragging) {
+    windShown = target;
+  } else {
+    windShown = chase(windShown, target, 7.5, dt);
+  }
+  pawlKick = chase(pawlKick, 0, 16, dt);
+
+  // A ratchet tooth passing the click: kick the pawl and sound one snap.
+  const tooth = Math.floor((windShown * 720) / 12);
+  if (tooth !== lastRatchetTooth) {
+    if (tooth > lastRatchetTooth) {
+      pawlKick = 1;
+      sound.ratchet();
+    }
+    lastRatchetTooth = tooth;
+  }
+  const full = engine.budget >= 0.999;
+  if (full && !windWasFull) sound.clunk();
+  windWasFull = full;
 }
 
 const crownSvg = q<SVGSVGElement>('.hw--winding');
@@ -505,191 +498,142 @@ winding.orbit.addEventListener('keydown', (evt) => {
   }
 });
 
-winding.turn.addEventListener('click', () => windBy(0.12));
+winding.turn.addEventListener('click', () => windBy(0.125));
 winding.empty.addEventListener('click', () => {
   engine.emptySpring();
   watchActive = false;
-  resetSandbox();
+  resetLab();
   updateWatchStatusFromState();
 });
 
-// ------------------------------------------------------------------ beat 2: unregulated release
+// ------------------------------------------------------------------ beat 2: release lab
 
 /** Isolated teaching state for the side-by-side comparison. */
 const compareEngine = new WatchEngine();
 let compareRunning = false;
+/** Both mechanisms start from this same charge. */
+const LAB_CHARGE = 0.45;
+let labReleased = false;
+let labFinished = false;
+let labElapsed = 0;
+let labStartedAtSim = 0;
+let labWhirr: Whirr | null = null;
+let labSpinShown = 0;
+let labRegEscapeShown = 0;
+let labBalanceShown = 0;
 
-function resetCompare(starter: number): void {
+function stopLabWhirr(): void {
+  if (labWhirr) {
+    labWhirr.stop();
+    labWhirr = null;
+  }
+}
+
+function resetLab(): void {
+  stopLabWhirr();
+  sandbox = new WatchEngine();
+  sandbox.wind(LAB_CHARGE);
+  sandbox.setCatchEngaged(true);
+  sandboxRunning = false;
+  labReleased = false;
+  labFinished = false;
+  labElapsed = 0;
+  labSpinShown = 0;
   compareEngine.reset();
-  compareEngine.wind(starter);
+  compareEngine.wind(LAB_CHARGE);
   compareEngine.start();
   compareEngine.resume();
   compareRunning = false;
-  compareUI.skip.disabled = true;
-  compareUI.status.textContent =
-    'Both springs are wound to the same charge. Let the wheel go above.';
-  compareUI.wildNote.textContent = 'Held by the release lever.';
-  compareUI.regulatedNote.textContent = 'Beats counted: 0';
-  renderCompare();
+  wild.lab.classList.remove('is-spinning', 'is-spent');
+  wild.conclusion.hidden = true;
+  wild.conclusion.textContent = '';
+  wild.status.textContent = 'Held back. Ready to release.';
+  compareUI.regulatedNote.textContent = 'Held back. Ready to release.';
+  compareUI.status.textContent = 'Both springs hold the same charge. Press Release both.';
+  wild.release.disabled = false;
+  wild.skip.disabled = true;
+  renderLab();
 }
 
-function renderCompare(): void {
+function releaseLab(): void {
+  if (labReleased) return;
+  labReleased = true;
+  sandbox.setCatchEngaged(false);
+  sandboxRunning = true;
+  compareRunning = true;
+  labElapsed = 0;
+  labStartedAtSim = sandbox.simTime;
+  wild.release.disabled = true;
+  wild.lab.classList.add('is-spinning');
+  wild.status.textContent = 'Free. Everything is leaving at once.';
+  compareUI.regulatedNote.textContent = 'Ticking at five beats a second.';
+  compareUI.status.textContent = 'Released together. Watch both rings.';
+  sound.clunk();
+  labWhirr = sound.startWhirr();
+  if (labWhirr) labWhirr.set(0.5);
+}
+
+function renderLab(): void {
   const wildSnap = sandbox.snapshot();
   const regSnap = compareEngine.snapshot();
-  const wpct = percentStr(wildSnap.budget);
-  setText(compareUI.wildPercent, wpct);
-  compareUI.wildFill.style.width = `${wpct}%`;
-  compareUI.wildGauge.setAttribute('aria-valuenow', wpct);
-  compareUI.wildArt.style.transform = `rotate(${wildSnap.freeSpinAngleDeg.toFixed(1)}deg)`;
-  compareUI.wildArt.style.opacity = (0.16 + 0.84 * wildSnap.budget).toFixed(2);
+  const wBudget = wildSnap.budget;
+  const wpct = percentStr(wBudget);
+  setText(wild.percent, wpct);
+  wild.fill.style.width = `${wpct}%`;
+  wild.gauge.setAttribute('aria-valuenow', wpct);
+  wild.ring.setAttribute('stroke-dasharray', `${wpct} 100`);
+
+  labSpinShown = chase(labSpinShown, wildSnap.freeSpinAngleDeg, 26);
+  setTransform(wild.wheel, `rotate(${labSpinShown.toFixed(2)})`);
+  wild.spring.setAttribute(
+    'd',
+    spiralPath(0, 0, 3.2 + 2.6 * wBudget, 16, 30 + 52 * wBudget, 24, -wBudget * 0.5),
+  );
 
   const rpct = percentStr(regSnap.budget);
   setText(compareUI.regulatedPercent, rpct);
   compareUI.regulatedFill.style.width = `${rpct}%`;
   compareUI.regulatedGauge.setAttribute('aria-valuenow', rpct);
-
-  setTransform(compareUI.escape, `translate(92 118) rotate(${regSnap.gears.escapeDeg.toFixed(2)})`);
-  setTransform(compareUI.balance, `rotate(${(regSnap.oscillator.displacement * 42).toFixed(2)})`);
+  compareUI.ring.setAttribute('stroke-dasharray', `${rpct} 100`);
+  labRegEscapeShown = chase(labRegEscapeShown, regSnap.gears.escapeDeg, 30);
+  setTransform(compareUI.escape, `translate(-70 0) rotate(${labRegEscapeShown.toFixed(2)})`);
+  labBalanceShown = chase(labBalanceShown, regSnap.oscillator.displacement * 40, 30);
+  setTransform(compareUI.balance, `translate(76 0) rotate(${labBalanceShown.toFixed(2)})`);
   compareUI.hairspring.setAttribute(
     'd',
-    spiralPath(0, 0, 3.6, 8, 34, 20, regSnap.oscillator.displacement * 1.1),
+    spiralPath(0, 0, 5, 12, 60, 22, regSnap.oscillator.displacement * 1.1),
   );
-  const stillGoing = compareRunning && regSnap.budget > 0 ? ', still ticking' : '';
-  setText(compareUI.regulatedNote, `Beats counted: ${regSnap.tickCount}${stillGoing}`);
-}
 
-function resetSandbox(): void {
-  const starter = engine.budget > 0.05 ? engine.budget : 0.45;
-  sandbox = new WatchEngine();
-  sandbox.wind(starter);
-  sandbox.setCatchEngaged(true);
-  sandboxRunning = false;
-  sandboxElapsed = 0;
-  wild.origin.textContent =
-    engine.budget > 0.05
-      ? 'The energy from your spring, wired straight to the wheel.'
-      : 'A small starter charge, so you can see what free release does.';
-  wild.result.textContent = 'Nothing slowing it down. Go on.';
-  wild.status.textContent = 'The wheel is held still by the release lever.';
-  wildLeverProgress = 0;
-  wildLeverTarget = 0;
-  wildLeverDragging = false;
-  wildLeverDrag = null;
-  setTransform(wild.lever, 'translate(0 0)');
-  wild.streaks.setAttribute('opacity', '0');
-  resetCompare(starter);
-  renderWild();
-}
-
-function releaseWild(): void {
-  if (sandboxRunning) return;
-  if (sandbox.budget <= 0) resetSandbox();
-  sandbox.setCatchEngaged(false);
-  sandboxRunning = true;
-  sandboxStartedAt = sandbox.simTime;
-  wild.status.textContent = 'Free. Everything is leaving at once.';
-  wild.result.textContent = 'Watch the bar.';
-  wildLeverProgress = 1;
-  wildLeverTarget = 0;
-  wild.streaks.setAttribute('opacity', '1');
-  compareRunning = true;
-  compareUI.skip.disabled = false;
-  compareUI.wildNote.textContent = 'Every bit of it is leaving now.';
-  compareUI.status.textContent =
-    'The regulated watch is ticking at five beats a second. Watch both energy bars.';
-}
-
-compareUI.skip.addEventListener('click', () => {
-  // Explicitly accelerated projection of the regulated watch only.
-  compareEngine.advance(60);
-  const snap = compareEngine.snapshot();
-  compareUI.status.textContent = `A minute of ticking later, the regulated watch has counted ${snap.tickCount} beats and still has ${percentStr(snap.budget)}% left.`;
-  compareUI.skip.disabled = true;
-  renderCompare();
-});
-compareUI.reset.addEventListener('click', () => resetSandbox());
-
-function renderWild(): void {
-  const snap = sandbox.snapshot();
-  const pct = percentStr(snap.budget);
-  setText(wild.percent, pct);
-  wild.fill.style.width = `${pct}%`;
-  wild.gauge.setAttribute('aria-valuenow', pct);
-  setTransform(wild.wheel, `translate(310 250) rotate(${snap.freeSpinAngleDeg})`);
-  if (!wildLeverDragging) {
-    wildLeverProgress += (wildLeverTarget - wildLeverProgress) * 0.2;
-    if (Math.abs(wildLeverTarget - wildLeverProgress) < 0.002) wildLeverProgress = wildLeverTarget;
-  }
-  const leverX = LEVER_TRAVEL.x * wildLeverProgress;
-  const leverY = LEVER_TRAVEL.y * wildLeverProgress;
-  setTransform(wild.lever, `translate(${leverX.toFixed(1)} ${leverY.toFixed(1)})`);
-  if (sandboxRunning) {
-    sandboxElapsed = sandbox.simTime - sandboxStartedAt;
-    if (sandbox.budget <= 0) {
+  if (labReleased && !labFinished) {
+    labElapsed = sandbox.simTime - labStartedAtSim;
+    if (labWhirr) labWhirr.set(Math.pow(Math.max(0, wBudget), 0.55));
+    if (regSnap.tickCount > 0) {
+      compareUI.regulatedNote.textContent = `Ticking. Beats counted: ${regSnap.tickCount}`;
+    }
+    if (wBudget <= 0) {
+      labFinished = true;
       sandboxRunning = false;
-      wildLeverProgress = 0;
-      wildLeverTarget = 0;
-      wild.streaks.setAttribute('opacity', '0');
-      wild.status.textContent = 'Stopped. Nothing left in it.';
-      wild.result.textContent = `That took ${sandboxElapsed.toFixed(1)} seconds. Every bit of it, gone.`;
-      compareUI.wildNote.textContent = `Empty after ${sandboxElapsed.toFixed(1)} seconds.`;
-      if (compareRunning) {
-        const regSnap = compareEngine.snapshot();
-        compareUI.status.textContent = `The bare spring is empty. The regulated watch is still ticking, with ${percentStr(regSnap.budget)}% left.`;
-      }
+      stopLabWhirr();
+      sound.clunk();
+      wild.lab.classList.remove('is-spinning');
+      wild.status.textContent = `Empty after ${labElapsed.toFixed(1)} seconds.`;
+      wild.conclusion.hidden = false;
+      wild.conclusion.textContent = `Same charge. The bare spring was empty in ${labElapsed.toFixed(1)} seconds. The regulated watch is still ticking with ${percentStr(regSnap.budget)}% left.`;
+      compareUI.status.textContent = 'That is the whole difference. Press Reset and try it again.';
     }
   }
-  renderCompare();
 }
 
-wild.release.addEventListener('click', releaseWild);
-wild.reset.addEventListener('click', resetSandbox);
-
-// Continuous pull lever: it follows the pointer and only releases past the catch.
-const LEVER_TRAVEL = { x: -34, y: -22 };
-const LEVER_THRESHOLD = 0.62;
-wild.lever.addEventListener('pointerdown', (evt) => {
-  evt.preventDefault();
-  if (sandboxRunning) return;
-  wildLeverDrag = { pointerId: evt.pointerId, startX: evt.clientX, startY: evt.clientY };
-  wildLeverDragging = true;
-  wild.lever.setPointerCapture(evt.pointerId);
-  wild.status.textContent = 'Pulling the release lever…';
-});
-wild.lever.addEventListener('pointermove', (evt) => {
-  if (!wildLeverDrag || evt.pointerId !== wildLeverDrag.pointerId) return;
-  const dx = evt.clientX - wildLeverDrag.startX;
-  const dy = evt.clientY - wildLeverDrag.startY;
-  const len = Math.hypot(LEVER_TRAVEL.x, LEVER_TRAVEL.y);
-  const projected = (dx * LEVER_TRAVEL.x + dy * LEVER_TRAVEL.y) / (len * len);
-  wildLeverTarget = Math.max(0, Math.min(1, projected));
-  wildLeverProgress = wildLeverTarget;
-  if (wildLeverTarget >= LEVER_THRESHOLD) {
-    wildLeverDrag = null;
-    wildLeverDragging = false;
-    wildLeverTarget = 0;
-    releaseWild();
-  }
-});
-const finishLeverDrag = (evt: PointerEvent): void => {
-  if (!wildLeverDrag || evt.pointerId !== wildLeverDrag.pointerId) return;
-  wildLeverDrag = null;
-  wildLeverDragging = false;
-  wildLeverTarget = 0;
-  try {
-    wild.lever.releasePointerCapture(evt.pointerId);
-  } catch {
-    /* pointer may already be released */
-  }
-  wild.status.textContent = 'Not far enough. The wheel stays held.';
-};
-wild.lever.addEventListener('pointerup', finishLeverDrag);
-wild.lever.addEventListener('pointercancel', finishLeverDrag);
-wild.leverKnob.addEventListener('keydown', (evt) => {
-  if (evt.key === 'Enter' || evt.key === ' ') {
-    evt.preventDefault();
-    releaseWild();
-  }
+wild.release.addEventListener('click', releaseLab);
+wild.reset.addEventListener('click', resetLab);
+wild.skip.addEventListener('click', () => {
+  if (wild.skip.disabled) return;
+  compareEngine.advance(60);
+  const snap = compareEngine.snapshot();
+  compareUI.status.textContent = `A simulated minute later: ${snap.tickCount} beats counted and ${percentStr(snap.budget)}% still stored.`;
+  wild.skip.disabled = true;
+  sound.tick();
+  renderLab();
 });
 
 // ------------------------------------------------------------------ beat 3: catch
@@ -711,7 +655,7 @@ function liftCatch(): void {
       catchSteps === 1
         ? 'One step forward, half the distance from one tooth to the next, then the fork caught the next tooth.'
         : 'Another step. The fork locks the wheel again between lifts.';
-    audio.wind();
+    sound.tick();
     playCatchSequence();
   }
 }
@@ -765,7 +709,7 @@ function stepEsc(direction: 1 | -1): void {
     if (engine.manualAdvanceBeat()) {
       catchSteps += 1;
       setText(catchUI.steps, String(catchSteps));
-      audio.wind();
+      sound.tick();
     }
   }
   escStage = next;
@@ -844,10 +788,15 @@ catchUI.lever.addEventListener('keydown', (evt) => {
   }
 });
 
+let catchWheelShown = 0;
 function renderCatch(snap: ReturnType<WatchEngine['snapshot']>): void {
+  // The escapement locks and impulses discretely; the wheel steps through each
+  // committed beat with a quick settle so the motion reads without blurring
+  // the locking moment.
+  catchWheelShown = chase(catchWheelShown, snap.gears.escapeDeg, 36);
   setTransform(
     catchUI.wheel,
-    `translate(${CATCH_CENTRES.wheel.x} ${CATCH_CENTRES.wheel.y}) rotate(${snap.gears.escapeDeg})`,
+    `translate(${CATCH_CENTRES.wheel.x} ${CATCH_CENTRES.wheel.y}) rotate(${catchWheelShown.toFixed(2)})`,
   );
   const forkDeg = escStage === 2 ? 0 : snap.side === 'A' ? -5 : 5;
   setTransform(
@@ -867,6 +816,7 @@ function startBalance(): void {
   engine.start();
   engine.resume();
   watchActive = true;
+  sound.clunk();
   rhythm.pause.textContent = 'Pause';
   rhythm.status.textContent =
     'Let go. The hairspring pushes back, and the balance keeps its own rhythm.';
@@ -971,6 +921,7 @@ watchUI.start.addEventListener('click', () => {
   engine.start();
   engine.resume();
   watchActive = true;
+  sound.clunk();
   updateWatchStatusFromState();
 });
 watchUI.pause.addEventListener('click', () => {
@@ -1000,7 +951,7 @@ function stepWatchBeats(count: number): void {
     if (engine.manualAdvanceBeat()) moved += 1;
   }
   if (moved === 0) return;
-  audio.wind();
+  sound.tick();
   watchUI.status.textContent =
     count === 1
       ? 'One beat. The escape wheel steps 12° and the small seconds hand moves a fifth of a second.'
@@ -1032,7 +983,7 @@ function resetEverything(): void {
   watchUI.pause.textContent = 'Pause';
   rhythm.pause.textContent = 'Pause';
   resetExperimentControls();
-  resetSandbox();
+  resetLab();
   catchUI.status.textContent = 'The fork holds the wheel. Nothing moves until you lift.';
   rhythm.status.textContent = 'Drag the wheel around and let go, or press the button.';
   setCatchStage(1);
@@ -1101,10 +1052,10 @@ function renderHero(snap: ReturnType<WatchEngine['snapshot']>): void {
   const pct = percentStr(snap.budget);
   setText(hero.energy, pct);
   hero.arc.setAttribute('stroke-dasharray', `${pct} 100`);
-  setTransform(hero.crown, `translate(404 220) rotate(${(snap.budget * 720).toFixed(1)})`);
+  setTransform(hero.crown, `translate(404 220) rotate(${(windShown * 720).toFixed(1)})`);
   hero.spring.setAttribute(
     'd',
-    spiralPath(0, 0, 4 + snap.budget * 1.6, 8, 34 + 22 * snap.budget, 0, -snap.budget * 0.8),
+    spiralPath(0, 0, 4 + windShown * 1.6, 8, 34 + 22 * windShown, 0, -windShown * 0.8),
   );
   // The opening watch is set to the classic 10:10 display; beats advance it from there.
   setTransform(hero.hour, `rotate(${(305 + snap.hands.hoursDialDeg).toFixed(2)})`);
@@ -1422,6 +1373,9 @@ const gearEls = {
   ratio: q<HTMLParagraphElement>('#gear-ratio'),
   turn: q<HTMLButtonElement>('#gear-turn'),
   reset: q<HTMLButtonElement>('#gear-reset'),
+  slow: q<HTMLButtonElement>('#gear-slow'),
+  slowBadge: q<HTMLParagraphElement>('#gear-slow-badge'),
+  direction: q<HTMLParagraphElement>('#gear-direction'),
   sizeButtons: Array.from(document.querySelectorAll<HTMLButtonElement>('.gear-size button')),
   compoundInput: () => q<SVGGElement>('#compound-input'),
   compoundIdler: () => q<SVGGElement>('#compound-idler'),
@@ -1441,8 +1395,75 @@ let trainStep = 0;
 let gearDragging = false;
 let gearDragAngle = 0;
 
+interface GearTween {
+  active: boolean;
+  from: number;
+  to: number;
+  start: number;
+  duration: number;
+  slow: boolean;
+}
+
+const gearTween: GearTween = {
+  active: false,
+  from: 0,
+  to: 0,
+  start: 0,
+  duration: 0,
+  slow: false,
+};
+const compoundTween: GearTween = {
+  active: false,
+  from: 0,
+  to: 0,
+  start: 0,
+  duration: 0,
+  slow: false,
+};
+let lastGearSound = 0;
+
 const TRAIN_RATIOS = [88 / 12, (88 / 12) * (80 / 10), (88 / 12) * (80 / 10) * (60 / 8), 4400];
 const TRAIN_NAMES = ['barrel to centre', 'centre to third', 'third to fourth', 'fourth to escape'];
+
+function easeInOut(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function startGearTween(deltaDeg: number, durationMs: number, slow = false): void {
+  gearTween.from = gearDriverAngle;
+  gearTween.to = gearDriverAngle + deltaDeg;
+  gearTween.start = performance.now();
+  gearTween.duration = durationMs;
+  gearTween.slow = slow;
+  gearTween.active = true;
+  gearTurnedOnce = true;
+  settlePrediction();
+  sound.clunk();
+  if (gearEls.slowBadge) gearEls.slowBadge.hidden = !slow;
+}
+
+/** Advance the presentation tweens. Called once per frame from the main loop. */
+function stepGearVisual(now: number): void {
+  if (gearTween.active) {
+    const t = Math.min(1, (now - gearTween.start) / gearTween.duration);
+    gearDriverAngle = gearTween.from + (gearTween.to - gearTween.from) * easeInOut(t);
+    if (t >= 1) {
+      gearDriverAngle = gearTween.to;
+      gearTween.active = false;
+      if (gearEls.slowBadge) gearEls.slowBadge.hidden = true;
+      sound.ratchet();
+    }
+  }
+  if (compoundTween.active) {
+    const t = Math.min(1, (now - compoundTween.start) / compoundTween.duration);
+    compoundAngle = compoundTween.from + (compoundTween.to - compoundTween.from) * easeInOut(t);
+    if (t >= 1) {
+      compoundAngle = compoundTween.to;
+      compoundTween.active = false;
+      sound.ratchet();
+    }
+  }
+}
 
 function gearSvg(): SVGSVGElement {
   return q<SVGSVGElement>('#gear-art svg');
@@ -1458,6 +1479,9 @@ function svgLocalPoint(svg: SVGSVGElement, evt: PointerEvent): { x: number; y: n
   return { x: p.x, y: p.y };
 }
 
+let gearPrevAngle = 0;
+let gearDirectionSign = 1;
+
 function renderGears(): void {
   const driver = q<SVGGElement>('#gear-driver');
   const ratio = gearDrivenTeeth / 40;
@@ -1471,11 +1495,21 @@ function renderGears(): void {
     const match = matrix.match(/translate\(([-\d.]+) ([-\d.]+)\)/);
     const tx = match?.[1] ?? '0';
     const ty = match?.[2] ?? '0';
+    // Exact ratio at every frame: the driven wheel is always -driver / ratio.
     setTransform(
       drivenSvg,
       `translate(${tx} ${ty}) rotate(${(-gearDriverAngle / ratio).toFixed(2)})`,
     );
   }
+
+  // Direction arrows flip when the wheels reverse.
+  const delta = gearDriverAngle - gearPrevAngle;
+  if (Math.abs(delta) > 0.02) gearDirectionSign = Math.sign(delta);
+  gearPrevAngle = gearDriverAngle;
+  const backward = gearDirectionSign < 0;
+  const arrows = gearSvg().querySelectorAll<SVGPathElement>('.gear-arrow');
+  arrows.forEach((arrow) => arrow.classList.toggle('is-reverse', backward));
+
   const turns = gearDriverAngle / 360;
   const drivenTurns = -turns / ratio;
   setText(gearEls.driverTurns, turns.toFixed(2));
@@ -1509,10 +1543,20 @@ function renderGears(): void {
   const shaftRad = (-compoundAngle * 4 * Math.PI) / 180;
   gearPredict.shaftWheelDot.setAttribute('cy', (66 - 40 * Math.cos(shaftRad)).toFixed(2));
   gearPredict.shaftPinionDot.setAttribute('cy', (66 - 13 * Math.cos(shaftRad)).toFixed(2));
+  if (gearEls.direction) {
+    setText(
+      gearEls.direction,
+      backward
+        ? 'Driver turning anticlockwise · driven turns clockwise.'
+        : 'Driver turning clockwise · driven turns anticlockwise.',
+    );
+  }
 }
 
 function setGearTeeth(teeth: number): void {
   gearDrivenTeeth = teeth;
+  gearTween.active = false;
+  gearPrevAngle = 0;
   for (const btn of gearEls.sizeButtons) {
     const active = Number(btn.dataset.teeth) === teeth;
     btn.classList.toggle('is-active', active);
@@ -1520,6 +1564,7 @@ function setGearTeeth(teeth: number): void {
   }
   gearDriverAngle = 0;
   gearEls.art.innerHTML = gearPlaygroundMarkup(teeth, 0);
+  sound.ratchet();
   renderGears();
 }
 
@@ -1560,39 +1605,41 @@ for (const [btn, value] of [
   });
 }
 
-gearEls.turn.addEventListener('click', () => {
-  gearDriverAngle += 90;
-  gearTurnedOnce = true;
-  settlePrediction();
-  renderGears();
-});
-gearPredict.fullTurn.addEventListener('click', () => {
-  gearDriverAngle += 360;
-  gearTurnedOnce = true;
-  settlePrediction();
-  renderGears();
-});
+gearEls.turn.addEventListener('click', () => startGearTween(90, 1100));
+gearPredict.fullTurn.addEventListener('click', () => startGearTween(360, 2600));
+gearEls.slow?.addEventListener('click', () => startGearTween(360, 8200, true));
 gearEls.reset.addEventListener('click', () => {
+  gearTween.active = false;
   gearDriverAngle = 0;
+  gearPrevAngle = 0;
   gearEls.art.innerHTML = gearPlaygroundMarkup(gearDrivenTeeth, 0);
+  sound.clunk();
   renderGears();
 });
 gearEls.compoundTurn.addEventListener('click', () => {
-  compoundAngle += 30;
-  renderGears();
+  compoundTween.from = compoundAngle;
+  compoundTween.to = compoundAngle + 90;
+  compoundTween.start = performance.now();
+  compoundTween.duration = 2200;
+  compoundTween.active = true;
+  sound.clunk();
   gearEls.compoundReadout.textContent =
-    'Each pair of touching wheels reverses direction. Two pairs cancel that out, so the output follows the input twelve times faster.';
+    'Each pair of touching wheels reverses direction, so the output follows the input twelve times faster.';
 });
 gearEls.compoundReset.addEventListener('click', () => {
+  compoundTween.active = false;
   compoundAngle = 0;
+  sound.clunk();
   renderGears();
-  gearEls.compoundReadout.textContent = 'The output shaft follows the input, twelve times faster.';
+  gearEls.compoundReadout.textContent = 'One shaft carries the wheel and its pinion, so both turn together.';
 });
 
 gearEls.art.addEventListener('pointerdown', (evt) => {
   const svg = gearSvg();
   const p = svgLocalPoint(svg, evt);
   gearDragging = true;
+  gearTween.active = false;
+  if (gearEls.slowBadge) gearEls.slowBadge.hidden = true;
   gearEls.art.setPointerCapture(evt.pointerId);
   gearDragAngle = Math.atan2(p.y - GEAR_DRIVER_CENTRE.y, p.x - GEAR_DRIVER_CENTRE.x);
 });
@@ -1606,6 +1653,11 @@ gearEls.art.addEventListener('pointermove', (evt) => {
   while (delta < -Math.PI) delta += Math.PI * 2;
   gearDragAngle = next;
   gearDriverAngle += (delta * 180) / Math.PI;
+  const now = performance.now();
+  if (now - lastGearSound > 95) {
+    lastGearSound = now;
+    sound.ratchet();
+  }
   if (!gearTurnedOnce && Math.abs(gearDriverAngle) > 12) {
     gearTurnedOnce = true;
     settlePrediction();
@@ -1625,7 +1677,9 @@ gearEls.art.addEventListener('pointercancel', endGearDrag);
 gearEls.art.addEventListener('keydown', (evt) => {
   if (evt.key !== 'ArrowLeft' && evt.key !== 'ArrowRight') return;
   evt.preventDefault();
+  gearTween.active = false;
   gearDriverAngle += evt.key === 'ArrowRight' ? 15 : -15;
+  sound.ratchet();
   if (!gearTurnedOnce) {
     gearTurnedOnce = true;
     settlePrediction();
@@ -2068,6 +2122,7 @@ function applyScenarioChrome(): void {
     workshopUI.next.textContent =
       activeScenario === 'rhythm' ? 'Go to the finished watch' : 'Next case';
     workshopUI.status.textContent = 'Repaired. The movement is running on its own.';
+  sound.success();
     lastWorkshopStatus = '';
   }
 }
@@ -2097,6 +2152,7 @@ function solveScenario(): void {
   workshopUI.successTitle.textContent = copy.successTitle;
   workshopUI.successCopy.textContent = copy.successCopy;
   workshopUI.status.textContent = 'Repaired. The movement is running on its own.';
+  sound.success();
   for (const tab of workshopUI.tabs) {
     if (tab.dataset.scenario === activeScenario) tab.classList.add('is-solved');
   }
@@ -2108,22 +2164,27 @@ for (const tab of workshopUI.tabs) {
 
 workshopUI.windTurn.addEventListener('click', () => {
   workshopSession.wind(WIND_TURN_FRACTION);
-  audio.wind();
+  sound.wind();
 });
 workshopUI.start.addEventListener('click', () => {
   workshopSession.nudgeBalance();
+  sound.clunk();
 });
 workshopUI.connect.addEventListener('click', () => {
   workshopSession.setConnected(true);
+  sound.latch();
 });
 workshopUI.restoreImpulse.addEventListener('click', () => {
   workshopSession.setImpulse(true);
+  sound.latch();
 });
 workshopUI.weightIn.addEventListener('click', () => {
   workshopSession.adjustInertia(-0.02);
+  sound.ratchet();
 });
 workshopUI.weightOut.addEventListener('click', () => {
   workshopSession.adjustInertia(0.02);
+  sound.ratchet();
 });
 workshopUI.reset.addEventListener('click', resetActiveScenario);
 workshopUI.again.addEventListener('click', resetActiveScenario);
@@ -2190,7 +2251,7 @@ workshopUI.crownOrbit.addEventListener('pointermove', (evt) => {
   const budgetDelta = delta / (Math.PI * (WIND_DEGREES_FULL / 360));
   if (budgetDelta > 0) {
     workshopSession.wind(Math.min(budgetDelta, 0.12));
-    audio.wind();
+    sound.wind();
   }
 });
 const endWorkshopCrownDrag = (evt: PointerEvent): void => {
@@ -2207,7 +2268,7 @@ workshopUI.crownOrbit.addEventListener('keydown', (evt) => {
   if (evt.key === 'ArrowUp' || evt.key === 'ArrowRight' || evt.key === 'Enter' || evt.key === ' ') {
     evt.preventDefault();
     workshopSession.wind(0.06);
-    audio.wind();
+    sound.wind();
   }
 });
 
@@ -2586,16 +2647,16 @@ function render(): void {
   winding.fill.style.width = `${pct}%`;
   winding.gauge.setAttribute('aria-valuenow', pct);
   winding.orbit.setAttribute('aria-valuenow', pct);
+  const shownDeg = windShown * 720;
   setTransform(
     winding.crown,
-    `translate(${WINDING_CROWN_CENTRE.x} ${WINDING_CROWN_CENTRE.y}) rotate(${(budget * 720).toFixed(1)})`,
+    `translate(${WINDING_CROWN_CENTRE.x} ${WINDING_CROWN_CENTRE.y}) rotate(${shownDeg.toFixed(2)})`,
   );
-  setTransform(winding.ratchet, `translate(474 138) rotate(${(budget * 720).toFixed(1)})`);
-  windNudge = Math.max(0, windNudge - 0.08);
-  setTransform(winding.click, `rotate(${(-7 * windNudge).toFixed(2)} 552 88)`);
-  if (Math.abs(budget - lastSpringBudget) > 0.004) {
-    lastSpringBudget = budget;
-    updateSpringPath(winding.spring, budget, 86, 32, 24);
+  setTransform(winding.ratchet, `translate(474 138) rotate(${shownDeg.toFixed(2)})`);
+  setTransform(winding.click, `rotate(${(-17 * pawlKick).toFixed(2)} 552 88)`);
+  if (Math.abs(windShown - lastSpringBudget) > 0.0006) {
+    lastSpringBudget = windShown;
+    updateSpringPath(winding.spring, windShown, 86, 32, 24);
   }
   const energyStatus =
     budget >= 0.999
@@ -2608,7 +2669,7 @@ function render(): void {
   setText(winding.status, energyStatus);
 
   // Beat 2
-  renderWild();
+  renderLab();
 
   // Beat 3
   renderCatch(snap);
@@ -2669,7 +2730,7 @@ function render(): void {
   // Audio is driven by committed simulation events only.
   if (snap.beatSerial > lastBeatSerial) {
     const diff = snap.beatSerial - lastBeatSerial;
-    if (audio.enabled && snap.catchEngaged && diff <= 2) audio.tick();
+    if (sound.enabled && snap.catchEngaged && diff <= 2) sound.tick();
   }
   lastBeatSerial = snap.beatSerial;
 
@@ -2678,14 +2739,14 @@ function render(): void {
     const finaleSnap = finaleEngine.snapshot();
     if (finaleSnap.beatSerial > lastFinaleBeatSerial) {
       const diff = finaleSnap.beatSerial - lastFinaleBeatSerial;
-      if (audio.enabled && !finalePaused && diff <= 3) audio.tick();
+      if (sound.enabled && !finalePaused && diff <= 3) sound.tick();
     }
     lastFinaleBeatSerial = finaleSnap.beatSerial;
   } else if (workshopInView) {
     const wsSnap = workshopSession.snapshot();
     if (wsSnap.beatSerial > lastWorkshopBeatSerial) {
       const diff = wsSnap.beatSerial - lastWorkshopBeatSerial;
-      if (audio.enabled && diff <= 3) audio.tick();
+      if (sound.enabled && diff <= 3) sound.tick();
     }
     lastWorkshopBeatSerial = wsSnap.beatSerial;
   }
@@ -2700,6 +2761,9 @@ function frame(now: number): void {
   lastFrame = now;
 
   if (!document.hidden) {
+    frameDt = dt;
+    stepWindVisual(dt);
+    stepGearVisual(performance.now());
     if (sandboxRunning) {
       sandbox.advance(dt);
     }
@@ -2741,10 +2805,6 @@ const navObserver = new IntersectionObserver(
   (entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      const id = entry.target.id;
-      if (id === 'beat-2' && !sandboxRunning) {
-        resetSandbox();
-      }
       const chapter = (entry.target as HTMLElement).dataset.chapter;
       for (const link of navLinks) {
         const active = link.dataset.chapterNav === chapter;
@@ -2831,7 +2891,7 @@ window.addEventListener(
 // ------------------------------------------------------------------ init
 
 initSpatial();
-resetSandbox();
+resetLab();
 resetFinale();
 selectFinalePart('hands');
 selectScenario('energy');

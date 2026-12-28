@@ -1,4 +1,5 @@
 import { WATCH_LAYOUT } from '../illustrations/scenes';
+import { sound } from './audio';
 import {
   balanceAssemblyMarkup,
   escapeAssemblyMarkup,
@@ -196,6 +197,7 @@ export function initSpatial(): void {
   }
 
   document.querySelector<HTMLButtonElement>('#spatial-reset')?.addEventListener('click', () => {
+    sound.clunk();
     rotateX = -18;
     rotateY = -24;
     explode = 0.45;
@@ -264,6 +266,7 @@ export function initSpatial(): void {
   const hotspotNote = document.querySelector<HTMLParagraphElement>('#spatial-hotspot-note');
   for (const btn of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hotspot]'))) {
     btn.addEventListener('click', () => {
+    sound.clunk();
       const key = btn.dataset.hotspot ?? '';
       if (hotspotNote) hotspotNote.textContent = hotspotNotes[key] ?? '';
       for (const other of Array.from(

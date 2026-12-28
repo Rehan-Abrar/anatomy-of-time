@@ -1,4 +1,4 @@
-import { f, spiralPath } from '../geometry/gearGeometry';
+import { f, polar, spiralPath } from '../geometry/gearGeometry';
 import { balanceAssemblyMarkup, escapeAssemblyMarkup, wheelAssemblyMarkup } from '../components';
 
 export const GEAR_DRIVER_CENTRE = { x: 220, y: 220 };
@@ -17,9 +17,24 @@ export function gearPlaygroundMarkup(drivenTeeth: number, driverAngleDeg = 0): s
   const drivenX = GEAR_DRIVER_CENTRE.x + DRIVER_PITCH + drivenPitch;
   const drivenY = GEAR_DRIVER_CENTRE.y;
   const drivenAngle = -driverAngleDeg / ratio;
+
+  const arc = (cx: number, cy: number, r: number, from: number, to: number, sweep: number) => {
+    const [x0, y0] = polar(cx, cy, r, from);
+    const [x1, y1] = polar(cx, cy, r, to);
+    return `M ${f(x0)} ${f(y0)} A ${f(r)} ${f(r)} 0 0 ${sweep} ${f(x1)} ${f(y1)}`;
+  };
+
+  const driverArrowR = DRIVER_OUTER + 20;
+  const drivenArrowR = drivenOuter + 18;
   return `
 <svg class="hw hw--gears" viewBox="55 70 510 322" role="group"
   aria-label="A 40-tooth driver wheel meshing with a driven wheel">
+  <defs>
+    <marker id="gear-arrow-head" viewBox="0 0 10 10" refX="8" refY="5"
+      markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="gear-arrow-head" />
+    </marker>
+  </defs>
   <rect x="58" y="74" width="504" height="314" rx="18" class="gear-panel-bg" />
   <g id="gear-driver" transform="translate(${GEAR_DRIVER_CENTRE.x} ${GEAR_DRIVER_CENTRE.y}) rotate(${f(driverAngleDeg)})" tabindex="0" role="button" aria-label="Driver wheel, 40 teeth. Drag or use left and right arrows to turn.">
     ${wheelAssemblyMarkup({
@@ -31,6 +46,7 @@ export function gearPlaygroundMarkup(drivenTeeth: number, driverAngleDeg = 0): s
       jewelR: 7,
     })}
     <circle r="16" class="gear-marker" />
+    <circle cx="0" cy="${-DRIVER_ROOT * 0.76}" r="7" class="gear-mark gear-mark--driver" />
   </g>
   <g id="gear-driven" transform="translate(${f(drivenX)} ${f(drivenY)}) rotate(${f(drivenAngle)})">
     ${wheelAssemblyMarkup({
@@ -42,7 +58,12 @@ export function gearPlaygroundMarkup(drivenTeeth: number, driverAngleDeg = 0): s
       jewelR: drivenTeeth >= 20 ? 5 : 3,
     })}
     <circle r="${f(Math.max(6, drivenRoot * 0.22))}" class="gear-marker gear-marker--driven" />
+    <circle cx="0" cy="${f(-drivenRoot * 0.7)}" r="${f(Math.max(4, drivenRoot * 0.1))}" class="gear-mark gear-mark--driven" />
   </g>
+  <path id="gear-arrow-driver" class="gear-arrow" marker-end="url(#gear-arrow-head)"
+    d="${arc(GEAR_DRIVER_CENTRE.x, GEAR_DRIVER_CENTRE.y, driverArrowR, -142, -38, 1)}" />
+  <path id="gear-arrow-driven" class="gear-arrow gear-arrow--driven" marker-end="url(#gear-arrow-head)"
+    d="${arc(drivenX, drivenY, drivenArrowR, 142, 38, 0)}" />
   <text x="150" y="366" text-anchor="middle" class="hw-label">driver · 40 teeth</text>
   <text x="${Math.max(330, drivenX + 34)}" y="366" text-anchor="middle" class="hw-label">driven · ${drivenTeeth} teeth</text>
 </svg>`;
