@@ -4,7 +4,9 @@
   --paper-card: #faf6ec;
   --ink: #1d2924;
   --ink-soft: #44524b;
-  --ink-mute: #5d6a62;
+  --ink-mute: #586259;
+  /* Text-safe variant of --energy: passes 4.5:1 on paper and paper-card. */
+  --energy-ink: #885a12;
   --hairline: #c9bda4;
   --energy: #a16d1c;
   --energy-bright: #c08c2f;
@@ -112,6 +114,8 @@ button {
 .brand {
   display: inline-flex;
   align-items: center;
+  /* WCAG 2.2 SC 2.5.8: keep the wordmark link at least 24 px tall. */
+  min-height: 24px;
   gap: 10px;
   font-family: var(--mono);
   font-size: 0.78rem;

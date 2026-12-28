@@ -215,8 +215,8 @@ function referenceMarkup(): string {
 export function workshopSceneMarkup(): string {
   const e = WORKSHOP_LAYOUT.escape;
   return `
-<svg class="hw hw--workshop" id="ws-svg" viewBox="0 0 760 470" role="img"
-  aria-labelledby="ws-scene-title ws-scene-desc">
+<svg class="hw hw--workshop" id="ws-svg" viewBox="0 0 760 470" role="group"
+  aria-labelledby="ws-scene-title" aria-describedby="ws-scene-desc">
   <title id="ws-scene-title">The movement open on the watchmaker's bench</title>
   <desc id="ws-scene-desc">A simplified teaching movement. At the left are the crown and the barrel that holds the mainspring. Four toothed wheels carry the turn across the plate to a sliding coupling, an escape wheel with its lever, and a balance wheel with a hairspring. A small dial at the top left shows the hands.</desc>
 

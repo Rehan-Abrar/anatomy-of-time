@@ -190,7 +190,8 @@ export function heroWatchMarkup(): string {
 
 export function windingSceneMarkup(): string {
   return `
-<svg class="hw hw--winding" viewBox="0 0 680 500" role="img" aria-labelledby="winding-title winding-desc">
+<svg class="hw hw--winding" viewBox="0 0 680 500" role="group"
+  aria-labelledby="winding-title" aria-describedby="winding-desc">
   <title id="winding-title">The barrel and mainspring</title>
   <desc id="winding-desc">A cutaway drawing of the barrel drum. The mainspring coils inside it tighten around the arbor as the crown turns. A ratchet wheel and click allow the arbor to turn one way only.</desc>
 
@@ -331,7 +332,8 @@ function spiralSpokes(
 
 export function catchSceneMarkup(): string {
   return `
-<svg class="hw hw--catch" viewBox="0 0 760 480" role="img" aria-labelledby="catch-title catch-desc">
+<svg class="hw hw--catch" viewBox="0 0 760 480" role="group"
+  aria-labelledby="catch-title" aria-describedby="catch-desc">
   <title id="catch-title">The catch and the escape wheel</title>
   <desc id="catch-desc">A 15-tooth escape wheel held by a two-stone pallet fork. Each lift of the catch moves the wheel one step of 12 degrees, half the distance from one tooth to the next on average, then the fork locks it again.</desc>
 
@@ -385,7 +387,8 @@ export function catchSceneMarkup(): string {
 
 export function balanceSceneMarkup(): string {
   return `
-<svg class="hw hw--balance" viewBox="0 0 600 480" role="img" aria-labelledby="balance-title balance-desc">
+<svg class="hw hw--balance" viewBox="0 0 600 480" role="group"
+  aria-labelledby="balance-title" aria-describedby="balance-desc">
   <title id="balance-title">The balance wheel and hairspring</title>
   <desc id="balance-desc">A large balance wheel with a coiled hairspring at its centre. Each oscillation takes it back and forth and lets the escape wheel step twice.</desc>
 

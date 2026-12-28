@@ -1375,9 +1375,11 @@ function renderExperiment(snap: ReturnType<WatchEngine['snapshot']>): void {
       : absDrift >= 90
         ? counted(Math.round(absDrift / 60), 'minute')
         : counted(Math.max(1, Math.round(absDrift)), 'second');
+  // `dailyDriftSeconds` is a projection from the modelled frequency, not a measurement of a
+  // real watch, so the copy states the rate rather than claiming an absence of drift.
   const driftText =
     Math.abs(drift) < 0.05
-      ? 'no measurable drift'
+      ? 'keeps the reference rate'
       : drift > 0
         ? `gains about ${magnitude} a day`
         : `loses about ${magnitude} a day`;
@@ -1471,11 +1473,18 @@ function renderGears(): void {
   setText(gearEls.drivenTurns, drivenTurns.toFixed(2));
   setText(gearEls.ratio, `${(40 / gearDrivenTeeth).toFixed(0)} : 1`);
   const factor = 40 / gearDrivenTeeth;
-  gearEls.note.textContent =
+  // The note is a polite live region: write it only when the wording really changes,
+  // otherwise assistive technology re-announces it on every animation frame.
+  setText(
+    gearEls.note,
     factor === 1
       ? 'The driven wheel is the same size, so it turns once for every turn of the driver — still in the opposite direction.'
-      : `The driven wheel turns ${factor} times for every one turn of the driver, in the opposite direction.`;
-  gearEls.ratioNote.textContent = `Tooth count decides the ratio: 40 ÷ ${gearDrivenTeeth} = ${factor}. The gap between teeth stays unchanged, so the wheels turn smoothly together.`;
+      : `The driven wheel turns ${factor} times for every one turn of the driver, in the opposite direction.`,
+  );
+  setText(
+    gearEls.ratioNote,
+    `Tooth count decides the ratio: 40 ÷ ${gearDrivenTeeth} = ${factor}. The gap between teeth stays unchanged, so the wheels turn smoothly together.`,
+  );
 
   // Keep each wheel's own centre: the rotate() is applied on top of its translate().
   setTransform(gearEls.compoundInput(), `translate(56 116) rotate(${compoundAngle.toFixed(2)})`);
