@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>The Anatomy of Time — an interactive watch</title>
+    <title>The Anatomy of Time: an interactive watch</title>
     <meta
       name="description"
       content="Find out how a mechanical watch stores energy, holds it back and turns a steady rhythm into time."
@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="/src/experience/w05.css" />
     <link rel="stylesheet" href="/src/experience/w06.css" />
     <link rel="stylesheet" href="/src/experience/w07.css" />
+    <link rel="stylesheet" href="/src/prototypes/spatial/spatial.css" />
+    <link rel="stylesheet" href="/src/experience/playground.css" />
   </head>
   <body>
     <a class="skip-link" href="#chapter-1">Skip to the first experiment</a>
@@ -27,12 +29,14 @@
       <nav class="beats-nav" aria-label="Chapters">
         <a href="#chapter-1" data-chapter-nav="1">01 Watch</a>
         <a href="#beat-1" data-chapter-nav="2">02 Wind</a>
-        <a href="#gears" data-chapter-nav="3">03 Gears</a>
-        <a href="#beat-3" data-chapter-nav="4">04 Gate</a>
-        <a href="#beat-4" data-chapter-nav="5">05 Rhythm</a>
-        <a href="#beat-6" data-chapter-nav="6">06 Keep going</a>
-        <a href="#beat-5" data-chapter-nav="7">07 Time</a>
-        <a href="#repair" data-chapter-nav="8">08 Fix</a>
+        <a href="#beat-2" data-chapter-nav="3">03 Let go</a>
+        <a href="#gears" data-chapter-nav="4">04 Gears</a>
+        <a href="#beat-3" data-chapter-nav="5">05 Gate</a>
+        <a href="#beat-4" data-chapter-nav="6">06 Rhythm</a>
+        <a href="#beat-6" data-chapter-nav="7">07 Keep</a>
+        <a href="#spatial" data-chapter-nav="8">08 Stack</a>
+        <a href="#beat-5" data-chapter-nav="9">09 Time</a>
+        <a href="#repair" data-chapter-nav="10">10 Fix</a>
       </nav>
       <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">
         <span class="sound-toggle__icon" aria-hidden="true"></span>
@@ -44,16 +48,14 @@
       <!-- CHAPTER 01 · A WATCH WITHOUT A BATTERY -->
       <section class="hero" id="chapter-1" data-chapter="1" aria-labelledby="hero-title">
         <div class="hero__text">
-          <p class="eyebrow">
-            Interactive explanation · about 10 minutes · no watch knowledge needed
-          </p>
-          <h1 id="hero-title">Why doesn't a wound-up watch use all its energy at once?</h1>
+          <p class="eyebrow">Take a watch apart without a screwdriver</p>
+          <h1 id="hero-title">Why doesn't the watch just <span>go?</span></h1>
           <p class="hero__lede">
-            A mechanical watch has no battery. A coiled strip of steel stores enough energy to run
-            for a day or two. Something inside has to stop that energy leaving all at once.
+            There's a spring inside. It's wound up. So why does a mechanical watch tick slowly
+            instead of spinning itself empty in one second? Poke around and find out.
           </p>
           <div class="hero__actions">
-            <a class="btn btn--primary" href="#beat-1">Start with the spring</a>
+            <a class="btn btn--primary" href="#beat-1">Start winding ↓</a>
             <button class="btn btn--ghost" id="hero-open" type="button" aria-pressed="false">
               Open the watch
             </button>
@@ -80,7 +82,14 @@
           </p>
         </div>
         <div class="hero__art">
-          <div class="hero-watch" id="hero-watch-wrap">
+          <p class="hero__poke" id="hero-poke" aria-hidden="true">Tap the watch to open it</p>
+          <div
+            class="hero-watch"
+            id="hero-watch-wrap"
+            tabindex="0"
+            role="button"
+            aria-label="The watch. Activate to open or close the case."
+          >
             <div id="hero-art"></div>
           </div>
         </div>
@@ -96,20 +105,17 @@
       >
         <div class="beat__head">
           <p class="beat__num">02 · Wind it up</p>
-          <h2 id="beat-1-title">A coiled strip of steel holds the whole job.</h2>
+          <h2 id="beat-1-title">The whole watch runs on one bent strip of steel.</h2>
           <p class="beat__intro">
-            Turning the crown winds the mainspring tighter around its centre. A ratchet wheel and a
-            click let it turn one way only, so the spring cannot simply unwind back through your
-            fingers.
+            Turn the crown and a long spring coils tighter inside its barrel. A little click stops
+            it flipping back. Everything the watch will ever do comes out of this.
           </p>
         </div>
 
         <div class="winding-layout">
           <div class="winding-stage">
             <div id="winding-art"></div>
-            <p class="stage-hint">
-              Drag the crown around its circle, or focus it and press <kbd>↑</kbd>.
-            </p>
+            <p class="stage-hint">Drag the crown round in a circle. Or press <kbd>↑</kbd>.</p>
           </div>
 
           <aside class="winding-panel" aria-label="Stored energy">
@@ -132,11 +138,11 @@
               <span class="energy-gauge__tick" style="left: 75%"></span>
             </div>
             <p class="status-line" id="winding-status" aria-live="polite">
-              The spring is relaxed. Nothing is stored yet.
+              The spring is slack. Nothing stored yet.
             </p>
             <div class="button-row">
-              <button class="btn btn--energy" id="wind-turn" type="button">Wind a turn</button>
-              <button class="btn btn--ghost" id="wind-empty" type="button">Empty it</button>
+              <button class="btn btn--energy" id="wind-turn" type="button">Give it a turn</button>
+              <button class="btn btn--ghost" id="wind-empty" type="button">Let it run out</button>
             </div>
             <p class="fine-note">
               Energy here is a share of a full wind, not a measured amount in joules. A full wind
@@ -162,16 +168,15 @@
         class="beat beat--wild"
         id="beat-2"
         data-beat="2"
-        data-chapter="2"
+        data-chapter="3"
         aria-labelledby="beat-2-title"
       >
         <div class="beat__head">
-          <p class="beat__num">02 · Let it go</p>
-          <h2 id="beat-2-title">With nothing in the way, the whole spring goes at once.</h2>
+          <p class="beat__num">03 · Let it go</p>
+          <h2 id="beat-2-title">Let it loose and it's over in a second.</h2>
           <p class="beat__intro">
-            This bare wheel is wired straight to the spring. Pull the release and watch the energy
-            leave. A real watch never does this — it would be over in seconds and slam its own
-            parts.
+            This wheel is bolted straight to the spring, no catch, nothing in its way. Pull the
+            lever and watch two days of power disappear.
           </p>
         </div>
 
@@ -207,7 +212,7 @@
               <span id="wild-origin">The wheel is held still by the release lever.</span>
             </p>
             <p class="fine-note fine-note--light" id="wild-result">
-              Nothing to slow the wheel down. Ready when you are.
+              Nothing slowing it down. Go on.
             </p>
             <p class="discovery-note">
               A spring can store power. On its own, it cannot measure time.
@@ -217,10 +222,10 @@
 
         <div class="compare" aria-labelledby="compare-title">
           <div class="compare__head">
-            <h3 id="compare-title">Same spring, with a catch in the way.</h3>
+            <h3 id="compare-title">Same spring. One small catch in the way.</h3>
             <p>
-              Below is the same charge, held back by an escape wheel and a balance. Release the bare
-              spring above and this one starts ticking at the same moment.
+              Same charge, but now an escape wheel and a balance hold it back. Let the bare spring
+              go above and this one starts ticking at the same moment.
             </p>
           </div>
           <div class="compare__grid">
@@ -263,11 +268,11 @@
             </article>
           </div>
           <div class="button-row">
-            <button class="btn btn--energy" id="cmp-skip" type="button">Skip a minute ahead</button>
+            <button class="btn btn--energy" id="cmp-skip" type="button">Jump a minute ahead</button>
             <button class="btn btn--dark-ghost" id="cmp-reset" type="button">Rewind both</button>
           </div>
           <p class="status-line status-line--light" id="cmp-status" aria-live="polite">
-            Both springs are wound to the same charge. Let the wheel go above.
+            Both springs hold the same charge. Let the wheel above go.
           </p>
           <p class="fine-note fine-note--light">
             Teaching model. The bare wheel's discharge is qualitative, not a measured watch time.
@@ -284,13 +289,13 @@
       </section>
 
       <!-- CHAPTER 03 · GEARS -->
-      <section class="beat beat--gears" id="gears" data-chapter="3" aria-labelledby="gears-title">
+      <section class="beat beat--gears" id="gears" data-chapter="4" aria-labelledby="gears-title">
         <div class="beat__head beat__head--wide">
-          <p class="beat__num">03 · Small turns become big turns</p>
-          <h2 id="gears-title">One slow turn can become four fast ones.</h2>
+          <p class="beat__num">04 · Small turns become big turns</p>
+          <h2 id="gears-title">One slow turn, four fast ones.</h2>
           <p class="beat__intro">
-            Gears pass movement along. A big wheel pushing a smaller one makes the smaller one spin
-            faster — and in the opposite direction. Turn the large wheel and watch what happens.
+            Gears hand movement on. A big wheel pushing a smaller one spins it faster, and the other
+            way round. Grab the big wheel and see.
           </p>
         </div>
 
@@ -298,7 +303,7 @@
           <div class="gear-stage">
             <div id="gear-art"></div>
             <p class="stage-hint" id="gear-hint">
-              Drag the large wheel around its centre, or turn it with the button.
+              Drag the big wheel round its centre, or press the button.
             </p>
             <div class="gear-readouts">
               <div class="readout">
@@ -434,23 +439,23 @@
         class="beat beat--catch"
         id="beat-3"
         data-beat="3"
-        data-chapter="4"
+        data-chapter="5"
         aria-labelledby="beat-3-title"
       >
         <div class="beat__head beat__head--wide">
-          <p class="beat__num">04 · A tiny mechanical gate</p>
-          <h2 id="beat-3-title">Now hold it back with one small catch.</h2>
+          <p class="beat__num">05 · A tiny mechanical gate</p>
+          <h2 id="beat-3-title">One tooth at a time. Never two.</h2>
           <p class="beat__intro">
-            The pallet fork leans into the teeth of the escape wheel. Lift the catch for a moment
-            and the wheel edges forward. A second stone on the fork drops into the next tooth and
-            locks it again.
+            The pallet fork leans into the escape wheel like a foot over a pedal. Lift it and the
+            wheel jumps forward a single tooth. The other stone drops into the next tooth and locks
+            it again.
           </p>
         </div>
 
         <div class="catch-layout">
           <div class="catch-stage">
             <div id="catch-art"></div>
-            <p class="stage-hint">Drag the catch upward, or use the button.</p>
+            <p class="stage-hint">Pull the catch up, or press the button.</p>
           </div>
 
           <aside class="catch-panel">
@@ -458,7 +463,7 @@
               <p class="panel-label">Steps taken</p>
               <p class="counter-number" id="catch-steps">0</p>
               <p class="counter-sub">
-                Each lift moves the wheel 12° on average — half the distance from one tooth to the
+                Each lift moves the wheel 12° on average, half the distance from one tooth to the
                 next.
               </p>
             </div>
@@ -466,10 +471,10 @@
             <div class="esc-stepper">
               <p class="panel-label">Watch one beat, stage by stage</p>
               <ol class="beat-sequence" id="catch-sequence" aria-label="One beat, step by step">
-                <li data-step="1">Locked — a stone sits against a tooth</li>
-                <li data-step="2">Unlocking — the fork rocks out of the way</li>
-                <li data-step="3">Impulse — the wheel steps and pushes the fork</li>
-                <li data-step="4">Drop — the other stone catches the next tooth</li>
+                <li data-step="1">Locked: a stone sits against a tooth</li>
+                <li data-step="2">Unlocking: the fork rocks out of the way</li>
+                <li data-step="3">Impulse: the wheel steps and pushes the fork</li>
+                <li data-step="4">Drop: the other stone catches the next tooth</li>
                 <li data-step="5">Locked on the other side, ready to repeat</li>
               </ol>
               <div class="button-row">
@@ -511,16 +516,16 @@
         class="beat beat--rhythm"
         id="beat-4"
         data-beat="4"
-        data-chapter="5"
+        data-chapter="6"
         aria-labelledby="beat-4-title"
       >
         <div class="beat__head">
-          <p class="beat__num">05 · Find the rhythm</p>
-          <h2 id="beat-4-title">A spring and a heavy wheel set the pace.</h2>
+          <p class="beat__num">06 · Find the rhythm</p>
+          <h2 id="beat-4-title">A heavy wheel and a thin spring call the tune.</h2>
           <p class="beat__intro">
-            The balance wheel is a heavy ring on a thin coiled spring: the hairspring. Twist the
-            wheel and the hairspring pushes back. Let go and it swings back and forth two and a half
-            times a second — a steady rhythm your hand could never keep.
+            The balance wheel is a heavy ring on a hairspring. Twist it and the spring pushes back.
+            Let go and it swings back and forth two and a half times a second, a beat your hand
+            could never keep.
           </p>
         </div>
 
@@ -575,7 +580,7 @@
               </button>
             </div>
             <p class="status-line" id="balance-status" aria-live="polite">
-              Drag the wheel around and let go, or press the button.
+              Twist the wheel round and let go, or press the button.
             </p>
             <div class="rhythm-ref">
               <div class="rhythm-ref__art" id="rhythm-ref-art"></div>
@@ -627,16 +632,16 @@
         class="beat beat--experiment"
         id="beat-6"
         data-beat="6"
-        data-chapter="6"
+        data-chapter="7"
         aria-labelledby="beat-6-title"
       >
         <div class="beat__head">
-          <p class="beat__num">06 · Keep it going</p>
-          <h2 id="beat-6-title">Friction steals a little energy on every beat.</h2>
+          <p class="beat__num">07 · Keep it going</p>
+          <h2 id="beat-6-title">Friction eats a little energy every beat.</h2>
           <p class="beat__intro">
-            Think of a swing. Give it one big push and it slowly comes to rest. Small pushes timed
-            with the swing keep it going. In a watch, the escape wheel gives the balance that tiny
-            push on every beat.
+            Think of a swing. One big push and it dies. Small nudges timed with the swing keep it
+            going all afternoon. The escape wheel gives the balance one of those nudges on every
+            beat.
           </p>
         </div>
 
@@ -687,7 +692,7 @@
               <button class="btn btn--ghost" id="exp-restore" type="button">Restore normal</button>
             </div>
             <p class="status-line" id="exp-status" aria-live="polite">
-              The balance is stopped. Press restart to set it going.
+              The balance is still. Press restart.
             </p>
             <button class="btn btn--motion btn--small is-hidden" id="exp-wind" type="button">
               Give the spring some energy
@@ -706,21 +711,101 @@
         </div>
       </section>
 
-      <!-- CHAPTER 07 · HOW TICKING BECOMES TIME -->
+      <!-- CHAPTER 08 · THE MOVEMENT IN LAYERS -->
+      <section
+        class="beat beat--spatial"
+        id="spatial"
+        data-chapter="8"
+        aria-labelledby="spatial-title"
+      >
+        <div class="beat__head beat__head--wide">
+          <p class="beat__num">08 · Inside, in layers</p>
+          <h2 id="spatial-title">It's not one part. It's a stack.</h2>
+          <p class="beat__intro">
+            Pull the watch apart and it opens into four flat slices: the movement, the bridges that
+            hold it, the dial, and the case on top. Drag to tilt the stack, slide the layers apart,
+            or switch one off to see what's underneath.
+          </p>
+        </div>
+
+        <div class="spatial-layout">
+          <div class="spatial-stage-wrap">
+            <div
+              class="spatial-stage"
+              id="spatial-stage"
+              tabindex="0"
+              role="application"
+              aria-label="Layered watch movement. Drag or use arrow keys to tilt, then separate the layers below."
+            >
+              <div class="spatial-rig" id="spatial-rig">
+                <div class="spatial-layer" data-layer="mainplate" id="layer-mainplate"></div>
+                <div class="spatial-layer" data-layer="bridges" id="layer-bridges"></div>
+                <div class="spatial-layer" data-layer="dial" id="layer-dial"></div>
+                <div class="spatial-layer" data-layer="glass" id="layer-glass"></div>
+              </div>
+              <p class="spatial-drag-hint">Drag to tilt</p>
+            </div>
+
+            <div class="spatial-controls">
+              <label class="spatial-range" for="spatial-explode">
+                <span>Layer separation</span>
+                <output id="spatial-explode-out" for="spatial-explode">45%</output>
+              </label>
+              <input id="spatial-explode" type="range" min="0" max="100" value="45" />
+
+              <div class="spatial-toggles" role="group" aria-label="Visible layers">
+                <label><input type="checkbox" id="toggle-mainplate" checked /> Movement</label>
+                <label><input type="checkbox" id="toggle-bridges" checked /> Bridges</label>
+                <label><input type="checkbox" id="toggle-dial" checked /> Dial</label>
+                <label><input type="checkbox" id="toggle-glass" checked /> Case + glass</label>
+              </div>
+
+              <div
+                class="spatial-hotspots"
+                role="group"
+                aria-label="Inspect a component in the stack"
+              >
+                <button class="btn btn--ghost btn--small" type="button" data-hotspot="barrel">
+                  Barrel
+                </button>
+                <button class="btn btn--ghost btn--small" type="button" data-hotspot="escape">
+                  Escape wheel
+                </button>
+                <button class="btn btn--ghost btn--small" type="button" data-hotspot="balance">
+                  Balance
+                </button>
+              </div>
+              <p class="spatial-note" id="spatial-hotspot-note">
+                Pick a part to see which layer it lives in.
+              </p>
+              <div class="spatial-buttons">
+                <button class="btn btn--ghost btn--small" id="spatial-reset" type="button">
+                  Reset view
+                </button>
+                <button class="btn btn--primary btn--small" id="spatial-assembled" type="button">
+                  Assemble flat
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 09 · HOW TICKING BECOMES TIME -->
       <section
         class="beat beat--watch"
         id="beat-5"
         data-beat="5"
-        data-chapter="7"
+        data-chapter="9"
         aria-labelledby="beat-5-title"
       >
         <div class="beat__head">
-          <p class="beat__num">07 · How ticking becomes time</p>
-          <h2 id="beat-5-title">Every hand on the dial comes from the same beats.</h2>
+          <p class="beat__num">09 · How ticking becomes time</p>
+          <h2 id="beat-5-title">Every hand comes from the same little ticks.</h2>
           <p class="beat__intro">
-            The spring pushes the train. The balance keeps its rhythm. On every beat the escapement
-            lets the escape wheel step forward 12° on average and gives the balance a small push
-            back. The hands simply count those steps.
+            The spring pushes the train. The balance keeps the beat. Each tick lets the escape wheel
+            step forward about 12° and gives the balance a nudge back. The hands just count those
+            steps.
           </p>
         </div>
 
@@ -861,14 +946,16 @@
                 Slow ¼×
               </button>
             </div>
-            <button class="btn btn--dark-ghost" id="watch-wind" type="button">Wind a turn</button>
+            <button class="btn btn--dark-ghost" id="watch-wind" type="button">
+              Give it a turn
+            </button>
             <button class="btn btn--dark-ghost" id="watch-step" type="button">Step one beat</button>
             <button class="btn btn--dark-ghost" id="watch-step5" type="button">
               Step five beats
             </button>
           </div>
           <p class="status-line status-line--light" id="watch-status" aria-live="polite">
-            The spring is empty. Wind it a turn, then start it.
+            The spring is empty. Give it a turn, then start it.
           </p>
           <p class="fine-note fine-note--light">
             Slow motion slows the simulation itself, so the dial and the reference clock slow
@@ -887,16 +974,16 @@
       <section
         class="beat beat--repair"
         id="repair"
-        data-chapter="8"
+        data-chapter="10"
         aria-labelledby="repair-title"
       >
         <div class="beat__head">
-          <p class="beat__num">08 · The watchmaker's workshop</p>
-          <h2 id="repair-title">Four watches on the bench. None of them works quite right.</h2>
+          <p class="beat__num">10 · The watchmaker's workshop</p>
+          <h2 id="repair-title">Four watches on the bench. None of them ticks.</h2>
           <p class="beat__intro">
-            A running watch needs stored energy, a clear path to the escapement, and a balance that
-            keeps its swing at the right rhythm. In each case below, one of those has gone wrong.
-            Read the symptoms, look at the movement, and put it right.
+            A watch needs three things: stored energy, a clear path to the escapement, and a balance
+            swinging at the right rhythm. Each one on this bench has lost one of them. Read the
+            symptom, poke the movement, put it right.
           </p>
         </div>
 
@@ -985,7 +1072,9 @@
             <p class="ws-drift" id="ws-drift" hidden></p>
 
             <div class="ws-controls">
-              <button class="btn btn--energy" id="ws-wind-turn" type="button">Wind a turn</button>
+              <button class="btn btn--energy" id="ws-wind-turn" type="button">
+                Give it a turn
+              </button>
               <button class="btn btn--motion" id="ws-start" type="button">Start the balance</button>
               <button class="btn btn--ghost" id="ws-connect" type="button" hidden>
                 Slide the coupling until it touches
@@ -1019,7 +1108,7 @@
             </div>
 
             <p class="status-line" id="ws-status" aria-live="polite">
-              The spring is empty. Wind it a turn to give the watch something to work with.
+              The spring is empty. Give it a turn first.
             </p>
 
             <div class="ws-success" id="ws-success" aria-live="polite">
@@ -1037,14 +1126,14 @@
           <p class="fine-note ws-fine">
             Each case is a simplified teaching mechanism with one controlled fault. A real watch can
             have several faults at once, and most repairs happen on a bench with the movement taken
-            apart — not by dragging wheels around an open plate.
+            apart, not by dragging wheels around an open plate.
           </p>
         </div>
 
         <!-- THE FINALE -->
         <div class="finale" id="finale" aria-labelledby="finale-title" data-part="hands">
           <p class="eyebrow">The finished watch</p>
-          <h2 id="finale-title">Every part you have met, working in one watch.</h2>
+          <h2 id="finale-title">All of it together: one watch, one tick.</h2>
           <p class="finale__intro">
             The cases on the bench each had one thing out of place. This is a complete movement with
             every part in place, so you can watch the spring, the train, the escapement and the
@@ -1110,7 +1199,7 @@
                 </button>
                 <p class="finale__set-note" id="finale-set-note">
                   With the crown out you can move the hands. The balance, the train and the small
-                  seconds keep running — this movement does not stop the watch while you set it.
+                  seconds keep running, this movement does not stop the watch while you set it.
                 </p>
               </div>
 
@@ -1139,15 +1228,15 @@
         <summary>Sources and further reading</summary>
         <ul>
           <li>
-            ETA/Unitas 6498-1 technical documentation — reference calibre dimensions, beat rate and
+            ETA/Unitas 6498-1 technical documentation, reference calibre dimensions, beat rate and
             power reserve.
           </li>
           <li>
-            Horopedia and standard horological references — lever escapement, going train and motion
+            Horopedia and standard horological references, lever escapement, going train and motion
             works.
           </li>
           <li>
-            Independent component measurements and published watchmaking references — component
+            Independent component measurements and published watchmaking references, component
             relationships used in the teaching model.
           </li>
           <li>

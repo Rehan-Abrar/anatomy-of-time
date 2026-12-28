@@ -15,6 +15,7 @@ import {
   windingSceneMarkup,
 } from '../illustrations/scenes';
 import { spiralPath } from '../illustrations/geometry/gearGeometry';
+import { initSpatial } from './spatial';
 import {
   GEAR_DRIVER_CENTRE,
   compoundSceneMarkup,
@@ -376,6 +377,7 @@ function updateSpringPath(
 function setHeroOpen(open: boolean): void {
   heroOpen = open;
   hero.wrap.classList.toggle('is-open', open);
+  document.getElementById('hero-poke')?.classList.toggle('is-hidden', open);
   hero.open.setAttribute('aria-pressed', String(open));
   hero.open.textContent = open ? 'Close the case' : 'Open the watch';
   hero.caption.textContent = open
@@ -387,6 +389,13 @@ function setHeroOpen(open: boolean): void {
 }
 
 hero.open.addEventListener('click', () => setHeroOpen(!heroOpen));
+hero.wrap.addEventListener('click', () => setHeroOpen(!heroOpen));
+hero.wrap.addEventListener('keydown', (evt) => {
+  if (evt.key === 'Enter' || evt.key === ' ') {
+    evt.preventDefault();
+    setHeroOpen(!heroOpen);
+  }
+});
 hero.wind.addEventListener('click', () => {
   if (engine.budget >= 1) return;
   engine.wind(0.12);
@@ -545,7 +554,7 @@ function renderCompare(): void {
     'd',
     spiralPath(0, 0, 3.6, 8, 34, 20, regSnap.oscillator.displacement * 1.1),
   );
-  const stillGoing = compareRunning && regSnap.budget > 0 ? ' — still ticking' : '';
+  const stillGoing = compareRunning && regSnap.budget > 0 ? ', still ticking' : '';
   setText(compareUI.regulatedNote, `Beats counted: ${regSnap.tickCount}${stillGoing}`);
 }
 
@@ -560,7 +569,7 @@ function resetSandbox(): void {
     engine.budget > 0.05
       ? 'The energy from your spring, wired straight to the wheel.'
       : 'A small starter charge, so you can see what free release does.';
-  wild.result.textContent = 'Nothing to slow the wheel down. Ready when you are.';
+  wild.result.textContent = 'Nothing slowing it down. Go on.';
   wild.status.textContent = 'The wheel is held still by the release lever.';
   wildLeverProgress = 0;
   wildLeverTarget = 0;
@@ -578,8 +587,8 @@ function releaseWild(): void {
   sandbox.setCatchEngaged(false);
   sandboxRunning = true;
   sandboxStartedAt = sandbox.simTime;
-  wild.status.textContent = 'The wheel is free. Everything is leaving at once.';
-  wild.result.textContent = 'Watch the energy bar.';
+  wild.status.textContent = 'Free. Everything is leaving at once.';
+  wild.result.textContent = 'Watch the bar.';
   wildLeverProgress = 1;
   wildLeverTarget = 0;
   wild.streaks.setAttribute('opacity', '1');
@@ -621,7 +630,7 @@ function renderWild(): void {
       wildLeverProgress = 0;
       wildLeverTarget = 0;
       wild.streaks.setAttribute('opacity', '0');
-      wild.status.textContent = 'Stopped. Nothing left to release.';
+      wild.status.textContent = 'Stopped. Nothing left in it.';
       wild.result.textContent = `That took ${sandboxElapsed.toFixed(1)} seconds. Every bit of it, gone.`;
       compareUI.wildNote.textContent = `Empty after ${sandboxElapsed.toFixed(1)} seconds.`;
       if (compareRunning) {
@@ -687,7 +696,7 @@ wild.leverKnob.addEventListener('keydown', (evt) => {
 
 function liftCatch(): void {
   if (engine.budget <= 0) {
-    catchUI.status.textContent = 'The spring is empty. Give it some energy first.';
+    catchUI.status.textContent = 'The spring is empty. Give it a turn first.';
     refreshEmptyHints(engine.budget);
     return;
   }
@@ -700,7 +709,7 @@ function liftCatch(): void {
     setText(catchUI.steps, String(catchSteps));
     catchUI.status.textContent =
       catchSteps === 1
-        ? 'One step forward — half the distance from one tooth to the next — then the fork caught the next tooth.'
+        ? 'One step forward, half the distance from one tooth to the next, then the fork caught the next tooth.'
         : 'Another step. The fork locks the wheel again between lifts.';
     audio.wind();
     playCatchSequence();
@@ -747,7 +756,7 @@ function stepEsc(direction: 1 | -1): void {
   if (direction === 1 && escStage < 3 && next >= 3) {
     if (engine.budget <= 0) {
       renderEscStage();
-      catchUI.status.textContent = 'The spring is empty. Give it some energy first.';
+      catchUI.status.textContent = 'The spring is empty. Give it a turn first.';
       refreshEmptyHints(engine.budget);
       stopEscPlay();
       return;
@@ -802,7 +811,7 @@ function playCatchSequence(): void {
 catchUI.lift.addEventListener('click', liftCatch);
 catchUI.wind.addEventListener('click', () => {
   engine.wind(0.2);
-  catchUI.status.textContent = 'Stored a little energy. Now lift the catch.';
+  catchUI.status.textContent = 'That is some energy stored. Now lift the catch.';
 });
 
 let catchDragStartY: number | null = null;
@@ -851,7 +860,7 @@ function renderCatch(snap: ReturnType<WatchEngine['snapshot']>): void {
 
 function startBalance(): void {
   if (engine.budget <= 0) {
-    rhythm.status.textContent = 'The spring is empty. Give it some energy first.';
+    rhythm.status.textContent = 'The spring is empty. Give it a turn first.';
     refreshEmptyHints(engine.budget);
     return;
   }
@@ -881,7 +890,7 @@ rhythm.pause.addEventListener('click', () => {
 });
 rhythm.wind.addEventListener('click', () => {
   engine.wind(0.2);
-  rhythm.status.textContent = 'Stored a little energy. Start the balance.';
+  rhythm.status.textContent = 'That is some energy stored. Start the balance.';
 });
 
 function balanceCentre(svg: SVGSVGElement): { x: number; y: number } {
@@ -939,7 +948,7 @@ rhythm.hit.addEventListener('keydown', (evt) => {
 
 function updateWatchStatusFromState(): void {
   if (engine.budget <= 0) {
-    watchUI.status.textContent = 'The spring is empty. Wind it a turn, then start it.';
+    watchUI.status.textContent = 'The spring is empty. Give it a turn, then start it.';
     return;
   }
   if (engine.paused) {
@@ -956,7 +965,7 @@ function updateWatchStatusFromState(): void {
 
 watchUI.start.addEventListener('click', () => {
   if (engine.budget <= 0) {
-    watchUI.status.textContent = 'The spring is empty. Wind it a turn first.';
+    watchUI.status.textContent = 'The spring is empty. Give it a turn first.';
     return;
   }
   engine.start();
@@ -983,7 +992,7 @@ watchUI.speedSlow.addEventListener('click', () => setSpeed(0.25));
 
 function stepWatchBeats(count: number): void {
   if (engine.budget <= 0) {
-    watchUI.status.textContent = 'The spring is empty. Wind it a turn first.';
+    watchUI.status.textContent = 'The spring is empty. Give it a turn first.';
     return;
   }
   let moved = 0;
@@ -995,7 +1004,7 @@ function stepWatchBeats(count: number): void {
   watchUI.status.textContent =
     count === 1
       ? 'One beat. The escape wheel steps 12° and the small seconds hand moves a fifth of a second.'
-      : `${moved} beat${moved === 1 ? '' : 's'} — one fifth of a second each on the small dial. The reference clock only counts while the watch runs.`;
+      : `${moved} beat${moved === 1 ? '' : 's'}, one fifth of a second each on the small dial. The reference clock only counts while the watch runs.`;
 }
 
 watchStep.one.addEventListener('click', () => stepWatchBeats(1));
@@ -1160,7 +1169,7 @@ function renderWatch(snap: ReturnType<WatchEngine['snapshot']>): void {
   setText(watchUI.start, watchActive && !engine.paused ? 'Running' : 'Start the watch');
   const watchStatus =
     snap.budget <= 0
-      ? 'The spring is empty. Wind it a turn, then start it.'
+      ? 'The spring is empty. Give it a turn, then start it.'
       : engine.paused
         ? 'Paused. The hands will continue from here.'
         : watchActive
@@ -1290,7 +1299,7 @@ experiment.impulse.addEventListener('click', () => {
 });
 experiment.start.addEventListener('click', () => {
   if (engine.budget <= 0) {
-    experiment.status.textContent = 'The spring is empty. Give it some energy first.';
+    experiment.status.textContent = 'The spring is empty. Give it a turn first.';
     refreshEmptyHints(engine.budget);
     return;
   }
@@ -1397,7 +1406,7 @@ function renderExperiment(snap: ReturnType<WatchEngine['snapshot']>): void {
       experiment.status,
       snap.oscillator.amplitude < MODEL.engagementThreshold
         ? 'The balance has stopped. Turn the pushes back on to restart it.'
-        : 'The oscillation is fading — no push is replacing the friction.',
+        : 'The oscillation is fading, no push is replacing the friction.',
     );
   }
 }
@@ -1478,7 +1487,7 @@ function renderGears(): void {
   setText(
     gearEls.note,
     factor === 1
-      ? 'The driven wheel is the same size, so it turns once for every turn of the driver — still in the opposite direction.'
+      ? 'The driven wheel is the same size, so it turns once for every turn of the driver, still in the opposite direction.'
       : `The driven wheel turns ${factor} times for every one turn of the driver, in the opposite direction.`,
   );
   setText(
@@ -1681,7 +1690,7 @@ const SCENARIO_COPY: Record<ScenarioId, ScenarioCopy> = {
     hints: [
       'Start with the part that stores the energy. Is there any left?',
       'Look inside the barrel: the mainspring is relaxed, with nothing packed in.',
-      'Turn the crown — drag it in a circle — or press “Wind a turn”, then start the balance.',
+      'Turn the crown, drag it in a circle, or press “Wind a turn”, then start the balance.',
     ],
     successTitle: 'It runs.',
     successCopy:
@@ -1726,7 +1735,7 @@ const SCENARIO_COPY: Record<ScenarioId, ScenarioCopy> = {
     hints: [
       'Look at the rhythm readout, then at the small reference balance above the escape wheel.',
       'The balance is turning more slowly than the reference. The rim weights are sitting too far out.',
-      'Move both weights inward — drag them, or use the buttons — until the rhythm reads 2.50. It snaps into place.',
+      'Move both weights inward, drag them, or use the buttons, until the rhythm reads 2.50. It snaps into place.',
     ],
     successTitle: 'In step.',
     successCopy:
@@ -1935,7 +1944,7 @@ function renderWorkshopFrame(): void {
   setTransform(workshopUI.handHour, `rotate(${snap.hands.hoursDialDeg.toFixed(2)})`);
   setTransform(workshopUI.handMinute, `rotate(${snap.hands.minutesDialDeg.toFixed(2)})`);
 
-  // Symptoms: wording first, indicator second — never colour alone.
+  // Symptoms: wording first, indicator second, never colour alone.
   const hasEnergy = snap.budget > 0.005;
   setSymptom(
     workshopUI.symptoms.energy,
@@ -2159,7 +2168,7 @@ function workshopSvgPoint(evt: PointerEvent): { x: number; y: number } {
   return { x: p.x, y: p.y };
 }
 
-// Crown: drag around it to wind (all cases — winding is always part of the watch).
+// Crown: drag around it to wind (all cases, winding is always part of the watch).
 let wsCrownDragging = false;
 let wsCrownAngle = 0;
 
@@ -2361,7 +2370,7 @@ const FINALE_NOTES: Record<string, string> = {
   gears:
     'The wheels and pinions pass the turn along and change its speed at every pair. The barrel turns once in about seven hours, while the escape wheel turns once every six seconds.',
   escapement:
-    'The escape wheel has 15 teeth. On each beat the escapement lets the wheel move forward 12° — half the distance from one tooth to the next — and then locks it again.',
+    'The escape wheel has 15 teeth. On each beat the escapement lets the wheel move forward 12°, half the distance from one tooth to the next, and then locks it again.',
   balance:
     'The balance swings back and forth 2.5 times a second, which makes five beats a second. The hairspring pulls it back toward the middle each time.',
   hands:
@@ -2375,7 +2384,7 @@ let lastFinaleBeatSerial = 0;
 let finaleCrownOut = false;
 
 const FINALE_CROWN_IN_NOTE =
-  'With the crown out you can move the hands. The balance, the train and the small seconds keep running — this movement does not stop the watch while you set it.';
+  'With the crown out you can move the hands. The balance, the train and the small seconds keep running, this movement does not stop the watch while you set it.';
 const FINALE_CROWN_OUT_NOTE =
   'The crown is out. Move the hour and minute hands and watch the small seconds: it keeps stepping, because setting the time on this movement does not stop the watch.';
 
@@ -2821,6 +2830,7 @@ window.addEventListener(
 
 // ------------------------------------------------------------------ init
 
+initSpatial();
 resetSandbox();
 resetFinale();
 selectFinalePart('hands');
